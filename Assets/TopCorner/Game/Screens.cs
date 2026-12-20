@@ -6,7 +6,7 @@ using UIText = UnityEngine.UI.Text;
 
 namespace TopCorner.Game
 {
-    /// <summary>Title: logo, best, level and coins, today's challenge, tap to play, quick match, locker and sound.</summary>
+    /// <summary>Title: logo, best, level and coins, today's challenge, tap to play, quick match, career, locker and sound.</summary>
     public sealed class TitleScreen
     {
         readonly GameDirector _d;
@@ -54,8 +54,10 @@ namespace TopCorner.Game
             _tap = ui.Label("Tap", _root, "TAP TO PLAY", 76, Palette.Text);
             Ui.Place(_tap.rectTransform, new Vector2(0.5f, 0.42f), new Vector2(900f, 100f), Vector2.zero, new Vector2(0.5f, 0.5f));
 
-            Ui.UiButton match = ui.Button("Quick match", _root, "QUICK MATCH", new Vector2(480f, 104f), Palette.Good, d.StartMatch, 46);
-            Ui.Place(match.Rect, new Vector2(0.5f, 0.42f), new Vector2(480f, 104f), new Vector2(0f, -112f), new Vector2(0.5f, 0.5f));
+            Ui.UiButton match = ui.Button("Quick match", _root, "QUICK MATCH", new Vector2(420f, 104f), Palette.Good, d.StartMatch, 44);
+            Ui.Place(match.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 104f), new Vector2(-220f, -112f), new Vector2(0.5f, 0.5f));
+            Ui.UiButton career = ui.Button("Career", _root, "CAREER", new Vector2(420f, 104f), Palette.Accent, d.StartCareer, 44);
+            Ui.Place(career.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 104f), new Vector2(220f, -112f), new Vector2(0.5f, 0.5f));
 
             UIImage card = ui.Box("Challenge", _root, Palette.Panel);
             Ui.Place(card.rectTransform, new Vector2(0.5f, 0f), new Vector2(920f, 190f), new Vector2(0f, 200f), new Vector2(0.5f, 0f));

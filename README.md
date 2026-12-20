@@ -4,6 +4,7 @@ A football game for Unity with two modes:
 
 - **Top Corner:** swipe-to-shoot free kicks. Swipe from the ball to bend it past the wall and the keeper. Every goal makes the next kick a bit harder, and a run ends when you've used your three lives.
 - **Quick Match:** a full 11-a-side match against one of three fictional clubs, played in landscape with an on-screen stick and buttons.
+- **Career:** take Harbour City through league seasons, with a league table, promotion and relegation.
 
 Unity 6.7 LTS (6000.7.1f1) · Universal Render Pipeline · Input System · uGUI
 
@@ -53,6 +54,19 @@ Tap **QUICK MATCH** on the title screen and pick an opponent. You are Harbour Ci
 
 The phone turns to landscape for the match and back again afterwards.
 
+## Career
+
+Tap **CAREER** on the title screen. Your career is saved after every round, so you can stop at any time and carry on later.
+
+- **Two divisions of eight clubs.** You start in Division Two. Everyone plays everyone home and away, which makes 14 rounds. A win is worth 3 points and a draw 1. Ties are split by goal difference, then goals scored.
+- **The hub** shows your division's table, your next opponent (home or away, how strong they are and where they stand), and last round's results. Promotion places are tinted green and relegation places red. Choose **PLAY MATCH** to play the game yourself, or **SIMULATE** to let the match engine play it for you.
+- **Other games:** the rest of your division's games are played by the real match engine, AI against AI, while you play yours. The other division's games get a quick result based on the two clubs' strengths.
+- **After each round** you see every result in your division and the table, with arrows showing who went up and down.
+- **End of the season:** the top two of Division Two go up and the bottom two of Division One go down. You also get coins for where you finish: 400, 250, 180, 140, 110, 90, 70 or 50, times 1.5 in Division One. Your titles and promotions are kept.
+- Quitting one of your career games counts as a 0-3 loss. Match coins are paid as in Quick Match.
+
+All 16 clubs are made up. Harbour City is the only club in blue.
+
 ### Controls
 
 | | Touch | Keyboard | Gamepad |
@@ -79,8 +93,10 @@ Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform
 | Path | What's there |
 |---|---|
 | `Assets/TopCorner/Core` | The game rules with no Unity code: ball physics, swipe reading, keeper, difficulty, scoring, progression, shop, daily challenge |
+| `Assets/TopCorner/Core/Career` | The league with no Unity code: clubs' fixtures, the table, results, promotion and relegation, season coins |
 | `Assets/TopCorner/Core/Match` | The 11-a-side match with no Unity code: pitch and ball, kicks, the 4-4-2, team AI, keepers, your controls, rules and restarts |
 | `Assets/TopCorner/Game` | Everything Unity: the stadium, ball, keeper and wall, camera, effects, sound, HUD and screens |
+| `Assets/TopCorner/Game/Career` | Career in Unity: the hub, league table, round results and season-end screens, and the director that runs the games in the background |
 | `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay and the director that runs it |
 | `tests/TopCorner.Core.Tests` | NUnit tests for `Core` |
 | `docs/superpowers` | The design and the implementation plan |
@@ -99,9 +115,9 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 146 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All 157 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
 - The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
 - In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.
 
-Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout, audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.
+Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout (the career screens are laid out for wide phone screens and may crowd on a 4:3 tablet), audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.

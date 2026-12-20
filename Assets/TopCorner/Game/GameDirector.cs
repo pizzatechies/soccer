@@ -56,6 +56,9 @@ namespace TopCorner.Game
         /// <summary>Quick Match: set up by the shell, which owns the interface it draws on.</summary>
         public MatchDirector Match { get; internal set; }
 
+        /// <summary>Career: league seasons played through Quick Match. Set up by the shell.</summary>
+        public CareerDirector Career { get; internal set; }
+
         /// <summary>Set by the screens: true when a screen point is over a button.</summary>
         public Func<Vector2, bool> IsOverUi;
 
@@ -244,10 +247,25 @@ namespace TopCorner.Game
             Match.Open();
         }
 
-        /// <summary>Back to the title from Quick Match.</summary>
+        /// <summary>Leaves the title for Career: its hub comes first.</summary>
+        public void StartCareer()
+        {
+            if (State != GameState.Title || Match == null || Career == null) return;
+            Swipe.Enabled = false;
+            Swipe.Cancel();
+            _showcase.gameObject.SetActive(false);
+            WallView.Show(null, Vector3.zero);
+            Targets.Hide();
+            KeeperView.gameObject.SetActive(false);
+            SetState(GameState.Match);
+            Career.Open();
+        }
+
+        /// <summary>Back to the title from Quick Match or Career.</summary>
         public void LeaveMatch()
         {
             if (State != GameState.Match) return;
+            Career?.Close();
             Match.Close();
             KeeperView.gameObject.SetActive(true);
             Swipe.Enabled = false;

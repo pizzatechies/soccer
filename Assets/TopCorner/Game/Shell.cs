@@ -28,6 +28,7 @@ namespace TopCorner.Game
             s._locker = new LockerScreen(s._ui, d);
             s._hint = new SwipeHint(s._ui);
             MatchDirector.Attach(d, s._ui);
+            CareerDirector.Attach(d, s._ui);
             d.IsOverUi = s._ui.IsOverButton;
 
             d.StateChanged += s.OnState;

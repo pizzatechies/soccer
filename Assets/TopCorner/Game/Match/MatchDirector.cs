@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using TopCorner.Core;
 using TopCorner.Core.Match;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Random = UnityEngine.Random;
 
 namespace TopCorner.Game
 {
@@ -53,6 +55,10 @@ namespace TopCorner.Game
         float _resolvedFor;
         bool _goalCheered;
 
+        // Career: your league game, reported back when it ends (goals for, goals against, forfeited).
+        Action<int, int, bool> _careerDone;
+        bool _career;
+
         public MatchSim Sim { get; private set; }
         public bool Active => _stage != Stage.Off;
 
@@ -62,7 +68,7 @@ namespace TopCorner.Game
             m._d = d;
             m._controls = new MatchControls(ui);
             m._hud = new MatchHud(ui, m.TogglePause);
-            m._screens = new MatchScreens(ui, m.Begin, () => d.LeaveMatch(), m.TogglePause, () => d.LeaveMatch(), m.Again, () => d.LeaveMatch());
+            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer);
             m._controls.SetVisible(false);
             d.Match = m;
             return m;
@@ -82,6 +88,26 @@ namespace TopCorner.Game
             SetStage(Stage.Picker);
         }
 
+        /// <summary>Gets ready for career games: landscape, no picker. The career screens sit on top.</summary>
+        public void OpenForCareer()
+        {
+            SetLandscape(true);
+            _screens.HideAll();
+            _hud.SetVisible(false);
+            _controls.SetVisible(false);
+            _d.Rig.Orbit();
+            Sfx.SetCrowd(0.35f);
+            SetStage(Stage.Picker);
+        }
+
+        /// <summary>Plays one career game against this club. onDone gets (goals for, goals against, forfeited).</summary>
+        public void BeginCareerMatch(Club opponent, Action<int, int, bool> onDone)
+        {
+            _career = true;
+            _careerDone = onDone;
+            Begin(opponent);
+        }
+
         /// <summary>Tears the match down. Called by the game director when leaving.</summary>
         public void Close()
         {
@@ -94,14 +120,22 @@ namespace TopCorner.Game
             Sim = null;
             _paused = false;
             TimeFx.Clear();
+            _career = false;
+            _careerDone = null;
             SetLandscape(false);
             SetStage(Stage.Off);
         }
 
-        void Begin(int opponent)
+        void BeginQuick(int opponent)
         {
+            _career = false;
+            _careerDone = null;
             _opponent = Mathf.Clamp(opponent, 0, Clubs.Opponents.Length - 1);
-            Club away = Clubs.Opponents[_opponent];
+            Begin(Clubs.Opponents[_opponent]);
+        }
+
+        void Begin(Club away)
+        {
             var config = new MatchConfig { Home = Clubs.Home, Away = away, HoldPauses = true };
             Sim = new MatchSim(config, (uint)Random.Range(1, int.MaxValue));
             BuildTeams(config);
@@ -133,14 +167,55 @@ namespace TopCorner.Game
 
         void Again()
         {
-            if (_stage == Stage.FullTime) Begin(_opponent);
+            if (_stage == Stage.FullTime && !_career) BeginQuick(_opponent);
+        }
+
+        /// <summary>Pause screen's quit: in Quick Match back to the title; in a career game it counts as a 0-3 loss.</summary>
+        void QuitMatch()
+        {
+            if (!_career)
+            {
+                _d.LeaveMatch();
+                return;
+            }
+            FinishCareerGame(0, 3, true);
+        }
+
+        void ContinueCareer()
+        {
+            if (_stage == Stage.FullTime && _career && Sim != null) FinishCareerGame(Sim.Score[0], Sim.Score[1], false);
+        }
+
+        void FinishCareerGame(int goalsFor, int goalsAgainst, bool forfeited)
+        {
+            Action<int, int, bool> done = _careerDone;
+            _careerDone = null;
+            StopMatch();
+            done?.Invoke(goalsFor, goalsAgainst, forfeited);
+        }
+
+        /// <summary>Clears the pitch and returns to the menu stage, staying in landscape.</summary>
+        void StopMatch()
+        {
+            EndSetPieceViews();
+            _screens.HideAll();
+            _hud.SetVisible(false);
+            _controls.SetVisible(false);
+            if (_teamRoot != null) Destroy(_teamRoot.gameObject);
+            _teamRoot = null;
+            Sim = null;
+            _paused = false;
+            TimeFx.Clear();
+            _d.Ball.SetTrail(false);
+            _d.Rig.Orbit();
+            SetStage(Stage.Picker);
         }
 
         void TogglePause()
         {
             if (_stage != Stage.Playing && _stage != Stage.SetPiece && _stage != Stage.Replay) return;
             _paused = !_paused;
-            _screens.ShowPause(_paused);
+            _screens.ShowPause(_paused, _career);
             _hud.SetPauseVisible(!_paused);
             _controls.Release();
             if (_stage == Stage.SetPiece && _kick != null && !_kick.Kicked)
@@ -692,7 +767,7 @@ namespace TopCorner.Game
             _controls.SetVisible(false);
             _hud.SetPauseVisible(false);
             _hud.Hint("");
-            _screens.ShowFullTime(Sim, coins);
+            _screens.ShowFullTime(Sim, coins, _career);
             SetStage(Stage.FullTime);
         }
 

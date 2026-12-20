@@ -13,10 +13,11 @@ namespace TopCorner.Game
         readonly RectTransform _picker, _pause, _full;
         readonly UIText _result, _finalScore, _scorers, _statNames, _statHome, _statAway, _coins, _homeHead, _awayHead;
         readonly RectTransform[] _cards = new RectTransform[3];
+        readonly Ui.UiButton _quit, _again, _menu, _continue;
         float _age;
         int _coinTarget;
 
-        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu)
+        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue)
         {
             // ---- picker
             _picker = MakeScreen(ui, "Match picker", 0.6f);
@@ -59,8 +60,8 @@ namespace TopCorner.Game
             Ui.Place(paused.rectTransform, new Vector2(0.5f, 0.68f), new Vector2(1000f, 130f), Vector2.zero, new Vector2(0.5f, 0.5f));
             Ui.UiButton resume = ui.Button("Resume", _pause, "RESUME", new Vector2(420f, 120f), Palette.Accent, onResume, 50);
             Ui.Place(resume.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 120f), Vector2.zero, new Vector2(0.5f, 0.5f));
-            Ui.UiButton quit = ui.Button("Quit", _pause, "QUIT MATCH", new Vector2(420f, 110f), Palette.PanelLight, onQuit, 40, Palette.Text);
-            Ui.Place(quit.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 110f), new Vector2(0f, -150f), new Vector2(0.5f, 0.5f));
+            _quit = ui.Button("Quit", _pause, "QUIT MATCH", new Vector2(520f, 110f), Palette.PanelLight, onQuit, 40, Palette.Text);
+            Ui.Place(_quit.Rect, new Vector2(0.5f, 0.45f), new Vector2(520f, 110f), new Vector2(0f, -150f), new Vector2(0.5f, 0.5f));
 
             // ---- full time
             _full = MakeScreen(ui, "Match full time", 0.7f);
@@ -90,10 +91,12 @@ namespace TopCorner.Game
 
             _coins = ui.Label("Coins", _full, "", 54, Palette.Accent);
             Ui.Place(_coins.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 70f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
-            Ui.UiButton again = ui.Button("Again", _full, "PLAY AGAIN", new Vector2(400f, 110f), Palette.Accent, onAgain, 46);
-            Ui.Place(again.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(-220f, 34f), new Vector2(0.5f, 0f));
-            Ui.UiButton menu = ui.Button("Menu", _full, "MENU", new Vector2(400f, 110f), Palette.PanelLight, onMenu, 46, Palette.Text);
-            Ui.Place(menu.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(220f, 34f), new Vector2(0.5f, 0f));
+            _again = ui.Button("Again", _full, "PLAY AGAIN", new Vector2(400f, 110f), Palette.Accent, onAgain, 46);
+            Ui.Place(_again.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(-220f, 34f), new Vector2(0.5f, 0f));
+            _menu = ui.Button("Menu", _full, "MENU", new Vector2(400f, 110f), Palette.PanelLight, onMenu, 46, Palette.Text);
+            Ui.Place(_menu.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(220f, 34f), new Vector2(0.5f, 0f));
+            _continue = ui.Button("Continue", _full, "CONTINUE", new Vector2(460f, 110f), Palette.Accent, onContinue, 46);
+            Ui.Place(_continue.Rect, new Vector2(0.5f, 0f), new Vector2(460f, 110f), new Vector2(0f, 34f), new Vector2(0.5f, 0f));
 
             HideAll();
         }
@@ -136,17 +139,21 @@ namespace TopCorner.Game
             _age = 0f;
         }
 
-        public void ShowPause(bool on)
+        public void ShowPause(bool on, bool career = false)
         {
             _pause.gameObject.SetActive(on);
+            _quit.Label.text = career ? "QUIT  (COUNTS AS 0-3)" : "QUIT MATCH";
         }
 
         public bool PauseShown => _pause.gameObject.activeSelf;
 
-        public void ShowFullTime(MatchSim sim, int coins)
+        public void ShowFullTime(MatchSim sim, int coins, bool career = false)
         {
             HideAll();
             _full.gameObject.SetActive(true);
+            _again.Rect.gameObject.SetActive(!career);
+            _menu.Rect.gameObject.SetActive(!career);
+            _continue.Rect.gameObject.SetActive(career);
             _age = 0f;
             _coinTarget = coins;
             Club home = sim.ClubOf(0), away = sim.ClubOf(1);
