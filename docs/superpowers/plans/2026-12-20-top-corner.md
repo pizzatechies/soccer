@@ -105,7 +105,7 @@
 
 **Interfaces:**
 - Produces: `sealed class KickPlan { Vector3 BallPos; int WallCount; KeeperSkill Keeper; List<Target> Targets; Vector3 Wind; float KeeperHomeX; }`, `static KickPlan Difficulty.Plan(int goals, Rng rng)`, `static List<WallPlayer> Difficulty.BuildWall(Vector3 ballPos, int count)`, `static ShotSetup Difficulty.ToSetup(KickPlan plan, Rng rng)`.
-- Values: t = clamp01(goals/25); distance lerp(16,30,t) +/- 1.5 within [14,32]; angle within +/- lerp(0,35 deg,t); wall 0 below 2 goals then min(5, 2 + (goals-2)/4), 0.55 m apart, 9.15 m from the ball on the ball-to-goal line, outer man on the near-post line; reaction lerp(0.42,0.16,t), dive speed lerp(3.2,6,t), slide lerp(1.0,1.5,t), jump 0.55, error lerp(0.6,0.15,t), curl read lerp(0,0.6,t); targets 1 from 3 goals, 2 from 10 (radius 0.5, corners at x +/-3.1, y 1.95 or 0.5); wind from 12 goals, |x| in [1, lerp(2,6,t)].
+- Values: t = clamp01(goals/25); distance lerp(16,30,t) +/- 1.5 within [14,32]; angle within +/- lerp(0,35 deg,t); wall 0 below 4 goals then min(5, 2 + (goals-4)/4), 0.55 m apart, 9.15 m from the ball on the ball-to-goal line, outer man on the near-post line; reaction lerp(0.5,0.16,t), dive speed lerp(2.6,6,t), slide lerp(0.8,1.5,t), jump 0.55, error lerp(0.8,0.15,t), curl read lerp(0,0.6,t); targets 1 from 3 goals, 2 from 10 (radius 0.5, corners at x +/-3.1, y 1.95 or 0.5); wind from 12 goals, |x| in [1, lerp(2,6,t)].
 
 - [ ] Step 1: Tests `EarlyKicks_AreCloseCentralAndOpen`, `Difficulty_RisesWithGoals`, `Wall_StandsAtNineFifteen_AndCoversNearPost`, `TargetsAndWind_UnlockOnSchedule`.
 - [ ] Step 2: Run, fail. Step 3: Implement. Step 4: Run, pass. Step 5: Commit.

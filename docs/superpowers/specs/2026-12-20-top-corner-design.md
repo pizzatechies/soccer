@@ -75,8 +75,11 @@ Phones and computers, from the same project.
   rocket (fast) +50; times the multiplier. Multiplier: x1, then x2 at 2 in a row, x3 at 4,
   x4 at 6, x5 at 8 ("ON FIRE" from x3). A miss resets the streak and costs a life. Every 5
   goals in a row gives back a life (max 3).
-- Difficulty rises with goals scored: distance 16 -> 30 m, angle 0 -> 35 degrees, wall 0 -> 5
-  players, keeper reaction 0.42 -> 0.16 s, targets from goal 3, wind from goal 12.
+- Difficulty rises with goals scored: distance 16 -> 30 m, angle 0 -> 35 degrees, wall from goal 4
+  (2 players, up to 5), keeper reaction 0.5 -> 0.16 s, targets from goal 3, wind from goal 12.
+  (Tuned by simulation: on the first kick a placed shot scores about 60% of the time, a soft
+  central one almost never; a skilled player who picks the best shot scores about 85% early and
+  about 70% at full difficulty, and every kick has a way in.)
 - Coins = score / 50 per run, plus daily challenge (100) and level-up rewards.
 
 ## Left to the builder
