@@ -23,6 +23,8 @@ namespace TopCorner.EditorSetup
             "com.unity.services.authentication",
             "com.unity.services.cloudsave",
             "com.unity.services.leaderboards",
+            // Relay, for friend matches. It brings Unity Transport with it.
+            "com.unity.services.multiplayer",
         };
 
         static readonly NamedBuildTarget[] Targets = { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS };

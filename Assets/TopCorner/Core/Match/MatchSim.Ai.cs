@@ -19,7 +19,7 @@ namespace TopCorner.Core.Match
             for (int t = 0; t < 2; t++)
             {
                 _chaser[t] = _presser[t] = _cover[t] = -1;
-                int user = Config.UserControlled && t == 0 ? Controlled : -1;
+                int user = Human(t) ? _ctl[t] : -1;
                 if (Owner >= 0 && Players[Owner].Team == t) continue;
 
                 Vector3 focus = Owner >= 0 ? Players[Owner].Pos : Ball.Position + MatchField.Flat(Ball.Velocity) * 0.4f;
@@ -163,7 +163,7 @@ namespace TopCorner.Core.Match
                 if (d < 1.4f && p.TackleCooldown <= 0f && Time >= _nextDecision[p.Id])
                 {
                     _nextDecision[p.Id] = Time + 0.25f + (1f - _skill[p.Id]) * 0.3f;
-                    float will = (0.3f + 0.35f * _skill[p.Id]) * (Config.UserControlled && t == 0 ? 0.6f : 1f);
+                    float will = (0.3f + 0.35f * _skill[p.Id]) * (Human(t) ? 0.6f : 1f);
                     if (_rng.NextFloat() < will) Tackle(p);
                 }
                 return;

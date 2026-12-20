@@ -78,7 +78,7 @@ namespace TopCorner.Core.Match
             _passTarget = -1;
             _shotLive = false;
             Events.Add(new MatchEvent(MatchEventKind.Possession, p.Team, p.Id, Ball.Position, prev != p.Team ? 1f : 0f));
-            if (Config.UserControlled && p.Team == 0 && !p.IsKeeper) Controlled = p.Id;
+            if (Human(p.Team) && !p.IsKeeper) _ctl[p.Team] = p.Id;
         }
 
         void Deflect(Footballer p)
@@ -138,8 +138,8 @@ namespace TopCorner.Core.Match
             {
                 _shotLive = false;
             }
-            if (Config.UserControlled && p.Team == 0 && target >= 0 && !Players[target].IsKeeper) Controlled = target;
-            if (p.Id == Controlled) ShootCharge = 0f;
+            if (Human(p.Team) && target >= 0 && !Players[target].IsKeeper) _ctl[p.Team] = target;
+            if (p.Id == _ctl[p.Team]) _charge[p.Team] = 0f;
             Events.Add(new MatchEvent(kind, p.Team, p.Id, pos, velocity.Length()));
         }
 

@@ -17,6 +17,8 @@ namespace TopCorner.Core.Match
         public float HalfLength = 180f;
         /// <summary>False lets the AI play your team too (soak tests, attract mode).</summary>
         public bool UserControlled = true;
+        /// <summary>A second person plays the away team (an online match). Their input goes in Step's second argument.</summary>
+        public bool AwayHuman;
         /// <summary>True: Goal, HalfTime and SwipeSetPiece wait for the Continue/Resolve calls. False: they move on by themselves.</summary>
         public bool HoldPauses;
         /// <summary>Your direct free kicks in range and your penalties are taken with the swipe.</summary>

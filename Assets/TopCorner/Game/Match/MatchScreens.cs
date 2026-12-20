@@ -15,12 +15,12 @@ namespace TopCorner.Game
         readonly RectTransform[] _cards = new RectTransform[3];
         readonly UIImage[] _cardShirt = new UIImage[3], _cardTrim = new UIImage[3];
         readonly UIText[] _cardShort = new UIText[3], _cardName = new UIText[3], _cardStrength = new UIText[3];
-        readonly UIText _pickerSub;
+        readonly UIText _pickerSub, _paused;
         readonly Ui.UiButton _quit, _again, _menu, _continue;
         float _age;
         int _coinTarget;
 
-        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue)
+        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue, Action onFriend)
         {
             // ---- picker
             _picker = MakeScreen(ui, "Match picker", 0.6f);
@@ -59,12 +59,16 @@ namespace TopCorner.Game
             }
             Ui.UiButton back = ui.Button("Back", _picker, "BACK", new Vector2(260f, 100f), Palette.PanelLight, onBack, 42, Palette.Text);
             Ui.Place(back.Rect, new Vector2(0f, 0f), new Vector2(260f, 100f), new Vector2(40f, 36f), new Vector2(0f, 0f));
+            Ui.UiButton friend = ui.Button("Friend", _picker, "PLAY A FRIEND", new Vector2(440f, 100f), Palette.Good, onFriend, 40);
+            Ui.Place(friend.Rect, new Vector2(1f, 0f), new Vector2(440f, 100f), new Vector2(-40f, 36f), new Vector2(1f, 0f));
             UIText howTo = ui.Label("How", _picker, "Left thumb: run.  Right: shoot, pass, sprint.  Your free kicks and penalties: swipe.", 30, Palette.TextDim);
-            Ui.Place(howTo.rectTransform, new Vector2(0.5f, 0f), new Vector2(1500f, 50f), new Vector2(120f, 60f), new Vector2(0.5f, 0f));
+            Ui.Place(howTo.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 50f), new Vector2(0f, 150f), new Vector2(0.5f, 0f));
 
             // ---- pause
             _pause = MakeScreen(ui, "Match pause", 0.65f);
-            UIText paused = ui.Label("Paused", _pause, "PAUSED", 110, Palette.Text);
+            UIText paused = _paused = ui.Label("Paused", _pause, "PAUSED", 110, Palette.Text);
+            paused.resizeTextForBestFit = true;
+            paused.resizeTextMaxSize = 110;
             Ui.Place(paused.rectTransform, new Vector2(0.5f, 0.68f), new Vector2(1000f, 130f), Vector2.zero, new Vector2(0.5f, 0.5f));
             Ui.UiButton resume = ui.Button("Resume", _pause, "RESUME", new Vector2(420f, 120f), Palette.Accent, onResume, 50);
             Ui.Place(resume.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 120f), Vector2.zero, new Vector2(0.5f, 0.5f));
@@ -159,28 +163,31 @@ namespace TopCorner.Game
             _age = 0f;
         }
 
-        public void ShowPause(bool on, bool career = false)
+        public void ShowPause(bool on, bool career = false, bool online = false)
         {
             _pause.gameObject.SetActive(on);
-            _quit.Label.text = career ? "QUIT  (COUNTS AS 0-3)" : "QUIT MATCH";
+            _paused.text = online ? "MENU  (THE MATCH PLAYS ON)" : "PAUSED";
+            _quit.Label.text = online ? "LEAVE MATCH" : career ? "QUIT  (COUNTS AS 0-3)" : "QUIT MATCH";
         }
 
         public bool PauseShown => _pause.gameObject.activeSelf;
 
-        public void ShowFullTime(MatchSim sim, int coins, bool career = false)
+        /// <summary>The result as seen by <paramref name="team"/>, the side this phone played.</summary>
+        public void ShowFullTime(MatchSim sim, int coins, bool career = false, int team = 0, bool online = false)
         {
             HideAll();
             _full.gameObject.SetActive(true);
-            _again.Rect.gameObject.SetActive(!career);
+            _again.Rect.gameObject.SetActive(!career && !online);
             _menu.Rect.gameObject.SetActive(!career);
+            _menu.Rect.anchoredPosition = new Vector2(online ? 0f : 220f, _menu.Rect.anchoredPosition.y);
             _continue.Rect.gameObject.SetActive(career);
             _age = 0f;
             _coinTarget = coins;
             Club home = sim.ClubOf(0), away = sim.ClubOf(1);
-            int us = sim.Score[0], them = sim.Score[1];
+            int us = sim.Score[team], them = sim.Score[1 - team];
             _result.text = us > them ? "YOU WIN!" : us == them ? "DRAW" : "YOU LOSE";
             _result.color = us > them ? Palette.Accent : us == them ? Palette.Text : Palette.Bad;
-            _finalScore.text = home.Name + "  " + us + " - " + them + "  " + away.Name;
+            _finalScore.text = home.Name + "  " + sim.Score[0] + " - " + sim.Score[1] + "  " + away.Name;
 
             var sb = new StringBuilder();
             foreach (GoalRecord g in sim.Stats.Goals)

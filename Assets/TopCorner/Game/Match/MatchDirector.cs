@@ -16,7 +16,7 @@ namespace TopCorner.Game
     /// </summary>
     public sealed class MatchDirector : MonoBehaviour
     {
-        enum Stage { Off, Picker, Playing, SetPiece, Replay, FullTime }
+        enum Stage { Off, Picker, Friend, Playing, SetPiece, Replay, FullTime, Lost }
 
         const float GoalHold = 1.6f;
         const float ReplayBefore = 4.2f;
@@ -59,6 +59,17 @@ namespace TopCorner.Game
         Action<int, int, bool> _careerDone;
         bool _career;
 
+        // Friend match: the connection, and the match over it once both phones have said hello.
+        FriendScreen _friend;
+        INetLink _link;
+        OnlineMatch _online;
+        bool _hosting;
+        string _friendError;
+
+        /// <summary>The team this phone plays: always home, except as the guest in a friend match.</summary>
+        int Me => _online != null ? _online.Team : 0;
+        bool Guest => _online != null && !_online.IsHost;
+
         public MatchSim Sim { get; private set; }
         public bool Active => _stage != Stage.Off;
 
@@ -68,7 +79,8 @@ namespace TopCorner.Game
             m._d = d;
             m._controls = new MatchControls(ui);
             m._hud = new MatchHud(ui, m.TogglePause);
-            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer);
+            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend);
+            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend);
             m._controls.SetVisible(false);
             d.Match = m;
             return m;
@@ -111,6 +123,7 @@ namespace TopCorner.Game
         /// <summary>Tears the match down. Called by the game director when leaving.</summary>
         public void Close()
         {
+            LeaveOnline();
             EndSetPieceViews();
             _screens.HideAll();
             _hud.SetVisible(false);
@@ -134,10 +147,15 @@ namespace TopCorner.Game
             Begin(Clubs.Opponents[_opponent]);
         }
 
-        void Begin(Club away, float[] homeSkills = null)
+        void Begin(Club away, float[] homeSkills = null) =>
+            Begin(new MatchConfig { Home = Clubs.Home, Away = away, HoldPauses = true, HomeSkills = homeSkills });
+
+        void Begin(MatchConfig config)
         {
-            var config = new MatchConfig { Home = Clubs.Home, Away = away, HoldPauses = true, HomeSkills = homeSkills };
+            Club away = config.Away;
             Sim = new MatchSim(config, (uint)Random.Range(1, int.MaxValue));
+            // The guest's match only shows the host's; its own opening whistle would sound twice.
+            if (Guest) Sim.Events.Clear();
             BuildTeams(config);
             _replay.Clear();
             _acc = 0f;
@@ -161,19 +179,20 @@ namespace TopCorner.Game
             Sfx.SetCrowd(0.55f);
             _d.Stadium.Crowd.SetHum(0.45f);
             _hud.Banner("KICK OFF", Palette.Text, 1.8f, config.Home.Name + "  v  " + away.Name);
+            if (_online != null) _hud.Hint(_online.IsHost ? "You are " + config.Home.Short + ", at home" : "You are " + config.Away.Short + ", away");
             SetStage(Stage.Playing);
             Drain();
         }
 
         void Again()
         {
-            if (_stage == Stage.FullTime && !_career) BeginQuick(_opponent);
+            if (_stage == Stage.FullTime && !_career && _online == null) BeginQuick(_opponent);
         }
 
         /// <summary>Pause screen's quit: in Quick Match back to the title; in a career game it counts as a 0-3 loss.</summary>
         void QuitMatch()
         {
-            if (!_career)
+            if (!_career || _online != null)
             {
                 _d.LeaveMatch();
                 return;
@@ -215,7 +234,7 @@ namespace TopCorner.Game
         {
             if (_stage != Stage.Playing && _stage != Stage.SetPiece && _stage != Stage.Replay) return;
             _paused = !_paused;
-            _screens.ShowPause(_paused, _career);
+            _screens.ShowPause(_paused, _career, _online != null);
             _hud.SetPauseVisible(!_paused);
             _controls.Release();
             if (_stage == Stage.SetPiece && _kick != null && !_kick.Kicked)
@@ -259,7 +278,13 @@ namespace TopCorner.Game
                 _orientationPending = false;
                 if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.AutoRotation;
             }
+            if (_stage == Stage.Friend)
+            {
+                UpdateFriend(udt);
+                return;
+            }
             if (_stage == Stage.Picker || Sim == null) return;
+            if (_online != null && UpdateConnection(udt)) return;
 
             Keyboard kb = Keyboard.current;
             if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) TogglePause();
@@ -267,7 +292,9 @@ namespace TopCorner.Game
             switch (_stage)
             {
                 case Stage.Playing:
-                    if (!_paused) StepMatch(dt);
+                    // A friend match never stops: the pause screen just sits on top.
+                    if (Guest) StepGuest(udt);
+                    else if (!_paused || _online != null) StepMatch(dt);
                     if (_stage == Stage.Playing)
                     {
                         SyncWorld(dt);
@@ -281,8 +308,22 @@ namespace TopCorner.Game
                 case Stage.Replay:
                     if (!_paused) StepReplay(udt);
                     break;
+                case Stage.Lost:
+                    SyncWorld(dt);
+                    UpdateCamera(udt);
+                    if (_stageTime > 3f) _d.LeaveMatch();
+                    break;
                 case Stage.FullTime:
-                    Sim.Step(default);
+                    if (Guest)
+                    {
+                        _online.Show(Sim, udt);
+                        Sim.Events.Clear();
+                    }
+                    else
+                    {
+                        Sim.Step(default);
+                        _online?.SendSnapshot(Sim, udt);
+                    }
                     SyncWorld(dt);
                     UpdateCamera(udt);
                     break;
@@ -292,15 +333,16 @@ namespace TopCorner.Game
 
         void StepMatch(float dt)
         {
-            _controls.Update(Sim);
-            MatchInput input = _controls.Input(_d.Rig.Camera);
+            _controls.Update(Sim, Me);
+            MatchInput input = _paused ? default : _controls.Input(_d.Rig.Camera);
             _acc += Mathf.Min(dt, 0.1f);
             int steps = 0;
             while (_acc >= MatchSim.Dt && steps < MaxStepsPerFrame)
             {
                 _acc -= MatchSim.Dt;
                 steps++;
-                Sim.Step(input);
+                if (_online != null) Sim.Step(input, _online.AwayInput());
+                else Sim.Step(input);
                 if (steps == 1)
                 {
                     // Taps count once.
@@ -308,15 +350,35 @@ namespace TopCorner.Game
                     input.Pass = input.Through = input.Tackle = input.Switch = false;
                 }
                 Drain();
-                if (Sim.Phase != MatchPhase.SwipeSetPiece) _replay.Record(Sim);
+                if (Sim.Phase != MatchPhase.SwipeSetPiece && _online == null) _replay.Record(Sim);
                 if (HandlePhase()) return;
             }
             if (steps >= MaxStepsPerFrame) _acc = 0f;
+            _online?.SendSnapshot(Sim, Time.unscaledDeltaTime);
+        }
+
+        /// <summary>The guest's frame: send the controls, show the host's match.</summary>
+        void StepGuest(float udt)
+        {
+            _controls.Update(Sim, Me);
+            MatchInput input = _paused ? default : _controls.Input(_d.Rig.Camera);
+            _online.SendInput(input, udt);
+            _controls.ClearEdges();
+            _online.Show(Sim, udt);
+            Drain();
+            if (Sim.Phase == MatchPhase.FullTime && _online.HasFrame) EndMatch();
         }
 
         /// <summary>Acts on pauses the simulation holds for us. True when the stage changed.</summary>
         bool HandlePhase()
         {
+            if (_online != null)
+            {
+                // Goals and half time move on by themselves, with no replay.
+                if (Sim.Phase != MatchPhase.FullTime) return false;
+                EndMatch();
+                return true;
+            }
             switch (Sim.Phase)
             {
                 case MatchPhase.Goal:
@@ -364,8 +426,8 @@ namespace TopCorner.Game
                 Footballer f = Sim.Players[i];
                 _poses[i] = PlayerPose.From(f);
                 _views[i].Sync(_poses[i], dt, _snapViews);
-                bool controlled = i == Sim.Controlled && Sim.Config.UserControlled;
-                bool target = !controlled && i == Sim.PassTarget && f.Team == 0;
+                bool controlled = i == Sim.ControlledOf(Me) && Sim.Human(Me);
+                bool target = !controlled && i == Sim.PassTarget && f.Team == Me;
                 _views[i].SetMarker(controlled || target, controlled ? Palette.Accent : Palette.WithAlpha(Palette.Ice, 0.8f));
             }
             _snapViews = false;
@@ -383,7 +445,7 @@ namespace TopCorner.Game
         void UpdateHint()
         {
             string hint = "";
-            if (Sim.UserTakingRestart)
+            if (Sim.TakingRestart(Me))
             {
                 hint = Sim.Restart.Kind switch
                 {
@@ -403,6 +465,7 @@ namespace TopCorner.Game
         {
             if (Sim == null) return;
             List<MatchEvent> events = Sim.Events;
+            if (_online != null && _online.IsHost) _online.Record(events);
             for (int i = 0; i < events.Count; i++) OnEvent(events[i]);
             events.Clear();
         }
@@ -446,7 +509,7 @@ namespace TopCorner.Game
                     Sfx.Play(SfxId.Ooh, 0.7f);
                     st.Crowd.Cheer(0.3f);
                     rig.Shake(0.12f);
-                    if (e.Team == 0) _hud.Banner("SAVE!", Palette.Good, 0.9f);
+                    if (e.Team == Me) _hud.Banner("SAVE!", Palette.Good, 0.9f);
                     break;
                 case MatchEventKind.Post:
                     Sfx.Play(SfxId.Post, 0.9f);
@@ -496,7 +559,7 @@ namespace TopCorner.Game
         {
             _goalTime = Sim.Time;
             _goalEnd = MatchField.AttackEnd(e.Team);
-            bool ours = e.Team == 0;
+            bool ours = e.Team == Me;
             if (!_goalCheered) GoalFeel(ours, MatchField.GoalCenter(_goalEnd).ToUnity());
             _goalCheered = false;
             _hud.Banner(ours ? "GOAL!" : "GOAL", ours ? Palette.Accent : Palette.Bad, GoalHold + 0.2f,
@@ -518,7 +581,7 @@ namespace TopCorner.Game
             {
                 Sfx.Play(SfxId.Groan, 0.9f);
                 st.Crowd.Groan();
-                st.Boards.Flash(Palette.Hex(Sim.ClubOf(1).Kit), 1.5f);
+                st.Boards.Flash(Palette.Hex(Sim.ClubOf(1 - Me).Kit), 1.5f);
             }
         }
 
@@ -746,7 +809,7 @@ namespace TopCorner.Game
 
         void EndMatch()
         {
-            int us = Sim.Score[0], them = Sim.Score[1];
+            int us = Sim.Score[Me], them = Sim.Score[1 - Me];
             int coins = MatchRewards.Coins(us, them);
             SaveData save = _d.Save;
             save.coins += coins;
@@ -767,9 +830,114 @@ namespace TopCorner.Game
             _controls.SetVisible(false);
             _hud.SetPauseVisible(false);
             _hud.Hint("");
-            _screens.ShowFullTime(Sim, coins, _career);
+            if (_paused)
+            {
+                _paused = false;
+                _screens.ShowPause(false);
+            }
+            _screens.ShowFullTime(Sim, coins, _career, Me, _online != null);
             SetStage(Stage.FullTime);
         }
+
+        // ------------------------------------------------------------------ friend match
+
+        void OpenFriend()
+        {
+            if (_stage != Stage.Picker) return;
+            _link ??= NetLinks.Create(_d.Online);
+            _link.Close();
+            _online = null;
+            _friendError = null;
+            _hosting = false;
+            _screens.HideAll();
+            _friend.Show();
+            SetStage(Stage.Friend);
+        }
+
+        void HostFriend()
+        {
+            _friendError = null;
+            _hosting = true;
+            _link.Host();
+        }
+
+        void JoinFriend(string code)
+        {
+            _friendError = null;
+            _hosting = false;
+            _link.Join(code);
+        }
+
+        void CloseFriend()
+        {
+            LeaveOnline();
+            _screens.ShowPicker();
+            SetStage(Stage.Picker);
+        }
+
+        /// <summary>The lobby: wait for the connection, swap hellos, then kick off.</summary>
+        void UpdateFriend(float udt)
+        {
+            if (_online == null)
+            {
+                _link.Tick();
+                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _hosting, Clubs.Home);
+            }
+            if (_online != null)
+            {
+                _online.Pump(udt);
+                if (_online.VersionMismatch)
+                {
+                    LeaveOnline();
+                    _friendError = "You and your friend have different versions of the game. Both update, then try again.";
+                }
+                else if (_online.Lost || _online.FriendLeft)
+                {
+                    LeaveOnline();
+                    _friendError = "Lost the connection. Try a new code.";
+                }
+                else if (_online.Friend != null)
+                {
+                    _friend.Hide();
+                    Begin(_online.Config());
+                    return;
+                }
+            }
+            _friend.Update(udt, _link, _hosting, _friendError);
+        }
+
+        /// <summary>Keeps a friend match's connection going. True when it dropped and the match is over.</summary>
+        bool UpdateConnection(float udt)
+        {
+            _online.Pump(udt);
+            if (_stage == Stage.Lost || !(_online.Lost || _online.FriendLeft)) return false;
+            bool left = _online.FriendLeft;
+            if (_stage == Stage.FullTime) return false; // the game's over anyway; the score stands
+            LeaveOnline(keepTeam: true);
+            _controls.SetVisible(false);
+            _screens.ShowPause(false);
+            _paused = false;
+            _hud.SetPauseVisible(false);
+            _hud.Hint("");
+            _hud.Banner(left ? "YOUR FRIEND LEFT" : "CONNECTION LOST", Palette.Bad, 3f, "Back to the menu");
+            SetStage(Stage.Lost);
+            return true;
+        }
+
+        /// <summary>Says goodbye to the friend, if any, and hangs up.</summary>
+        void LeaveOnline(bool keepTeam = false)
+        {
+            if (_online != null)
+            {
+                if (!keepTeam) _online.Leave();
+                else _link?.Close();
+                if (!keepTeam) _online = null;
+            }
+            else _link?.Close();
+            _friend.Hide();
+        }
+
+        void OnApplicationQuit() => LeaveOnline();
 
         // ------------------------------------------------------------------ screen
 

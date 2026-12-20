@@ -127,9 +127,9 @@ namespace TopCorner.Game
         }
 
         /// <summary>Reads fingers, keys and pads for this frame. Call once per frame while playing.</summary>
-        public void Update(MatchSim sim)
+        public void Update(MatchSim sim, int team = 0)
         {
-            SetMode(sim.UserHasBall || sim.UserTakingRestart);
+            SetMode(sim.HasBall(team) || sim.TakingRestart(team));
             foreach (Btn b in _btns)
             {
                 b.WasHeld = b.Held;
@@ -178,7 +178,7 @@ namespace TopCorner.Game
                 else _switch = true;
             }
 
-            DrawControls(sim);
+            DrawControls(sim, team);
         }
 
         bool Pressed(int i) => _btns[i].Held && !_btns[i].WasHeld;
@@ -258,7 +258,7 @@ namespace TopCorner.Game
             return false;
         }
 
-        void DrawControls(MatchSim sim)
+        void DrawControls(MatchSim sim, int team)
         {
             Rect r = _root.rect;
             if (_stickTouch != NoTouch)
@@ -278,7 +278,7 @@ namespace TopCorner.Game
                 float s = b.Held ? 0.9f : 1f;
                 b.Rect.localScale = new Vector3(s, s, 1f);
             }
-            _charge.fillAmount = _attack ? sim.ShootCharge : 0f;
+            _charge.fillAmount = _attack ? sim.ShootChargeOf(team) : 0f;
         }
 
         /// <summary>This frame's input for the simulation. The stick turns into a ground direction through the camera.</summary>

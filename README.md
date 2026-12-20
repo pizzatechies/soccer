@@ -55,6 +55,16 @@ Tap **QUICK MATCH** on the title screen and pick an opponent. You are Harbour Ci
 
 The phone turns to landscape for the match and back again afterwards.
 
+### Play a friend
+
+Tap **PLAY A FRIEND** on the opponent picker. One of you taps **MAKE A CODE** and reads out the six-letter code; the other types it in and taps **JOIN**. Both phones need to be online, and online services must be turned on (see below).
+
+- The phone that made the code plays at home, attacking right. The friend plays away, attacking left.
+- Each of you brings your own club, with its name and colours from your TEAMS screen. Both teams play at the same strength, so the better player wins.
+- The match runs on the host's phone. The friend's phone sends its controls and shows the host's match, about 20 updates a second, smoothed in between.
+- Free kicks and penalties are played out on the pitch rather than with the swipe, and goals have no replay. The pause button opens the menu but the match keeps going.
+- If either phone loses the connection for 10 seconds, the match ends and you both go back to the menu. Each phone gets the usual coins at full time.
+
 ## Career
 
 Tap **CAREER** on the title screen. Your career is saved after every round, so you can stop at any time and carry on later.
@@ -105,16 +115,17 @@ Everything stays on your device. A downloaded file is saved, so the game plays t
 
 This repository only ships made-up clubs. To play with real clubs and players, put their names in your own team file or type them in on the TEAMS screen. The format is in [docs/team-file.md](docs/team-file.md).
 
-## Online: cloud save and leaderboard
+## Online: cloud save, leaderboard and friend matches
 
-The game plays fully offline. Online services are off until you turn them on, because they need your own Unity Cloud project. Once on, the game signs in quietly when there's a connection. It backs up your save and posts your best free-kick run to a worldwide **LEADERBOARD** (on the title screen). If you go offline, it catches up next time. **KEEP MY PROGRESS** on the leaderboard screen links a Unity account, so your progress follows you to another phone.
+The game plays fully offline. Online services are off until you turn them on, because they need your own Unity Cloud project. Once on, the game signs in quietly when there's a connection. It backs up your save and posts your best free-kick run to a worldwide **LEADERBOARD** (on the title screen). If you go offline, it catches up next time. It also lets you **PLAY A FRIEND** from Quick Match. **KEEP MY PROGRESS** on the leaderboard screen links a Unity account, so your progress follows you to another phone.
 
 To turn them on (once):
 
 1. **Link the project:** in the Editor, open **Edit → Project Settings → Services**, sign in, and create or pick a Unity Cloud project.
-2. **Turn on online services:** choose **Top Corner → Online services → Turn on**. This adds the Authentication, Cloud Save and Leaderboards packages through the Package Manager, then switches the online code on (the `TOPCORNER_ONLINE` define) for desktop, Android and iOS.
+2. **Turn on online services:** choose **Top Corner → Online services → Turn on**. This adds the Authentication, Cloud Save, Leaderboards and Multiplayer (Relay and Unity Transport) packages through the Package Manager, then switches the online code on (the `TOPCORNER_ONLINE` define) for desktop, Android and iOS.
 3. **Create the leaderboard:** in the [Unity Dashboard](https://cloud.unity.com), open your project and go to **Products → Leaderboards → Create**. Give it the ID `best-run`, sort it high to low, and set it to keep each player's best score.
 4. **For KEEP MY PROGRESS:** in the Dashboard, open **Player Authentication → Identity providers** and add **Unity Player Accounts**.
+5. **For friend matches:** in the Dashboard, open **Multiplayer → Relay** and turn it on. Relay has a free tier; check the current limits on the Dashboard before you release the game.
 
 **Top Corner → Online services → Turn off** switches the online code back out. Scores are sent from the device, so a modified copy of the game could post a fake score. If the leaderboard matters, move score submission into a Cloud Code module.
 
@@ -133,10 +144,10 @@ Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform
 | `Assets/TopCorner/Game` | Everything Unity: the stadium, ball, keeper and wall, camera, effects, sound, HUD and screens |
 | `Assets/TopCorner/Game/Career` | Career in Unity: the hub, league table, round results and season-end screens, and the director that runs the games in the background |
 | `Assets/TopCorner/Game/Data` | The TEAMS screen, and loading, downloading and caching team files |
-| `Assets/TopCorner/Game/Online` | Cloud save, sign-in and the leaderboard screen (Unity Gaming Services behind the `TOPCORNER_ONLINE` switch) |
-| `Assets/TopCorner/Core/Online` | Which save wins when the device and the cloud disagree |
+| `Assets/TopCorner/Game/Online` | Cloud save, sign-in, the leaderboard screen and the friend-match connection (Unity Gaming Services and Relay behind the `TOPCORNER_ONLINE` switch) |
+| `Assets/TopCorner/Core/Online` | Which save wins when the device and the cloud disagree, and the friend-match messages: controls, hello, and events that survive lost packets |
 | `Assets/TopCorner/Editor` | Editor-only scripts: adding the built-in Unity modules the game needs, and the **Top Corner → Online services** menu |
-| `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay and the director that runs it |
+| `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay, the friend-match screen and driver, and the director that runs it |
 | `tests/TopCorner.Core.Tests` | NUnit tests for `Core` |
 | `docs/superpowers` | The design and the implementation plan |
 
@@ -154,8 +165,9 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 183 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
-- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2 and Leaderboards 2.4.1 built from their packages.
+- All 194 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2, Leaderboards 2.4.1, Multiplayer 2.6.0 and Unity Transport 2.7.5 built from their packages.
+- Friend matches are tested without a network: a host and a guest match connected by a fake link that drops 30% of packets. They have not yet been played between two real phones.
 - The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
 - In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.
 

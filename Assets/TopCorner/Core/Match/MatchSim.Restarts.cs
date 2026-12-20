@@ -34,7 +34,8 @@ namespace TopCorner.Core.Match
             _passTarget = -1;
             _shotLive = false;
             Restart = new RestartInfo { Kind = RestartKind.KickOff, Team = team, Spot = centre, Taker = PlayerId(team, Formation.KickoffTaker) };
-            if (Config.UserControlled) Controlled = team == 0 ? Restart.Taker : PlayerId(0, Formation.KickoffTaker);
+            for (int t = 0; t < 2; t++)
+                if (Human(t)) _ctl[t] = team == t ? Restart.Taker : PlayerId(t, Formation.KickoffTaker);
             SetPhase(MatchPhase.KickOff);
             Events.Add(new MatchEvent(MatchEventKind.KickOff, team, Restart.Taker, centre));
         }
@@ -59,7 +60,7 @@ namespace TopCorner.Core.Match
                 LastTouch = k.Id;
                 _possTeam = team;
             }
-            if (Config.UserControlled && team == 0 && !Players[taker].IsKeeper) Controlled = taker;
+            if (Human(team) && !Players[taker].IsKeeper) _ctl[team] = taker;
 
             MatchEventKind ev = kind switch
             {
@@ -242,7 +243,8 @@ namespace TopCorner.Core.Match
             taker.Target = taker.Pos;
             taker.Dir = AimOf();
 
-            bool user = UserTakingRestart && !taker.IsKeeper;
+            int rt = Restart.Team;
+            bool user = TakingRestart(rt) && !taker.IsKeeper;
             if (user)
             {
                 Vector3 move = MatchField.Flat(input.Move);
@@ -253,10 +255,10 @@ namespace TopCorner.Core.Match
                     UserRestartKick(taker, aim, input.Through, false, 0f);
                     return;
                 }
-                if (input.ShootHeld) ShootCharge = Math.Min(1f, ShootCharge + Dt / 0.9f);
-                else if (ShootCharge > 0f)
+                if (input.ShootHeld) _charge[rt] = Math.Min(1f, _charge[rt] + Dt / 0.9f);
+                else if (_charge[rt] > 0f)
                 {
-                    float power = ShootCharge;
+                    float power = _charge[rt];
                     GoLive();
                     UserRestartKick(taker, aim, false, true, power);
                     return;

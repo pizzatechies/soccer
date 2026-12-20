@@ -36,10 +36,23 @@ namespace TopCorner.Core.Match
         public int LastTouch { get; private set; } = -1;
         public RestartInfo Restart { get; private set; }
         public SetPiece PendingSetPiece { get; private set; }
-        /// <summary>How charged your shot is, 0..1, while you hold Shoot.</summary>
-        public float ShootCharge { get; private set; }
+        /// <summary>How charged the home player's shot is, 0..1, while they hold Shoot.</summary>
+        public float ShootCharge => _charge[0];
         /// <summary>The team 0 player you control; -1 when the AI plays team 0.</summary>
-        public int Controlled = -1;
+        public int Controlled { get => _ctl[0]; set => _ctl[0] = value; }
+
+        /// <summary>The player a person controls on this team, or -1.</summary>
+        public int ControlledOf(int team) => _ctl[team];
+        public float ShootChargeOf(int team) => _charge[team];
+        /// <summary>True when a person plays this team (home: UserControlled; away: AwayHuman).</summary>
+        public bool Human(int team) => team == 0 ? Config.UserControlled : Config.AwayHuman;
+        public bool HasBall(int team) => Human(team) && Owner >= 0 && Owner == _ctl[team];
+        public bool Defending(int team) => Owner >= 0 && Players[Owner].Team == 1 - team;
+        public bool TakingRestart(int team) => Human(team) && (Phase == MatchPhase.Restart || Phase == MatchPhase.KickOff)
+                                               && Restart.Team == team && Restart.Taker == _ctl[team];
+
+        readonly int[] _ctl = { -1, -1 };
+        readonly float[] _charge = new float[2];
 
         readonly Rng _rng;
         readonly float[] _rating = new float[2];
@@ -63,10 +76,9 @@ namespace TopCorner.Core.Match
         public int PossessionTeam => _possTeam;
         public int PassTarget => _passTarget;
         public int Minute => Math.Min(45, (int)(Clock / Config.HalfLength * 45f)) + (Half == 2 ? 45 : 0);
-        public bool UserHasBall => Config.UserControlled && Owner >= 0 && Owner == Controlled;
-        public bool UserDefending => Owner >= 0 && Players[Owner].Team == 1;
-        public bool UserTakingRestart => Config.UserControlled && (Phase == MatchPhase.Restart || Phase == MatchPhase.KickOff)
-                                         && Restart.Team == 0 && Restart.Taker == Controlled;
+        public bool UserHasBall => HasBall(0);
+        public bool UserDefending => Defending(0);
+        public bool UserTakingRestart => TakingRestart(0);
 
         public MatchSim(MatchConfig config, uint seed)
         {
@@ -102,7 +114,10 @@ namespace TopCorner.Core.Match
 
         // ------------------------------------------------------------------ stepping
 
-        public void Step(in MatchInput input)
+        public void Step(in MatchInput input) => Step(input, default);
+
+        /// <summary>One step with both people's input; away is ignored unless Config.AwayHuman.</summary>
+        public void Step(in MatchInput input, in MatchInput away)
         {
             Events.Clear();
             Time += Dt;
@@ -123,25 +138,27 @@ namespace TopCorner.Core.Match
                     if (!Config.HoldPauses && PhaseTime >= 1f) ResolveSetPiece(SetPieceOutcome.Missed);
                     return;
                 case MatchPhase.KickOff:
-                    StepRestart(input);
+                    StepRestart(Restart.Team == 0 ? input : away);
                     break;
                 case MatchPhase.Restart:
                     Clock += Dt;
-                    StepRestart(input);
+                    StepRestart(Restart.Team == 0 ? input : away);
                     break;
                 case MatchPhase.Live:
                     Clock += Dt;
-                    StepLive(input);
+                    StepLive(input, away);
                     break;
             }
             if (Clock >= Config.HalfLength && (Phase == MatchPhase.Live || Phase == MatchPhase.Restart)) EndHalf();
         }
 
-        void StepLive(in MatchInput input)
+        void StepLive(in MatchInput input, in MatchInput away)
         {
             _sinceShot += Dt;
             AssignRoles();
-            if (Config.UserControlled) UserControl(input);
+            if (Config.UserControlled) UserControl(0, input);
+            if (Phase != MatchPhase.Live) return;
+            if (Config.AwayHuman) UserControl(1, away);
             if (Phase != MatchPhase.Live) return;
             foreach (Footballer p in Players)
             {
@@ -159,7 +176,7 @@ namespace TopCorner.Core.Match
             if (Owner >= 0) Stats.Possession[Players[Owner].Team] += Dt;
         }
 
-        bool IsUser(Footballer p) => Config.UserControlled && p.Id == Controlled;
+        bool IsUser(Footballer p) => Human(p.Team) && p.Id == _ctl[p.Team];
 
         void Idle()
         {
@@ -177,7 +194,7 @@ namespace TopCorner.Core.Match
         {
             Phase = phase;
             PhaseTime = 0f;
-            ShootCharge = 0f;
+            _charge[0] = _charge[1] = 0f;
         }
 
         // ------------------------------------------------------------------ continuing from pauses
@@ -337,7 +354,7 @@ namespace TopCorner.Core.Match
             float d = to.Length();
             float top = (p.Sprinting ? SprintSpeed : JogSpeed) * p.Pace;
             if (Owner == p.Id) top *= 0.9f;
-            if (IsUser(p) && ShootCharge > 0f) top *= 0.6f;
+            if (IsUser(p) && _charge[p.Team] > 0f) top *= 0.6f;
             float speed = p.TargetSpeed > 0f ? Math.Min(p.TargetSpeed, top) : top;
             Vector3 want = d > 0.15f ? to / d * Math.Min(speed, d * 3f) : Vector3.Zero;
             Vector3 dv = want - p.Vel;

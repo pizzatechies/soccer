@@ -5,13 +5,14 @@ namespace TopCorner.Core.Match
 {
     public sealed partial class MatchSim
     {
-        float _idle;
+        readonly float[] _idle = new float[2];
 
-        void UserControl(in MatchInput input)
+        /// <summary>One person's control of team t: move, switch, press, tackle, pass and shoot.</summary>
+        void UserControl(int t, in MatchInput input)
         {
-            if (Controlled < 0 || Players[Controlled].Team != 0 || Players[Controlled].IsKeeper)
-                Controlled = NearestToBall(0, -1).Id;
-            Footballer c = Players[Controlled];
+            if (_ctl[t] < 0 || Players[_ctl[t]].Team != t || Players[_ctl[t]].IsKeeper)
+                _ctl[t] = NearestToBall(t, -1).Id;
+            Footballer c = Players[_ctl[t]];
 
             Vector3 move = MatchField.Flat(input.Move);
             float m = move.Length();
@@ -20,25 +21,25 @@ namespace TopCorner.Core.Match
                 move /= m;
                 m = 1f;
             }
-            _idle = m < 0.15f ? _idle + Dt : 0f;
+            _idle[t] = m < 0.15f ? _idle[t] + Dt : 0f;
             bool haveBall = Owner == c.Id;
-            bool defending = UserDefending;
+            bool defending = Defending(t);
 
             if (!haveBall)
             {
-                Footballer nearest = NearestToBall(0, -1);
+                Footballer nearest = NearestToBall(t, -1);
                 if (input.Switch)
                 {
-                    Footballer next = NearestToBall(0, c.Id);
-                    if (next != null) Controlled = next.Id;
+                    Footballer next = NearestToBall(t, c.Id);
+                    if (next != null) _ctl[t] = next.Id;
                 }
-                else if ((defending || Owner < 0) && _idle > 0.5f && nearest != null && nearest.Id != c.Id &&
+                else if ((defending || Owner < 0) && _idle[t] > 0.5f && nearest != null && nearest.Id != c.Id &&
                          MatchField.FlatDistance(nearest.Pos, Ball.Position) + 3f < MatchField.FlatDistance(c.Pos, Ball.Position) &&
                          nearest.Id != _passTarget)
                 {
-                    Controlled = nearest.Id;
+                    _ctl[t] = nearest.Id;
                 }
-                c = Players[Controlled];
+                c = Players[_ctl[t]];
             }
             if (!c.CanAct) return;
 
@@ -76,17 +77,17 @@ namespace TopCorner.Core.Match
                     else PassToPoint(c, MatchField.ClampToPitch(c.Pos + aim * 14f, 1f), -1, MatchEventKind.Pass, false);
                     return;
                 }
-                if (input.ShootHeld) ShootCharge = Math.Min(1f, ShootCharge + Dt / 0.9f);
-                else if (ShootCharge > 0f)
+                if (input.ShootHeld) _charge[t] = Math.Min(1f, _charge[t] + Dt / 0.9f);
+                else if (_charge[t] > 0f)
                 {
-                    float power = ShootCharge;
-                    ShootCharge = 0f;
+                    float power = _charge[t];
+                    _charge[t] = 0f;
                     UserShoot(c, power, move, m);
                 }
             }
             else
             {
-                ShootCharge = 0f;
+                _charge[t] = 0f;
             }
         }
 
