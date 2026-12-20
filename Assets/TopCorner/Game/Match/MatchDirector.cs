@@ -236,7 +236,7 @@ namespace TopCorner.Game
             if (_teamRoot != null) Destroy(_teamRoot.gameObject);
             _teamRoot = new GameObject("Teams").transform;
             _teamRoot.SetParent(_d.transform, false);
-            var kits = new[] { KitMaterials.For(config.Home), KitMaterials.For(config.Away) };
+            var kits = new[] { KitMaterials.For(config.Home), KitMaterials.For(config.Away, config.Home) };
             for (int i = 0; i < 22; i++)
             {
                 Footballer f = Sim.Players[i];

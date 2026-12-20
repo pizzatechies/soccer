@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace TopCorner.Game
 {
-    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker, Match }
+    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker, Match, Teams }
 
     /// <summary>
     /// Runs the game: builds the world, sets up each kick from the difficulty curve, turns swipes
@@ -59,6 +59,9 @@ namespace TopCorner.Game
         /// <summary>Career: league seasons played through Quick Match. Set up by the shell.</summary>
         public CareerDirector Career { get; internal set; }
 
+        /// <summary>Team files: downloads, the clipboard and your own club edits.</summary>
+        public TeamData Teams { get; internal set; }
+
         /// <summary>Set by the screens: true when a screen point is over a button.</summary>
         public Func<Vector2, bool> IsOverUi;
 
@@ -74,6 +77,7 @@ namespace TopCorner.Game
         void Awake()
         {
             Instance = this;
+            TeamData.LoadCached();
             Save = SaveStore.Load();
             RefreshDay();
 
@@ -98,6 +102,7 @@ namespace TopCorner.Game
 
             gameObject.AddComponent<TimeFx>();
             Feel.Attach(this);
+            TeamData.Attach(this);
             Shell.Attach(this);
 
             ShowTitle();
@@ -296,6 +301,20 @@ namespace TopCorner.Game
         public void CloseLocker()
         {
             if (State == GameState.Locker) ShowTitle();
+        }
+
+        // ------------------------------------------------------------------ teams
+
+        public void OpenTeams()
+        {
+            if (State != GameState.Title) return;
+            Swipe.Enabled = false;
+            SetState(GameState.Teams);
+        }
+
+        public void CloseTeams()
+        {
+            if (State == GameState.Teams) ShowTitle();
         }
 
         public string PreviewSkin => _previewSkin;

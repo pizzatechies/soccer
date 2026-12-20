@@ -2,10 +2,13 @@ using System.Collections.Generic;
 
 namespace TopCorner.Core.Match
 {
-    /// <summary>A fictional club: names, kit colours (#RRGGBB) and an overall rating from about 0.55 to 1.</summary>
+    /// <summary>A club: names, kit colours (#RRGGBB) and an overall rating from about 0.55 to 1. A team file can change all but the id.</summary>
     public sealed class Club
     {
+        /// <summary>The fixed id saves and fixtures use. It never changes, even when the club is renamed.</summary>
+        public string Id;
         public string Name;
+        /// <summary>The code shown on the scoreboard. A team file or the TEAMS screen can change it.</summary>
         public string Short;
         public string Level;
         public string Kit;
@@ -15,7 +18,7 @@ namespace TopCorner.Core.Match
         public float Rating;
     }
 
-    /// <summary>Every club in the game. All are made up. You are Harbour City, the only blue side.</summary>
+    /// <summary>Every club in the game. The built-in ones are made up. You are Harbour City, the only blue side.</summary>
     public static class Clubs
     {
         public const int DivisionSize = 8;
@@ -59,18 +62,22 @@ namespace TopCorner.Core.Match
         static Dictionary<string, Club> BuildMap()
         {
             var map = new Dictionary<string, Club>();
-            foreach (Club c in League) map[c.Short] = c;
+            foreach (Club c in League)
+            {
+                if (c.Id == null) c.Id = c.Short;
+                map[c.Id] = c;
+            }
             return map;
         }
 
-        /// <summary>The league club with this short id, or null.</summary>
+        /// <summary>The league club with this id, or null.</summary>
         public static Club ById(string id) => id != null && ByIdMap.TryGetValue(id, out Club c) ? c : null;
 
         /// <summary>The club ids in a division at the start of a career (0 = Division One, 1 = Division Two).</summary>
         public static List<string> StartingDivision(int division)
         {
             var ids = new List<string>();
-            for (int i = 0; i < DivisionSize; i++) ids.Add(League[division * DivisionSize + i].Short);
+            for (int i = 0; i < DivisionSize; i++) ids.Add(League[division * DivisionSize + i].Id);
             return ids;
         }
     }

@@ -13,6 +13,9 @@ namespace TopCorner.Game
         readonly RectTransform _picker, _pause, _full;
         readonly UIText _result, _finalScore, _scorers, _statNames, _statHome, _statAway, _coins, _homeHead, _awayHead;
         readonly RectTransform[] _cards = new RectTransform[3];
+        readonly UIImage[] _cardShirt = new UIImage[3], _cardTrim = new UIImage[3];
+        readonly UIText[] _cardShort = new UIText[3], _cardName = new UIText[3], _cardStrength = new UIText[3];
+        readonly UIText _pickerSub;
         readonly Ui.UiButton _quit, _again, _menu, _continue;
         float _age;
         int _coinTarget;
@@ -23,7 +26,7 @@ namespace TopCorner.Game
             _picker = MakeScreen(ui, "Match picker", 0.6f);
             UIText title = ui.Label("Title", _picker, "QUICK MATCH", 96, Palette.Accent);
             Ui.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 110f), new Vector2(0f, -40f), new Vector2(0.5f, 1f));
-            UIText sub = ui.Label("Sub", _picker, "You are " + Clubs.Home.Name + ". Pick your opponent.", 40, Palette.TextDim);
+            UIText sub = _pickerSub = ui.Label("Sub", _picker, "", 40, Palette.TextDim);
             Ui.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 60f), new Vector2(0f, -150f), new Vector2(0.5f, 1f));
             for (int i = 0; i < Clubs.Opponents.Length && i < 3; i++)
             {
@@ -48,6 +51,11 @@ namespace TopCorner.Game
                 Ui.Place(level.rectTransform, new Vector2(0.5f, 1f), new Vector2(420f, 70f), new Vector2(0f, -280f), new Vector2(0.5f, 1f));
                 UIText bars = ui.Label("Strength", r, Strength(c.Rating), 40, levelColor, TextAnchor.MiddleCenter, shadow: false);
                 Ui.Place(bars.rectTransform, new Vector2(0.5f, 0f), new Vector2(420f, 50f), new Vector2(0f, 34f), new Vector2(0.5f, 0f));
+                _cardShirt[i] = shirt;
+                _cardTrim[i] = trim;
+                _cardShort[i] = shortName;
+                _cardName[i] = name;
+                _cardStrength[i] = bars;
             }
             Ui.UiButton back = ui.Button("Back", _picker, "BACK", new Vector2(260f, 100f), Palette.PanelLight, onBack, 42, Palette.Text);
             Ui.Place(back.Rect, new Vector2(0f, 0f), new Vector2(260f, 100f), new Vector2(40f, 36f), new Vector2(0f, 0f));
@@ -134,6 +142,18 @@ namespace TopCorner.Game
 
         public void ShowPicker()
         {
+            // Clubs can be renamed and recoloured on the TEAMS screen, so the cards are filled in each time.
+            _pickerSub.text = "You are " + Clubs.Home.Name + ". Pick your opponent.";
+            for (int i = 0; i < 3 && i < Clubs.Opponents.Length; i++)
+            {
+                Club c = Clubs.Opponents[i];
+                _cardShirt[i].color = Palette.Hex(c.Kit);
+                _cardTrim[i].color = Palette.Hex(c.Trim);
+                _cardShort[i].text = c.Short;
+                _cardShort[i].color = Palette.Hex(c.Trim);
+                _cardName[i].text = c.Name;
+                _cardStrength[i].text = Strength(c.Rating);
+            }
             HideAll();
             _picker.gameObject.SetActive(true);
             _age = 0f;

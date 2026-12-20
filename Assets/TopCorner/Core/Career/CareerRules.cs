@@ -60,7 +60,7 @@ namespace TopCorner.Core.Career
         public static readonly int[] PositionCoins = { 400, 250, 180, 140, 110, 90, 70, 50 };
         public const float TopDivisionBonus = 1.5f;
 
-        public static string UserId => Clubs.Home.Short;
+        public static string UserId => Clubs.Home.Id;
 
         public static string DivisionName(int division) => division == 0 ? "DIVISION ONE" : "DIVISION TWO";
 

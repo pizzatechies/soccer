@@ -11,7 +11,8 @@ Unity 6.7 LTS (6000.7.1f1) · Universal Render Pipeline · Input System · uGUI
 ## Play it in the Editor
 
 1. In Unity Hub, choose **Add → Add project from disk** and pick this folder. If Hub offers to install 6000.7.1f1, accept.
-2. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
+2. Wait for the first import. A small Editor script (`Assets/TopCorner/Editor/ModuleSetup.cs`) adds Unity's built-in Audio, Particle System and UnityWebRequest modules through the Package Manager if they're missing. The Console shows "built-in modules added". If you see compile errors about `AudioSource`, `ParticleSystem` or `UnityWebRequest`, open **Window → Package Manager → Built-in** and enable those three modules yourself.
+3. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
 
 The game builds its stadium, sounds and screens from code when the scene loads. There are no prefabs to wire up. The mouse works like a finger.
 
@@ -65,7 +66,7 @@ Tap **CAREER** on the title screen. Your career is saved after every round, so y
 - **End of the season:** the top two of Division Two go up and the bottom two of Division One go down. You also get coins for where you finish: 400, 250, 180, 140, 110, 90, 70 or 50, times 1.5 in Division One. Your titles and promotions are kept.
 - Quitting one of your career games counts as a 0-3 loss. Match coins are paid as in Quick Match.
 
-All 16 clubs are made up. Harbour City is the only club in blue.
+The 16 built-in clubs are made up. Harbour City is the only club in blue. You can rename and recolour them on the TEAMS screen (below).
 
 ### Transfer market
 
@@ -93,6 +94,17 @@ The yellow ring marks the player you control. The right-hand buttons change when
 
 When the player you control takes a throw-in, corner, kick-off or free kick, a hint at the bottom of the screen says which button to press. If you wait too long, they take it themselves.
 
+## Teams: real clubs, your way, online or offline
+
+Tap **TEAMS** on the title screen. You can:
+
+- **Rename and recolour any club:** tap it, then change its name, its scoreboard code, and its shirt and shorts colours.
+- **Load a team file:** a small JSON file with club names, codes, colours and strength, plus player names for the transfer market and a starting squad for your club. Download it from a web address (https) or paste it from the clipboard. **COPY FILE** gives you the current teams as a file to start from.
+
+Everything stays on your device. A downloaded file is saved, so the game plays the same offline. While online, the game checks the address again once a day, and a failed check changes nothing. Your own changes sit on top of the file. Renaming clubs never breaks a career in progress.
+
+This repository only ships made-up clubs. To play with real clubs and players, put their names in your own team file or type them in on the TEAMS screen. The format is in [docs/team-file.md](docs/team-file.md).
+
 ## Building for a phone
 
 Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform**, then **Build**. You'll need that platform's build support module, which you can add in Unity Hub. The game runs at 60 fps and supports both orientations.
@@ -102,10 +114,13 @@ Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform
 | Path | What's there |
 |---|---|
 | `Assets/TopCorner/Core` | The game rules with no Unity code: ball physics, swipe reading, keeper, difficulty, scoring, progression, shop, daily challenge |
-| `Assets/TopCorner/Core/Career` | The league with no Unity code: clubs' fixtures, the table, results, promotion and relegation, season coins |
+| `Assets/TopCorner/Core/Career` | The league with no Unity code: clubs' fixtures, the table, results, promotion and relegation, season coins, squads and transfers |
+| `Assets/TopCorner/Core/Data` | Team files with no Unity code: checking them and laying them over the built-in clubs |
 | `Assets/TopCorner/Core/Match` | The 11-a-side match with no Unity code: pitch and ball, kicks, the 4-4-2, team AI, keepers, your controls, rules and restarts |
 | `Assets/TopCorner/Game` | Everything Unity: the stadium, ball, keeper and wall, camera, effects, sound, HUD and screens |
 | `Assets/TopCorner/Game/Career` | Career in Unity: the hub, league table, round results and season-end screens, and the director that runs the games in the background |
+| `Assets/TopCorner/Game/Data` | The TEAMS screen, and loading, downloading and caching team files |
+| `Assets/TopCorner/Editor` | An Editor-only script that adds the built-in Unity modules the game needs |
 | `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay and the director that runs it |
 | `tests/TopCorner.Core.Tests` | NUnit tests for `Core` |
 | `docs/superpowers` | The design and the implementation plan |
@@ -124,9 +139,9 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 168 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
-- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
+- All 178 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
 - The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
 - In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.
 
-Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout (the career screens are laid out for wide phone screens and may crowd on a 4:3 tablet), audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.
+Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout (the career screens are laid out for wide phone screens and may crowd on a 4:3 tablet), typing on the TEAMS screen with a phone keyboard, downloading a team file on a device, audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.

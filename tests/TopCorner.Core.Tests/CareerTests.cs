@@ -13,10 +13,10 @@ namespace TopCorner.Core.Tests
         public void SixteenUniqueClubsAndOnlyYouWearBlue()
         {
             Assert.That(Clubs.League.Length, Is.EqualTo(16));
-            Assert.That(Clubs.League.Select(c => c.Short).Distinct().Count(), Is.EqualTo(16));
+            Assert.That(Clubs.League.Select(c => c.Id).Distinct().Count(), Is.EqualTo(16));
             foreach (Club c in Clubs.League)
             {
-                Assert.That(Clubs.ById(c.Short), Is.SameAs(c));
+                Assert.That(Clubs.ById(c.Id), Is.SameAs(c));
                 if (c == Clubs.Home) continue;
                 int r = System.Convert.ToInt32(c.Kit.Substring(1, 2), 16), g = System.Convert.ToInt32(c.Kit.Substring(3, 2), 16), b = System.Convert.ToInt32(c.Kit.Substring(5, 2), 16);
                 Assert.That(b > r + 40 && b > g + 40, Is.False, c.Name + " has a blue kit");

@@ -13,6 +13,7 @@ namespace TopCorner.Game
         TitleScreen _title;
         GameOverScreen _over;
         LockerScreen _locker;
+        TeamsScreen _teams;
         SwipeHint _hint;
         bool _bestShown;
 
@@ -29,6 +30,7 @@ namespace TopCorner.Game
             s._hint = new SwipeHint(s._ui);
             MatchDirector.Attach(d, s._ui);
             CareerDirector.Attach(d, s._ui);
+            s._teams = new TeamsScreen(s._ui, d, d.Teams);
             d.IsOverUi = s._ui.IsOverButton;
 
             d.StateChanged += s.OnState;
@@ -52,6 +54,7 @@ namespace TopCorner.Game
             _hud.SetVisible(inRun);
             _title.SetVisible(state == GameState.Title);
             _locker.SetVisible(state == GameState.Locker);
+            _teams.SetVisible(state == GameState.Teams);
             if (state != GameState.GameOver) _over.SetVisible(false);
             if (state == GameState.Title || state == GameState.Locker || state == GameState.GameOver) _popups.Clear();
             if (state != GameState.Aim) _hint.SetVisible(false);
@@ -89,6 +92,7 @@ namespace TopCorner.Game
             Vector2 canvas = ((RectTransform)_ui.Root).rect.size;
             bool landscape = canvas.x > canvas.y;
             _locker.Layout(landscape);
+            _teams.Layout(landscape);
             _d.Rig.ShowcaseOffset = landscape ? new Vector2(-0.22f, 0.04f) : new Vector2(0f, 0.2f);
             if (_d.State == GameState.Aim && _d.Swipe.Tracking && !_hint.Nudging) _hint.SetVisible(false);
 
@@ -97,6 +101,7 @@ namespace TopCorner.Game
             _title.Update();
             _over.Update();
             _locker.Update();
+            _teams.Update(Time.unscaledDeltaTime);
             _hint.Update(canvas);
         }
     }

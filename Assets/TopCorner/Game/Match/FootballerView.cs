@@ -38,20 +38,47 @@ namespace TopCorner.Game
         public readonly Material[] Skin = new Material[Palette.Skin.Length];
         public readonly Material[] Hair = new Material[Palette.Hair.Length];
 
-        public static KitMaterials For(Club club)
+        /// <summary>
+        /// The club's kit. Pass the other side as rival: when the two shirts look alike (teams can be
+        /// recoloured), this side swaps to its trim colour, or to white or black, so the sides stay apart.
+        /// </summary>
+        public static KitMaterials For(Club club, Club rival = null)
         {
+            Color shirt = Palette.Hex(club.Kit);
+            Color trim = Palette.Hex(club.Trim);
+            if (rival != null)
+            {
+                Color other = Palette.Hex(rival.Kit);
+                if (Alike(shirt, other))
+                {
+                    Color swap = !Alike(trim, other) ? trim : Alike(Palette.White, other) ? Palette.Hex("#1B1B22") : Palette.White;
+                    trim = shirt;
+                    shirt = swap;
+                }
+            }
             var k = new KitMaterials
             {
-                Shirt = Mats.Lit(Palette.Hex(club.Kit), 0.3f),
-                Trim = Mats.Lit(Palette.Hex(club.Trim), 0.3f),
+                Shirt = Mats.Lit(shirt, 0.3f),
+                Trim = Mats.Lit(trim, 0.3f),
                 Shorts = Mats.Lit(Palette.Hex(club.Shorts), 0.2f),
-                Socks = Mats.Lit(Palette.Hex(club.Kit), 0.2f),
+                Socks = Mats.Lit(shirt, 0.2f),
                 KeeperShirt = Mats.Lit(Palette.Hex(club.KeeperKit), 0.3f),
                 Gloves = Mats.Lit(Palette.Gloves, 0.3f),
             };
             for (int i = 0; i < k.Skin.Length; i++) k.Skin[i] = Mats.Lit(Palette.Skin[i]);
             for (int i = 0; i < k.Hair.Length; i++) k.Hair[i] = Mats.Lit(Palette.Hair[i]);
+            k.ShirtColor = shirt;
             return k;
+        }
+
+        /// <summary>The shirt colour this side actually wears.</summary>
+        public Color ShirtColor;
+
+        /// <summary>True when two colours are hard to tell apart on the pitch.</summary>
+        public static bool Alike(Color a, Color b)
+        {
+            float dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+            return dr * dr * 0.3f + dg * dg * 0.59f + db * db * 0.11f < 0.03f;
         }
     }
 

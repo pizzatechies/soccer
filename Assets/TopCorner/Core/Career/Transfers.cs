@@ -60,7 +60,7 @@ namespace TopCorner.Core.Career
             return new PlayerData
             {
                 id = c.nextPlayerId++,
-                name = Initials[rng.Range(0, Initials.Length)] + " " + Front[rng.Range(0, Front.Length)] + Back[rng.Range(0, Back.Length)],
+                name = NewName(c, rng),
                 position = (int)pos,
                 overall = Clamp(overall, 45, 95),
                 age = Clamp(age, 17, 38),
@@ -68,10 +68,49 @@ namespace TopCorner.Core.Career
             };
         }
 
-        /// <summary>Harbour City's first squad: 2 keepers, 5 defenders, 5 midfielders, 4 forwards; starters about 72-80.</summary>
+        /// <summary>A name from the team file's pool when there is one (avoiding names already in use), else a made-up one.</summary>
+        static string NewName(CareerData c, Rng rng)
+        {
+            IReadOnlyList<string> pool = Data.TeamPacks.NamePool;
+            if (pool != null && pool.Count > 0)
+            {
+                string pick = null;
+                for (int tries = 0; tries < 8; tries++)
+                {
+                    pick = pool[rng.Range(0, pool.Count)];
+                    if (!InUse(c, pick)) break;
+                }
+                return pick;
+            }
+            return Initials[rng.Range(0, Initials.Length)] + " " + Front[rng.Range(0, Front.Length)] + Back[rng.Range(0, Back.Length)];
+        }
+
+        static bool InUse(CareerData c, string name)
+        {
+            if (c.squad != null) foreach (PlayerData p in c.squad) if (p.name == name) return true;
+            if (c.market != null) foreach (PlayerData p in c.market) if (p.name == name) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Harbour City's first squad: the team file's squad when it has a usable one, otherwise
+        /// 2 keepers, 5 defenders, 5 midfielders and 4 forwards, with starters rated about 72-80.
+        /// </summary>
         public static void NewSquad(CareerData c, Rng rng)
         {
             c.squad = new List<PlayerData>();
+            var fromFile = Data.TeamPacks.UsableSquad();
+            if (fromFile != null)
+            {
+                foreach (var (pos, name, overall, age) in fromFile)
+                {
+                    PlayerData p = Make(c, rng, pos, overall, age, CareerRules.UserId);
+                    p.name = name;
+                    c.squad.Add(p);
+                }
+                PickBestXI(c);
+                return;
+            }
             int[] counts = { 2, 5, 5, 4 };
             for (int pos = 0; pos < 4; pos++)
             for (int i = 0; i < counts[pos]; i++)

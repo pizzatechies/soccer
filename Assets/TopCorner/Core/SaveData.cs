@@ -25,6 +25,10 @@ namespace TopCorner.Core
         public string equipped = BallCatalog.DefaultId;
         /// <summary>The league career. JsonUtility writes an empty one when there is none; Sanitize turns that back into null.</summary>
         public Career.CareerData career;
+        /// <summary>Where to download a team file from; empty for none.</summary>
+        public string teamDataUrl = "";
+        /// <summary>When the team file was last checked, in UTC ticks.</summary>
+        public long teamDataChecked;
 
         public bool Owns(string id)
         {
@@ -52,6 +56,8 @@ namespace TopCorner.Core
             owned = clean;
             if (equipped == null || !owned.Contains(equipped)) equipped = BallCatalog.DefaultId;
             career = Career.CareerRules.Repair(career);
+            if (teamDataUrl == null || teamDataUrl.Length > 2048) teamDataUrl = "";
+            if (teamDataChecked < 0) teamDataChecked = 0;
         }
     }
 }

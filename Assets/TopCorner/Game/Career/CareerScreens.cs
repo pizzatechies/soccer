@@ -273,7 +273,7 @@ namespace TopCorner.Game
             if (opp != null)
             {
                 bool home = f.home == CareerRules.UserId;
-                int oppPos = CareerRules.PositionOf(div, opp.Short);
+                int oppPos = CareerRules.PositionOf(div, opp.Id);
                 _nextName.text = opp.Name;
                 _nextChip.color = Palette.Hex(opp.Kit);
                 _nextInfo.text = (home ? "Home" : "Away") + "   ·   " + Strength(opp.Rating) + "\n" + (c.round == 0 ? "Opening day" : "They are " + Ordinal(oppPos));

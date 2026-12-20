@@ -11,7 +11,7 @@ namespace TopCorner.Core.Tests
         static int Count(CareerData c, Position p) => c.squad.Count(x => x.Pos == p);
 
         [Test]
-        public void ANewCareerHasA16ManSquadAndAValidEleven()
+        public void ANewCareerHasA16PlayerSquadAndAValidEleven()
         {
             CareerData c = CareerRules.New(5);
             Assert.That(c.squad.Count, Is.EqualTo(16));
