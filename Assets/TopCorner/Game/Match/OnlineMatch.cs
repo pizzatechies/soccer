@@ -36,8 +36,11 @@ namespace TopCorner.Game
 
         readonly Club _mine;
 
-        public OnlineMatch(INetLink link, bool host, Club mine, bool stranger = false)
+        readonly int _rating;
+
+        public OnlineMatch(INetLink link, bool host, Club mine, bool stranger = false, int rating = SkillRating.Start)
         {
+            _rating = rating;
             _link = link;
             IsHost = host;
             _mine = mine;
@@ -97,7 +100,7 @@ namespace TopCorner.Game
             _link.Tick();
             if (_link.State == LinkState.Connected && !_sentHello)
             {
-                _link.Send(HelloMessage.For(_mine).ToBytes(), true);
+                _link.Send(HelloMessage.For(_mine, _rating).ToBytes(), true);
                 _sentHello = true;
             }
             _silence += udt;

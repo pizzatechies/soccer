@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TopCorner.Core;
 using TopCorner.Core.Match;
+using TopCorner.Core.Online;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
@@ -65,6 +66,8 @@ namespace TopCorner.Game
         OnlineMatch _online;
         bool _hosting;
         string _friendError;
+        /// <summary>The full-time line about the rating after a rated (PLAY ONLINE) match.</summary>
+        string _ratingLine = "";
 
         /// <summary>The team this phone plays: always home, except as the guest in a friend match.</summary>
         int Me => _online != null ? _online.Team : 0;
@@ -816,6 +819,8 @@ namespace TopCorner.Game
             int coins = MatchRewards.Coins(us, them);
             SaveData save = _d.Save;
             save.coins += coins;
+            _ratingLine = "";
+            if (_online != null && _online.Stranger) _ratingLine = RatingLine(SkillRating.Settle(save, SkillRating.Score(us, them)));
             SaveStore.Save(save);
             _d.RaiseSaveChanged();
 
@@ -858,7 +863,7 @@ namespace TopCorner.Game
             _friendError = null;
             _hosting = false;
             _screens.HideAll();
-            _friend.Show(random);
+            _friend.Show(random, _d.Save.onlineRating);
             SetStage(Stage.Friend);
             if (random) SearchRandom();
         }
@@ -867,7 +872,7 @@ namespace TopCorner.Game
         {
             _friendError = null;
             _hosting = false;
-            _link.FindRandom();
+            _link.FindRandom(_d.Save.onlineRating);
         }
 
         void HostFriend()
@@ -897,7 +902,7 @@ namespace TopCorner.Game
             if (_online == null)
             {
                 _link.Tick();
-                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _link.Hosting, Clubs.Home, _link.Random);
+                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _link.Hosting, Clubs.Home, _link.Random, _d.Save.onlineRating);
             }
             if (_online != null)
             {
@@ -915,7 +920,7 @@ namespace TopCorner.Game
                 else if (_online.Friend != null)
                 {
                     _friend.Hide();
-                    Begin(_online.Config());
+                    BeginOnline();
                     return;
                 }
             }
@@ -929,13 +934,22 @@ namespace TopCorner.Game
             if (_stage == Stage.Lost || !(_online.Lost || _online.FriendLeft)) return false;
             bool left = _online.FriendLeft;
             if (_stage == Stage.FullTime) return false; // the game's over anyway; the score stands
+            string sub = "Back to the menu";
+            if (_online.Stranger)
+            {
+                // A rated match: the player who walked off loses; a dropped connection counts as a loss for this phone.
+                int delta = SkillRating.Settle(_d.Save, left ? 1f : 0f);
+                SaveStore.Save(_d.Save);
+                _d.RaiseSaveChanged();
+                sub = RatingLine(delta);
+            }
             LeaveOnline(keepTeam: true);
             _controls.SetVisible(false);
             _screens.ShowPause(false);
             _paused = false;
             _hud.SetPauseVisible(false);
             _hud.Hint("");
-            _hud.Banner(left ? (_online.Stranger ? "YOUR OPPONENT LEFT" : "YOUR FRIEND LEFT") : "CONNECTION LOST", Palette.Bad, 3f, "Back to the menu");
+            _hud.Banner(left ? (_online.Stranger ? "YOUR OPPONENT LEFT" : "YOUR FRIEND LEFT") : "CONNECTION LOST", Palette.Bad, 3f, sub);
             SetStage(Stage.Lost);
             return true;
         }
@@ -946,7 +960,7 @@ namespace TopCorner.Game
             if (_online.RematchReady)
             {
                 _online.StartRematch();
-                Begin(_online.Config());
+                BeginOnline();
                 return true;
             }
             string them = _online.Stranger ? "Your rival" : "Your friend";
@@ -957,13 +971,34 @@ namespace TopCorner.Game
             else if (_online.FriendWantsRematch)
                 _screens.SetRematch("REMATCH", true, them + " wants a rematch!", Palette.Good);
             else
-                _screens.SetRematch("REMATCH", true, "", Palette.Text);
+                _screens.SetRematch("REMATCH", true, _ratingLine, Palette.Text);
             return false;
         }
 
-        /// <summary>Says goodbye to the friend, if any, and hangs up.</summary>
+        /// <summary>Starts a match over the connection: the first one, or a rematch. PLAY ONLINE matches are rated.</summary>
+        void BeginOnline()
+        {
+            if (_online.Stranger)
+            {
+                SkillRating.Begin(_d.Save, _online.Friend.Rating);
+                SaveStore.Save(_d.Save);
+            }
+            Begin(_online.Config());
+            if (_online.Stranger) _hud.Hint("Rated match:  you " + _d.Save.onlineRating + ",  rival " + _online.Friend.Rating);
+        }
+
+        static string RatingLine(int delta) =>
+            "Rating " + GameDirector.Instance.Save.onlineRating + "  (" + (delta >= 0 ? "+" : "") + delta + ")";
+
+        /// <summary>Says goodbye to the friend, if any, and hangs up. Leaving a rated match before full time counts as a loss.</summary>
         void LeaveOnline(bool keepTeam = false)
         {
+            if (_d != null && _d.Save.pendingRatingOpponent > 0)
+            {
+                SkillRating.SettlePending(_d.Save);
+                SaveStore.Save(_d.Save);
+                _d.RaiseSaveChanged();
+            }
             if (_online != null)
             {
                 if (!keepTeam) _online.Leave();

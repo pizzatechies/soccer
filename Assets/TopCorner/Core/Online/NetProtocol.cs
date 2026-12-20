@@ -176,14 +176,16 @@ namespace TopCorner.Core.Online
     public sealed class HelloMessage
     {
         /// <summary>Raise this when a change means two builds can't play each other.</summary>
-        public const int Protocol = 2;
+        public const int Protocol = 3;
 
         public int Version = Protocol;
         public string Name, Short, Kit, Trim, Shorts, KeeperKit;
+        /// <summary>The sender's PLAY ONLINE skill rating. Read it through SkillRating.Clamp.</summary>
+        public int Rating = SkillRating.Start;
 
-        public static HelloMessage For(Club c) => new HelloMessage
+        public static HelloMessage For(Club c, int rating = SkillRating.Start) => new HelloMessage
         {
-            Name = c.Name, Short = c.Short, Kit = c.Kit, Trim = c.Trim, Shorts = c.Shorts, KeeperKit = c.KeeperKit,
+            Name = c.Name, Short = c.Short, Kit = c.Kit, Trim = c.Trim, Shorts = c.Shorts, KeeperKit = c.KeeperKit, Rating = rating,
         };
 
         public byte[] ToBytes()
@@ -193,6 +195,7 @@ namespace TopCorner.Core.Online
             w.Write((byte)NetMsg.Hello);
             w.Write(Version);
             foreach (string s in new[] { Name, Short, Kit, Trim, Shorts, KeeperKit }) w.Write(s ?? "");
+            w.Write(Rating);
             w.Flush();
             return ms.ToArray();
         }
@@ -211,6 +214,7 @@ namespace TopCorner.Core.Online
                 h.Trim = r.ReadString();
                 h.Shorts = r.ReadString();
                 h.KeeperKit = r.ReadString();
+                h.Rating = SkillRating.Clamp(r.ReadInt32());
                 return h;
             }
             catch (Exception e) when (e is EndOfStreamException || e is IOException || e is FormatException || e is ArgumentException)

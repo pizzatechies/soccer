@@ -37,10 +37,18 @@ Added after friend matches, using the same match and connection.
 - **Approaches:** (1) Unity Lobby quick join, with each waiting player holding a Relay room (picked). It needs no server rules, works with any number of players, and reuses the Relay connection as it is. (2) Unity Matchmaker: it needs queues and rules set up on the Dashboard and adds a ticket flow. It pays off with skill-based matching, which nobody needs before there are players. (3) The Multiplayer Sessions API: it is built around Netcode for GameObjects, which this game doesn't use.
 - **Search:** quick join an open lobby with the same protocol version (indexed S1). If one is found, read its Relay code (visible to members only), join the room and leave the lobby once connected. If none is found, open a Relay room and a public two-player lobby holding the code, and wait. The waiting player sends a heartbeat every 15 s. Every 10 to 18 s (jittered) it closes its lobby and quick-joins again, so two players who opened lobbies at the same moment still find each other. Once someone connects, the lobby is deleted. A lobby whose room is gone is left, and the search goes on, up to 3 times. The search gives up after 3 minutes.
 - **Strangers' clubs:** the colours are kept, but the name and code show as "Online Rival" / "RIV", because the other player's TEAMS screen is free text.
-- **Not built:** skill rating, region choice, blocking or reporting players.
+- **Not built:** region choice, blocking or reporting players.
 
 ## Rematch
 
 - At full time in an online match, PLAY AGAIN becomes REMATCH. Tapping it sends a reliable `Rematch` message with the next round number. When a phone has both its own and the other phone's request, it starts the next match: the host runs a new one, the guest shows it. Neither phone waits for a separate start message.
 - Snapshots carry the round number (snapshot format 2, protocol 2). The guest drops frames from any other round, so a late full-time frame from the old match can't end the new one.
 - The full-time screen shows "WAITING..." after you tap, "… wants a rematch!" when the other player tapped first, and disables REMATCH if they left or the connection dropped. Each match pays its own coins.
+
+## Matching by skill
+
+- **Rating:** Elo, starting at 1000 and kept between 100 and 3000. K is 40 for the first 10 rated games, then 24. It lives in the save (`onlineRating`, `onlineGames`) and is sent in Hello (protocol 3). PLAY ONLINE matches are rated and friend matches are not. Rules and tests are in `Core/Online/SkillRating.cs`.
+- **Search:** the waiting player's lobby carries its rating in N1 (indexed). Quick join filters N1 to within 100 of your rating, widening to 200 after 15 s, 400 after 30 s and anyone after 60 s. The search window belongs to the joining player: a waiting player doesn't filter who joins them, but they re-search on the same widening schedule.
+- **Unfinished matches:** a rated match is recorded as pending at kick-off (`pendingRatingOpponent`), and a match that never settles counts as a loss. That covers leaving, a dropped connection, and the app being closed (settled on the next start). An opponent's Bye before full time settles as a win. Each rematch is a new rated match.
+- **Approaches considered:** (1) Elo on the phone, with Lobby filters (picked): no server and no Dashboard setup beyond Lobby. (2) Unity Matchmaker with a rating rule and the rating stored in Cloud Save, read by the matchmaker: it is harder to cheat but needs queue and rule setup, and the rating would still be reported by the phone unless the result came from Cloud Code. (3) Glicko-2: better for few games, but more to explain and nothing a casual mode needs yet.
+- **Known limits:** ratings are self-reported, so a modified game could claim any rating (clamped to 100-3000). Moving results to Cloud Code would fix it, along with the leaderboard.

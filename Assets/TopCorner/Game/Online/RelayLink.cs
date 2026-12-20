@@ -30,6 +30,7 @@ namespace TopCorner.Game
         static readonly string Version = "v" + TopCorner.Core.Online.HelloMessage.Protocol;
         const string VersionKey = "version";
         const string RelayKey = "relay";
+        const string RatingKey = "rating";
         const float HeartbeatEvery = 15f;
         const float SearchFor = 180f;
         const int MaxStaleRooms = 3;
@@ -64,8 +65,30 @@ namespace TopCorner.Game
 
         public void Join(string code) => _ = JoinAsync(NetLinks.CleanCode(code), ++_attempt);
 
-        public void FindRandom()
+        int _rating = TopCorner.Core.Online.SkillRating.Start;
+
+        public int SearchWindow => TopCorner.Core.Online.SkillRating.Window(Time.realtimeSinceStartup - _searchStart);
+
+        /// <summary>Lobby filters for opponents within the current window of our rating.</summary>
+        List<QueryFilter> Filters()
         {
+            var f = new List<QueryFilter>
+            {
+                new QueryFilter(QueryFilter.FieldOptions.S1, Version, QueryFilter.OpOptions.EQ),
+                new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT),
+            };
+            int window = SearchWindow;
+            if (window != int.MaxValue)
+            {
+                f.Add(new QueryFilter(QueryFilter.FieldOptions.N1, (_rating - window).ToString(), QueryFilter.OpOptions.GE));
+                f.Add(new QueryFilter(QueryFilter.FieldOptions.N1, (_rating + window).ToString(), QueryFilter.OpOptions.LE));
+            }
+            return f;
+        }
+
+        public void FindRandom(int rating)
+        {
+            _rating = TopCorner.Core.Online.SkillRating.Clamp(rating);
             _staleRooms = 0;
             _searchStart = Time.realtimeSinceStartup;
             _ = RandomAsync(++_attempt);
@@ -114,14 +137,7 @@ namespace TopCorner.Game
             Lobby lobby;
             try
             {
-                lobby = await LobbyService.Instance.QuickJoinLobbyAsync(new QuickJoinLobbyOptions
-                {
-                    Filter = new List<QueryFilter>
-                    {
-                        new QueryFilter(QueryFilter.FieldOptions.S1, Version, QueryFilter.OpOptions.EQ),
-                        new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT),
-                    },
-                });
+                lobby = await LobbyService.Instance.QuickJoinLobbyAsync(new QuickJoinLobbyOptions { Filter = Filters() });
             }
             catch (LobbyServiceException e) when (e.Reason == LobbyExceptionReason.NoOpenLobbies || e.Reason == LobbyExceptionReason.LobbyNotFound || e.Reason == LobbyExceptionReason.LobbyConflict)
             {
@@ -171,6 +187,7 @@ namespace TopCorner.Game
                 {
                     [VersionKey] = new DataObject(DataObject.VisibilityOptions.Public, Version, DataObject.IndexOptions.S1),
                     [RelayKey] = new DataObject(DataObject.VisibilityOptions.Member, Code),
+                    [RatingKey] = new DataObject(DataObject.VisibilityOptions.Public, _rating.ToString(), DataObject.IndexOptions.N1),
                 },
             });
             _lobbyId = lobby.Id;
@@ -219,10 +236,7 @@ namespace TopCorner.Game
                 Lobby lobby;
                 try
                 {
-                    lobby = await LobbyService.Instance.QuickJoinLobbyAsync(new QuickJoinLobbyOptions
-                    {
-                        Filter = new List<QueryFilter> { new QueryFilter(QueryFilter.FieldOptions.S1, Version, QueryFilter.OpOptions.EQ) },
-                    });
+                    lobby = await LobbyService.Instance.QuickJoinLobbyAsync(new QuickJoinLobbyOptions { Filter = Filters() });
                 }
                 catch (LobbyServiceException e) when (e.Reason == LobbyExceptionReason.NoOpenLobbies || e.Reason == LobbyExceptionReason.LobbyNotFound || e.Reason == LobbyExceptionReason.LobbyConflict)
                 {

@@ -82,6 +82,8 @@ namespace TopCorner.Game
             Instance = this;
             TeamData.LoadCached();
             Save = SaveStore.Load();
+            // A rated online match the app closed in the middle of counts as a loss.
+            if (Core.Online.SkillRating.SettlePending(Save) != 0) SaveStore.Save(Save);
             RefreshDay();
 
             Stadium = Stadium.Build(transform);

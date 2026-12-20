@@ -31,6 +31,12 @@ namespace TopCorner.Core
         public long teamDataChecked;
         /// <summary>When this save was last written, in UTC ticks. Cloud sync keeps the newer save.</summary>
         public long updatedAt;
+        /// <summary>Skill rating for PLAY ONLINE, Elo style. Starts at 1000.</summary>
+        public int onlineRating = Online.SkillRating.Start;
+        /// <summary>Rated online matches finished (or abandoned).</summary>
+        public int onlineGames;
+        /// <summary>The opponent's rating while a rated match is in progress, else 0. A match that never finishes counts as a loss.</summary>
+        public int pendingRatingOpponent;
 
         public bool Owns(string id)
         {
@@ -60,6 +66,9 @@ namespace TopCorner.Core
             career = Career.CareerRules.Repair(career);
             if (teamDataUrl == null || teamDataUrl.Length > 2048) teamDataUrl = "";
             if (teamDataChecked < 0) teamDataChecked = 0;
+            onlineRating = onlineRating <= 0 ? Online.SkillRating.Start : Online.SkillRating.Clamp(onlineRating);
+            onlineGames = Math.Max(0, onlineGames);
+            pendingRatingOpponent = pendingRatingOpponent <= 0 ? 0 : Online.SkillRating.Clamp(pendingRatingOpponent);
         }
     }
 }

@@ -35,8 +35,10 @@ namespace TopCorner.Game
 
         void Host();
         void Join(string code);
-        /// <summary>Finds a stranger who is also looking for a game, or waits for one.</summary>
-        void FindRandom();
+        /// <summary>Finds a stranger near this skill rating who is also looking for a game, or waits for one.</summary>
+        void FindRandom(int rating);
+        /// <summary>While searching: how far from your rating an opponent may be. int.MaxValue for anyone.</summary>
+        int SearchWindow { get; }
         /// <summary>Call every frame: moves the connection along and collects messages.</summary>
         void Tick();
         void Send(byte[] message, bool reliable);
@@ -67,7 +69,9 @@ namespace TopCorner.Game
             Random = false;
             Fail();
         }
-        public void FindRandom()
+        public int SearchWindow => int.MaxValue;
+
+        public void FindRandom(int rating)
         {
             Random = true;
             Fail();

@@ -70,6 +70,12 @@ Tap **PLAY A FRIEND** on the opponent picker. One of you taps **MAKE A CODE** an
 
 Tap **PLAY ONLINE** on the opponent picker to play someone you don't know. The game joins a player who is already waiting, or waits for one to turn up. It gives up after three minutes; tap **SEARCH AGAIN** to keep trying. The match itself plays just like a friend match. The other player's club keeps its colours but shows as **Online Rival (RIV)**, because a name typed into someone else's TEAMS screen could be anything. Only players on the same game version are matched.
 
+PLAY ONLINE matches are rated. Everyone starts at **1000**. A win raises your rating and a loss lowers it, by more when the result is a surprise: beating someone rated well above you earns about 20 points, and beating someone well below earns 2 or 3. Your first 10 games move your rating faster, so you find your level quickly. The search looks for opponents within 100 of your rating, then 200 after 15 seconds, 400 after 30, and anyone after a minute. The PLAY ONLINE screen shows the range being searched. Full time shows your new rating and the change.
+
+- Leaving a rated match early, closing the app mid-match, or losing the connection counts as a loss. If your opponent walks off, it counts as your win.
+- Friend matches are never rated.
+- Your rating is saved with your progress, and backed up to the cloud when online services are on. It's kept on the phone, so it isn't protected against a modified copy of the game.
+
 ## Career
 
 Tap **CAREER** on the title screen. Your career is saved after every round, so you can stop at any time and carry on later.
@@ -170,7 +176,7 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 194 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All 202 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2, Leaderboards 2.4.1, Multiplayer 2.6.0 and Unity Transport 2.7.5 built from their packages.
 - PLAY ONLINE's search (Lobby quick join, or open a room and wait) compiles against Multiplayer 2.6.0 but has not run against the real service.
 - Friend matches are tested without a network: a host and a guest match connected by a fake link that drops 30% of packets. They have not yet been played between two real phones.

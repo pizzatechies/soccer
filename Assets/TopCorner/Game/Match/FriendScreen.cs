@@ -15,6 +15,7 @@ namespace TopCorner.Game
         readonly UIText _title, _sub, _code, _status, _hostNote;
         readonly Ui.UiButton _again;
         bool _random;
+        int _rating;
         readonly UiTextField _field;
         readonly Ui.UiButton _host, _join;
         float _age;
@@ -77,11 +78,12 @@ namespace TopCorner.Game
         public bool Shown => _root.gameObject.activeSelf;
 
         /// <summary>random: PLAY ONLINE against a stranger. Otherwise PLAY A FRIEND with a code.</summary>
-        public void Show(bool random = false)
+        public void Show(bool random = false, int rating = 0)
         {
+            _rating = rating;
             _random = random;
             _title.text = random ? "PLAY ONLINE" : "PLAY A FRIEND";
-            _sub.text = random ? "Play someone else who is looking for a game right now." : "Both phones online. One makes a code, the other types it in.";
+            _sub.text = random ? "Your rating: " + rating + ".  You'll meet someone near your level." : "Both phones online. One makes a code, the other types it in.";
             _left.gameObject.SetActive(!random);
             _right.gameObject.SetActive(!random);
             _again.Rect.gameObject.SetActive(false);
@@ -125,10 +127,10 @@ namespace TopCorner.Game
                 switch (s)
                 {
                     case LinkState.Working:
-                        text = (_random ? "Looking for an opponent" : hosting ? "Making a code" : "Joining") + dots;
+                        text = (_random ? "Looking for an opponent" + Range(link) : hosting ? "Making a code" : "Joining") + dots;
                         break;
                     case LinkState.Waiting:
-                        text = (_random ? "Waiting for an opponent" : "Waiting for your friend") + dots;
+                        text = (_random ? "Waiting for an opponent" + Range(link) : "Waiting for your friend") + dots;
                         break;
                     case LinkState.Connected:
                         text = (_random ? "Opponent found! Starting" : "Connected! Starting") + dots;
@@ -149,6 +151,13 @@ namespace TopCorner.Game
             }
             _status.text = text;
             _status.color = color;
+        }
+
+        /// <summary>The ratings being searched, which widen the longer the search goes on.</summary>
+        string Range(INetLink link)
+        {
+            int w = link.SearchWindow;
+            return w == int.MaxValue ? " of any level" : " rated " + Mathf.Max(0, _rating - w) + " to " + (_rating + w);
         }
 
         static string Spaced(string code) => code.Length == 6 ? code.Substring(0, 3) + " " + code.Substring(3) : code;

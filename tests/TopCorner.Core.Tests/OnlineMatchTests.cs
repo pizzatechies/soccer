@@ -147,17 +147,20 @@ namespace TopCorner.Core.Tests
         [Test]
         public void Hello_RoundTripsAndCleansTheClub()
         {
-            var h = new HelloMessage { Name = "  Night Owls\n", Short = "nox", Kit = "zz", Trim = "#ffffff", Shorts = "000000", KeeperKit = "#00FF00" };
+            var h = new HelloMessage { Name = "  Night Owls\n", Short = "nox", Kit = "zz", Trim = "#ffffff", Shorts = "000000", KeeperKit = "#00FF00", Rating = 1234 };
             byte[] b = h.ToBytes();
             HelloMessage r = HelloMessage.FromBytes(b, b.Length);
             Club c = r.ToClub("FRIEND", Clubs.Opponents[1], 0.8f);
             Assert.That(r.Version, Is.EqualTo(HelloMessage.Protocol));
+            Assert.That(r.Rating, Is.EqualTo(1234));
             Assert.That(c.Name, Is.EqualTo("Night Owls"));
             Assert.That(c.Short, Is.EqualTo("NOX"));
             Assert.That(c.Kit, Is.EqualTo(Clubs.Opponents[1].Kit), "a bad colour falls back");
             Assert.That(c.Shorts, Is.EqualTo("#000000"));
             Assert.That(c.Rating, Is.EqualTo(0.8f));
             Assert.That(HelloMessage.FromBytes(b, 6), Is.Null, "cut short");
+            byte[] silly = new HelloMessage { Rating = 999999 }.ToBytes();
+            Assert.That(HelloMessage.FromBytes(silly, silly.Length).Rating, Is.EqualTo(SkillRating.Max), "a made-up rating is kept in range");
         }
 
         [Test]
