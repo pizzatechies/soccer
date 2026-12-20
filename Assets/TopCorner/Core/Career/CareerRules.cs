@@ -20,6 +20,9 @@ namespace TopCorner.Core.Career
         public Club Home;
         public Club Away;
         public uint Seed;
+        /// <summary>Your squad's skills when your own game is simulated (null for AI clubs).</summary>
+        public float[] HomeSkills;
+        public float[] AwaySkills;
     }
 
     /// <summary>What a round changed, for the results screen.</summary>
@@ -72,6 +75,8 @@ namespace TopCorner.Core.Career
                 div.fixtures = Schedule(div.clubs, new Rng(SeedFor(c, d)));
                 c.divisions.Add(div);
             }
+            Transfers.NewSquad(c, new Rng(SeedFor(c, 3)));
+            Transfers.EnsureMarket(c);
             return c;
         }
 
@@ -193,7 +198,12 @@ namespace TopCorner.Core.Career
             {
                 k++;
                 if (f.played || (!includeUser && f.Involves(UserId))) continue;
-                jobs.Add(new SimJob { Fixture = f, Home = Clubs.ById(f.home), Away = Clubs.ById(f.away), Seed = SeedFor(c, 100 + k) });
+                jobs.Add(new SimJob
+                {
+                    Fixture = f, Home = Clubs.ById(f.home), Away = Clubs.ById(f.away), Seed = SeedFor(c, 100 + k),
+                    HomeSkills = f.home == UserId ? Transfers.Skills(c) : null,
+                    AwaySkills = f.away == UserId ? Transfers.Skills(c) : null,
+                });
             }
             return jobs;
         }
@@ -343,6 +353,8 @@ namespace TopCorner.Core.Career
             c.divisions[1] = new DivisionData { clubs = newBottom };
             for (int d = 0; d < 2; d++) c.divisions[d].fixtures = Schedule(c.divisions[d].clubs, new Rng(SeedFor(c, d)));
             c.userDivision = newTop.Contains(UserId) ? 0 : 1;
+            Transfers.AgeSquad(c, new Rng(SeedFor(c, 5)));
+            Transfers.EnsureMarket(c);
             return s;
         }
 
@@ -380,7 +392,9 @@ namespace TopCorner.Core.Career
             c.titles = Math.Max(0, c.titles);
             c.promotions = Math.Max(0, c.promotions);
             if (c.seed == 0) c.seed = 1;
-            return IsValid(c) ? c : null;
+            if (!IsValid(c)) return null;
+            Transfers.Repair(c);
+            return c;
         }
     }
 }

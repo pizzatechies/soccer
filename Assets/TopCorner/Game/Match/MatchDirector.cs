@@ -101,11 +101,11 @@ namespace TopCorner.Game
         }
 
         /// <summary>Plays one career game against this club. onDone gets (goals for, goals against, forfeited).</summary>
-        public void BeginCareerMatch(Club opponent, Action<int, int, bool> onDone)
+        public void BeginCareerMatch(Club opponent, float[] homeSkills, Action<int, int, bool> onDone)
         {
             _career = true;
             _careerDone = onDone;
-            Begin(opponent);
+            Begin(opponent, homeSkills);
         }
 
         /// <summary>Tears the match down. Called by the game director when leaving.</summary>
@@ -134,9 +134,9 @@ namespace TopCorner.Game
             Begin(Clubs.Opponents[_opponent]);
         }
 
-        void Begin(Club away)
+        void Begin(Club away, float[] homeSkills = null)
         {
-            var config = new MatchConfig { Home = Clubs.Home, Away = away, HoldPauses = true };
+            var config = new MatchConfig { Home = Clubs.Home, Away = away, HoldPauses = true, HomeSkills = homeSkills };
             Sim = new MatchSim(config, (uint)Random.Range(1, int.MaxValue));
             BuildTeams(config);
             _replay.Clear();

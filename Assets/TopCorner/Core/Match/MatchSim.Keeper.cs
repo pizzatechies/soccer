@@ -14,7 +14,7 @@ namespace TopCorner.Core.Match
             Footballer k = Keeper(team);
             if (!k.CanAct) return;
             int end = MatchField.DefendEnd(team);
-            float r = _rating[team];
+            float r = _skill[k.Id];
 
             if (k.Holding)
             {
@@ -105,7 +105,7 @@ namespace TopCorner.Core.Match
         {
             if (Owner >= 0 || (LastTouch == k.Id && k.KickCooldown > 0f)) return;
             if (!MatchField.InBox(Ball.Position, end) && lb.Z < -MatchField.BoxDepth) return;
-            float r = _rating[team];
+            float r = _skill[k.Id];
             bool diving = k.DiveAnim > 0f;
             float reach = (diving ? 1.15f : 0.8f) * (0.85f + 0.25f * r) - (_shotLive ? _keeperError[team] : 0f);
             float top = diving ? 1.6f + 1.2f * k.DiveHeight : 2.45f;

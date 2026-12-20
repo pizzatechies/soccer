@@ -14,7 +14,7 @@ namespace TopCorner.Game
     /// </summary>
     public sealed class CareerDirector : MonoBehaviour
     {
-        enum Stage { Off, Hub, Match, Waiting, Round, Season }
+        enum Stage { Off, Hub, Transfers, Match, Waiting, Round, Season }
 
         sealed class Running
         {
@@ -24,6 +24,7 @@ namespace TopCorner.Game
 
         GameDirector _d;
         CareerScreens _screens;
+        TransferScreen _transfers;
         Stage _stage;
         readonly List<Running> _running = new List<Running>();
         Dictionary<string, int> _before;
@@ -41,7 +42,8 @@ namespace TopCorner.Game
         {
             CareerDirector c = d.gameObject.AddComponent<CareerDirector>();
             c._d = d;
-            c._screens = new CareerScreens(ui, c.Play, c.Simulate, () => d.LeaveMatch(), c.AfterRound, c.AfterSeason);
+            c._screens = new CareerScreens(ui, c.Play, c.Simulate, c.OpenTransfers, () => d.LeaveMatch(), c.AfterRound, c.AfterSeason);
+            c._transfers = new TransferScreen(ui, c.Buy, c.Sell, c.StartPlayer, c.CloseTransfers);
             d.Career = c;
             return c;
         }
@@ -67,6 +69,7 @@ namespace TopCorner.Game
             _session++;
             _running.Clear();
             _screens.HideAll();
+            _transfers.Hide();
             _stage = Stage.Off;
         }
 
@@ -74,6 +77,90 @@ namespace TopCorner.Game
         {
             _stage = Stage.Hub;
             _screens.ShowHub(Data);
+        }
+
+        // ------------------------------------------------------------------ transfers
+
+        void OpenTransfers()
+        {
+            if (_stage != Stage.Hub) return;
+            bool fresh = Transfers.EnsureMarket(Data);
+            if (fresh) SaveStore.Save(_d.Save);
+            _stage = Stage.Transfers;
+            _screens.HideAll();
+            _transfers.Show(Data, _d.Save.coins, fresh);
+        }
+
+        void CloseTransfers()
+        {
+            if (_stage != Stage.Transfers) return;
+            _transfers.Hide();
+            ShowHub();
+        }
+
+        void Buy(int id)
+        {
+            if (_stage != Stage.Transfers) return;
+            PlayerData p = Transfers.Find(Data.market, id);
+            int coins = _d.Save.coins;
+            TransferResult r = Transfers.Buy(Data, id, ref coins);
+            if (r == TransferResult.Ok)
+            {
+                _d.Save.coins = coins;
+                Saved();
+                Sfx.Play(SfxId.Coin, 0.8f);
+                _transfers.Message("Signed " + p.name + (Transfers.IsStarter(Data, id) ? ", straight into the team." : ", on the bench for now."), Palette.Good);
+            }
+            else _transfers.Message(Explain(r), Palette.Bad);
+            _transfers.Refresh(Data, _d.Save.coins);
+        }
+
+        void Sell(int id)
+        {
+            if (_stage != Stage.Transfers) return;
+            PlayerData p = Transfers.Find(Data.squad, id);
+            int coins = _d.Save.coins;
+            TransferResult r = Transfers.Sell(Data, id, ref coins);
+            if (r == TransferResult.Ok)
+            {
+                int gained = coins - _d.Save.coins;
+                _d.Save.coins = coins;
+                Saved();
+                Sfx.Play(SfxId.Coin, 0.6f);
+                _transfers.Message("Sold " + p.name + " for " + Ui.Num(gained), Palette.Accent);
+            }
+            else _transfers.Message(Explain(r), Palette.Bad);
+            _transfers.Refresh(Data, _d.Save.coins);
+        }
+
+        void StartPlayer(int id)
+        {
+            if (_stage != Stage.Transfers) return;
+            if (Transfers.Start(Data, id))
+            {
+                Saved();
+                PlayerData p = Transfers.Find(Data.squad, id);
+                _transfers.Message(p.name + " is in the starting eleven", Palette.Good);
+            }
+            _transfers.Refresh(Data, _d.Save.coins);
+        }
+
+        void Saved()
+        {
+            SaveStore.Save(_d.Save);
+            _d.RaiseSaveChanged();
+        }
+
+        static string Explain(TransferResult r)
+        {
+            switch (r)
+            {
+                case TransferResult.NoMoney: return "Not enough coins";
+                case TransferResult.SquadFull: return "Squad is full (" + Transfers.MaxSquad + "). Sell someone first.";
+                case TransferResult.TooFewPlayers: return "You need at least " + Transfers.MinSquad + " players";
+                case TransferResult.NeedPosition: return "No one else can play there. Buy a replacement first.";
+                default: return "That player is gone";
+            }
         }
 
         // ------------------------------------------------------------------ a round
@@ -88,7 +175,7 @@ namespace TopCorner.Game
             _stage = Stage.Match;
             _screens.HideAll();
             int session = _session;
-            _d.Match.BeginCareerMatch(opp, (us, them, forfeited) =>
+            _d.Match.BeginCareerMatch(opp, Transfers.Skills(Data), (us, them, forfeited) =>
             {
                 if (session != _session) return;
                 _userFor = us;
@@ -120,7 +207,7 @@ namespace TopCorner.Game
                     Job = j,
                     Task = Task.Run(() =>
                     {
-                        CareerSim.Play(j.Home, j.Away, j.Seed, out int h, out int a);
+                        CareerSim.Play(j.Home, j.Away, j.Seed, out int h, out int a, j.HomeSkills, j.AwaySkills);
                         return (h, a);
                     }),
                 });
@@ -139,6 +226,7 @@ namespace TopCorner.Game
             if (_d == null || _stage == Stage.Off) return;
             float udt = Time.unscaledDeltaTime;
             _screens.Update(udt);
+            _transfers.Update(udt);
             if (_stage != Stage.Waiting) return;
 
             _waitTime += udt;
@@ -175,6 +263,7 @@ namespace TopCorner.Game
                 _summary = CareerRules.EndSeason(c);
                 if (_summary != null) _d.Save.coins += _summary.Coins;
             }
+            Transfers.EnsureMarket(c);
             SaveStore.Save(_d.Save);
             _d.RaiseSaveChanged();
 

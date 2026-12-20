@@ -128,10 +128,10 @@ namespace TopCorner.Game
         readonly UIText _hubTitle, _hubSub, _nextName, _nextInfo, _lastHead, _lastList, _record, _waitText;
         readonly UIImage _nextChip;
         readonly UIText _roundTitle, _roundList, _seasonTitle, _seasonHead, _seasonSub, _seasonCoins;
-        readonly Ui.UiButton _play, _simulate;
+        readonly Ui.UiButton _play, _simulate, _transfers;
         float _age;
 
-        public CareerScreens(Ui ui, Action onPlay, Action onSimulate, Action onBack, Action onRoundContinue, Action onSeasonContinue)
+        public CareerScreens(Ui ui, Action onPlay, Action onSimulate, Action onTransfers, Action onBack, Action onRoundContinue, Action onSeasonContinue)
         {
             // ---- hub
             _hub = MakeScreen(ui, "Career hub", 0.55f);
@@ -163,10 +163,12 @@ namespace TopCorner.Game
             Ui.Place(_play.Rect, new Vector2(1f, 0f), new Vector2(360f, 120f), new Vector2(-40f, 36f), new Vector2(1f, 0f));
             _simulate = ui.Button("Simulate", _hub, "SIMULATE", new Vector2(260f, 120f), Palette.PanelLight, onSimulate, 40, Palette.Text);
             Ui.Place(_simulate.Rect, new Vector2(1f, 0f), new Vector2(260f, 120f), new Vector2(-420f, 36f), new Vector2(1f, 0f));
+            _transfers = ui.Button("Transfers", _hub, "TRANSFERS", new Vector2(300f, 120f), Palette.PanelLight, onTransfers, 40, Palette.Text);
+            Ui.Place(_transfers.Rect, new Vector2(1f, 0f), new Vector2(300f, 120f), new Vector2(-700f, 36f), new Vector2(1f, 0f));
             Ui.UiButton back = ui.Button("Back", _hub, "BACK", new Vector2(220f, 100f), Palette.PanelLight, onBack, 40, Palette.Text);
             Ui.Place(back.Rect, new Vector2(0f, 0f), new Vector2(220f, 100f), new Vector2(40f, 36f), new Vector2(0f, 0f));
             _record = ui.Label("Record", _hub, "", 30, Palette.TextDim, TextAnchor.MiddleLeft, shadow: false);
-            Ui.Place(_record.rectTransform, new Vector2(0f, 0f), new Vector2(900f, 100f), new Vector2(290f, 36f), new Vector2(0f, 0f));
+            Ui.Place(_record.rectTransform, new Vector2(0f, 0f), new Vector2(560f, 100f), new Vector2(290f, 36f), new Vector2(0f, 0f));
 
             // ---- waiting for the other games
             _wait = MakeScreen(ui, "Career wait", 0.7f);
@@ -262,7 +264,7 @@ namespace TopCorner.Game
             DivisionData div = CareerRules.UserDivision(c);
             int pos = CareerRules.PositionOf(div, CareerRules.UserId);
             _hubTitle.text = CareerRules.DivisionName(c.userDivision);
-            _hubSub.text = "Season " + c.season + "   ·   Round " + Mathf.Min(c.round + 1, CareerRules.Rounds) + " of " + CareerRules.Rounds +
+            _hubSub.text = "Team rating " + Transfers.TeamOverall(c) + "   ·   Season " + c.season + "   ·   Round " + Mathf.Min(c.round + 1, CareerRules.Rounds) + " of " + CareerRules.Rounds +
                            "   ·   " + (c.round == 0 ? "New season" : Ordinal(pos) + " place");
             _hubTable.Show(CareerRules.Table(div), c.userDivision);
 

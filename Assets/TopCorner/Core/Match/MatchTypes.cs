@@ -21,6 +21,9 @@ namespace TopCorner.Core.Match
         public bool HoldPauses;
         /// <summary>Your direct free kicks in range and your penalties are taken with the swipe.</summary>
         public bool SwipeSetPieces = true;
+        /// <summary>Optional per-player skills by formation slot (0 keeper, 1-4 defence, 5-8 midfield, 9-10 attack), on the 0..1 rating scale.</summary>
+        public float[] HomeSkills;
+        public float[] AwaySkills;
     }
 
     /// <summary>One step of your controls. Move is a ground direction in world space, length 0..1.</summary>

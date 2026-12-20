@@ -401,7 +401,7 @@ namespace TopCorner.Core.Match
             Vector3 dest = to != null ? to.Pos : MatchField.ToEnd(new Vector3(_rng.Range(-5f, 5f), 0f, -_rng.Range(5f, 11f)), end);
             dest.Y = 1.6f;
             Vector3 v = Kicks.Lofted(Ball.Position, dest, 1.25f);
-            v = RotateY(v, _rng.Gaussian() * (0.02f + (1f - _rating[taker.Team]) * 0.05f));
+            v = RotateY(v, _rng.Gaussian() * (0.02f + (1f - _skill[taker.Id]) * 0.05f));
             _passPoint = dest;
             KickBall(taker, v, Vector3.Zero, MatchEventKind.Pass, to?.Id ?? -1);
             _passPoint = dest;

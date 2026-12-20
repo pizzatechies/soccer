@@ -43,6 +43,7 @@ namespace TopCorner.Core.Match
 
         readonly Rng _rng;
         readonly float[] _rating = new float[2];
+        readonly float[] _skill = new float[22];
         int _firstKickoff;
         int _lastGoalTeam;
         int _possTeam = -1;
@@ -55,6 +56,8 @@ namespace TopCorner.Core.Match
         public static int PlayerId(int team, int slot) => team * Formation.Slots + slot;
         public Footballer Keeper(int team) => Players[PlayerId(team, 0)];
         public float Rating(int team) => _rating[team];
+        /// <summary>One player's skill on the engine's 0..1 scale (the team rating unless the config gave per-player skills).</summary>
+        public float Skill(int playerId) => _skill[playerId];
         public Club ClubOf(int team) => team == 0 ? Config.Home : Config.Away;
         public int LastTouchTeam => LastTouch < 0 ? -1 : Players[LastTouch].Team;
         public int PossessionTeam => _possTeam;
@@ -69,8 +72,20 @@ namespace TopCorner.Core.Match
         {
             Config = config ?? new MatchConfig();
             _rng = new Rng(seed == 0 ? 1u : seed);
-            _rating[0] = Config.Home.Rating;
-            _rating[1] = Config.Away.Rating;
+            for (int t = 0; t < 2; t++)
+            {
+                float[] skills = t == 0 ? Config.HomeSkills : Config.AwaySkills;
+                float team = (t == 0 ? Config.Home : Config.Away).Rating;
+                float sum = 0f;
+                for (int s = 0; s < Formation.Slots; s++)
+                {
+                    float v = skills != null && s < skills.Length ? skills[s] : team;
+                    v = float.IsNaN(v) ? team : Math.Max(0.3f, Math.Min(1.1f, v));
+                    _skill[PlayerId(t, s)] = v;
+                    sum += v;
+                }
+                _rating[t] = sum / Formation.Slots;
+            }
             for (int t = 0; t < 2; t++)
             for (int s = 0; s < Formation.Slots; s++)
             {
@@ -78,7 +93,7 @@ namespace TopCorner.Core.Match
                 Players[PlayerId(t, s)] = new Footballer
                 {
                     Id = PlayerId(t, s), Team = t, Slot = s, Role = role, Number = Formation.NumberOf(s),
-                    Pace = (0.86f + 0.16f * _rating[t]) * (role == Role.Forward ? 1.03f : 1f),
+                    Pace = (0.86f + 0.16f * _skill[PlayerId(t, s)]) * (role == Role.Forward ? 1.03f : 1f),
                 };
             }
             _firstKickoff = _rng.Chance(0.5f) ? 0 : 1;

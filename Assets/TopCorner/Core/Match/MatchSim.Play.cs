@@ -101,7 +101,7 @@ namespace TopCorner.Core.Match
             float dist = (float)Math.Sqrt(l.X * l.X + l.Z * l.Z);
             if (dist < 16f && l.Z < -1f)
             {
-                float err = 0.6f + (1f - _rating[p.Team]) * 1.2f;
+                float err = 0.6f + (1f - _skill[p.Id]) * 1.2f;
                 float aimX = _rng.Range(-3f, 3f) + _rng.Gaussian() * err * 0.5f;
                 float aimY = _rng.Range(0.3f, 2.2f) + _rng.Gaussian() * err * 0.4f;
                 BallState s = Kicks.Shot(Ball.Position, end, aimX, Math.Max(0.15f, aimY), 0.25f, 0f);
@@ -132,7 +132,7 @@ namespace TopCorner.Core.Match
                 _sinceShot = 0f;
                 Stats.Shots[p.Team]++;
                 int defending = 1 - p.Team;
-                _keeperError[defending] = Math.Abs(_rng.Gaussian()) * 0.35f * (1.1f - _rating[defending]);
+                _keeperError[defending] = Math.Abs(_rng.Gaussian()) * 0.35f * (1.1f - _skill[Keeper(defending).Id]);
             }
             else
             {
@@ -158,7 +158,7 @@ namespace TopCorner.Core.Match
             Vector3 from = BallFrom(p);
             float d = MatchField.FlatDistance(from, dest);
             float pressure = NearestOpponentDistance(p) < 2f ? 0.05f : 0f;
-            float err = 0.02f + (1f - _rating[p.Team]) * 0.1f + pressure;
+            float err = 0.02f + (1f - _skill[p.Id]) * 0.1f + pressure;
             bool lofted = loft || d > 32f || LaneBlocked(from, dest, p.Team);
             Vector3 v;
             if (lofted)
@@ -201,7 +201,7 @@ namespace TopCorner.Core.Match
             Vector3 l = MatchField.ToEnd(from, end);
             float dist = (float)Math.Sqrt(l.X * l.X + l.Z * l.Z);
             float pressure = NearestOpponentDistance(p) < 2f ? 1f : 0f;
-            float err = 0.25f + (1f - _rating[p.Team]) * 0.9f + dist * 0.03f + pressure * 0.35f;
+            float err = 0.25f + (1f - _skill[p.Id]) * 0.9f + dist * 0.03f + pressure * 0.35f;
             aimX += _rng.Gaussian() * err;
             aimY += _rng.Gaussian() * err * 0.6f + Math.Max(0f, power - 0.8f) * 3f;
             float curl = _rng.Range(-0.25f, 0.25f);
@@ -225,7 +225,7 @@ namespace TopCorner.Core.Match
             }
             Vector3 from = d > 1e-3f ? MatchField.Flat(p.Pos - c.Pos) / d : -c.Dir;
             float front = Vector3.Dot(c.Dir, from);
-            float chance = 0.38f + 0.35f * _rating[p.Team] - 0.2f * _rating[c.Team] + 0.22f * front;
+            float chance = 0.38f + 0.35f * _skill[p.Id] - 0.2f * _skill[c.Id] + 0.22f * front;
             Events.Add(new MatchEvent(MatchEventKind.Tackle, p.Team, p.Id, c.Pos));
             if (_rng.NextFloat() < chance)
             {

@@ -162,8 +162,8 @@ namespace TopCorner.Core.Match
                 p.Sprinting = d > 3f;
                 if (d < 1.4f && p.TackleCooldown <= 0f && Time >= _nextDecision[p.Id])
                 {
-                    _nextDecision[p.Id] = Time + 0.25f + (1f - _rating[t]) * 0.3f;
-                    float will = (0.3f + 0.35f * _rating[t]) * (Config.UserControlled && t == 0 ? 0.6f : 1f);
+                    _nextDecision[p.Id] = Time + 0.25f + (1f - _skill[p.Id]) * 0.3f;
+                    float will = (0.3f + 0.35f * _skill[p.Id]) * (Config.UserControlled && t == 0 ? 0.6f : 1f);
                     if (_rng.NextFloat() < will) Tackle(p);
                 }
                 return;
@@ -196,7 +196,7 @@ namespace TopCorner.Core.Match
                 p.Target = MatchField.ClampToPitch(p.Pos + _dribbleDir[p.Id] * 4f, 1.5f);
                 return;
             }
-            float rating = _rating[t];
+            float rating = _skill[p.Id];
             _nextDecision[p.Id] = Time + 0.25f + (1f - rating) * 0.35f + _rng.Range(0f, 0.15f);
 
             int end = MatchField.AttackEnd(t);
@@ -287,7 +287,7 @@ namespace TopCorner.Core.Match
                     if (lane < 1.5f) score -= 3f;
                     if (space < 2f) score -= 1.5f;
                     if (MatchField.Depth(dest, t) > 0.8f) score += 1f;
-                    score += _rng.Range(-0.3f, 0.3f) * (1.4f - _rating[t]);
+                    score += _rng.Range(-0.3f, 0.3f) * (1.4f - _skill[p.Id]);
                     if (score > bestScore)
                     {
                         bestScore = score;

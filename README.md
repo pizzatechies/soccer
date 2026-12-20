@@ -67,6 +67,15 @@ Tap **CAREER** on the title screen. Your career is saved after every round, so y
 
 All 16 clubs are made up. Harbour City is the only club in blue.
 
+### Transfer market
+
+Tap **TRANSFERS** in the career hub. Every player in your squad has a position, an overall rating and an age. Your eleven best players start, in a 4-4-2, and the match engine plays each of them at their own level, so better players really do make the team faster, sharper and harder to beat. Your team rating is shown in the hub.
+
+- **Market:** 12 players for sale, with the club they come from and their price. The market changes every three rounds, and has stronger players while you are in Division One. Prices rise with rating, are higher for players under 24 and lower for players over 30.
+- **Buying** costs coins from the same purse as Quick Match and the free kicks. A signing who is better than your weakest starter in that position goes straight into the team.
+- **My squad:** sell a player for 70% of their value, or tap **START** to put a bench player into the team. You keep between 14 and 18 players, and you always keep enough players to fill every position in the team.
+- **Each new season** every player gets a year older. Young players improve, and players over 30 slowly decline.
+
 ### Controls
 
 | | Touch | Keyboard | Gamepad |
@@ -115,7 +124,7 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 157 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All 168 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
 - The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
 - In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.

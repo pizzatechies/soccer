@@ -57,5 +57,12 @@ namespace TopCorner.Core.Career
         public List<SeasonRecord> history = new List<SeasonRecord>();
         public int titles;
         public int promotions;
+
+        // Your squad and the transfer market (see Transfers).
+        public List<PlayerData> squad = new List<PlayerData>();
+        public List<int> starters = new List<int>();
+        public List<PlayerData> market = new List<PlayerData>();
+        public int marketStamp;
+        public int nextPlayerId = 1;
     }
 }
