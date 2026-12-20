@@ -79,8 +79,8 @@ namespace TopCorner.Game
             m._d = d;
             m._controls = new MatchControls(ui);
             m._hud = new MatchHud(ui, m.TogglePause);
-            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend);
-            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend);
+            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend, m.OpenRandom);
+            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend, m.SearchRandom);
             m._controls.SetVisible(false);
             d.Match = m;
             return m;
@@ -841,7 +841,12 @@ namespace TopCorner.Game
 
         // ------------------------------------------------------------------ friend match
 
-        void OpenFriend()
+        void OpenFriend() => OpenOnline(false);
+
+        /// <summary>PLAY ONLINE: starts looking for a stranger straight away.</summary>
+        void OpenRandom() => OpenOnline(true);
+
+        void OpenOnline(bool random)
         {
             if (_stage != Stage.Picker) return;
             _link ??= NetLinks.Create(_d.Online);
@@ -850,8 +855,16 @@ namespace TopCorner.Game
             _friendError = null;
             _hosting = false;
             _screens.HideAll();
-            _friend.Show();
+            _friend.Show(random);
             SetStage(Stage.Friend);
+            if (random) SearchRandom();
+        }
+
+        void SearchRandom()
+        {
+            _friendError = null;
+            _hosting = false;
+            _link.FindRandom();
         }
 
         void HostFriend()
@@ -881,7 +894,7 @@ namespace TopCorner.Game
             if (_online == null)
             {
                 _link.Tick();
-                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _hosting, Clubs.Home);
+                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _link.Hosting, Clubs.Home, _link.Random);
             }
             if (_online != null)
             {
@@ -894,7 +907,7 @@ namespace TopCorner.Game
                 else if (_online.Lost || _online.FriendLeft)
                 {
                     LeaveOnline();
-                    _friendError = "Lost the connection. Try a new code.";
+                    _friendError = _link.Random ? "Lost the connection. Search again." : "Lost the connection. Try a new code.";
                 }
                 else if (_online.Friend != null)
                 {
@@ -903,7 +916,7 @@ namespace TopCorner.Game
                     return;
                 }
             }
-            _friend.Update(udt, _link, _hosting, _friendError);
+            _friend.Update(udt, _link, _hosting || _link.Hosting, _friendError);
         }
 
         /// <summary>Keeps a friend match's connection going. True when it dropped and the match is over.</summary>
@@ -919,7 +932,7 @@ namespace TopCorner.Game
             _paused = false;
             _hud.SetPauseVisible(false);
             _hud.Hint("");
-            _hud.Banner(left ? "YOUR FRIEND LEFT" : "CONNECTION LOST", Palette.Bad, 3f, "Back to the menu");
+            _hud.Banner(left ? (_online.Stranger ? "YOUR OPPONENT LEFT" : "YOUR FRIEND LEFT") : "CONNECTION LOST", Palette.Bad, 3f, "Back to the menu");
             SetStage(Stage.Lost);
             return true;
         }

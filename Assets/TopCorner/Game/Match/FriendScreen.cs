@@ -11,28 +11,30 @@ namespace TopCorner.Game
     /// </summary>
     public sealed class FriendScreen
     {
-        readonly RectTransform _root;
-        readonly UIText _code, _status, _hostNote;
+        readonly RectTransform _root, _left, _right;
+        readonly UIText _title, _sub, _code, _status, _hostNote;
+        readonly Ui.UiButton _again;
+        bool _random;
         readonly UiTextField _field;
         readonly Ui.UiButton _host, _join;
         float _age;
 
-        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack)
+        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack, Action onSearch)
         {
             _root = Ui.Panel("Friend match", ui.Root);
             Ui.Stretch(_root);
             UIImage shade = ui.Box("Dim", _root, Palette.WithAlpha(Palette.Shadow, 0.6f), rounded: false);
             Ui.Stretch(shade.rectTransform, -2000f);
 
-            UIText title = ui.Label("Title", _root, "PLAY A FRIEND", 90, Palette.Accent);
+            UIText title = _title = ui.Label("Title", _root, "PLAY A FRIEND", 90, Palette.Accent);
             Ui.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 110f), new Vector2(0f, -40f), new Vector2(0.5f, 1f));
-            UIText sub = ui.Label("Sub", _root, "Both phones online. One makes a code, the other types it in.", 36, Palette.TextDim);
+            UIText sub = _sub = ui.Label("Sub", _root, "Both phones online. One makes a code, the other types it in.", 36, Palette.TextDim);
             Ui.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(1500f, 56f), new Vector2(0f, -148f), new Vector2(0.5f, 1f));
 
             // ---- make a code
             UIImage left = ui.Box("Host", _root, Palette.Panel);
             Ui.Place(left.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 400f), new Vector2(-340f, -20f), new Vector2(0.5f, 0.5f));
-            RectTransform l = left.rectTransform;
+            RectTransform l = _left = left.rectTransform;
             UIText lh = ui.Label("Head", l, "YOU HOST", 44, Palette.Text);
             Ui.Place(lh.rectTransform, new Vector2(0.5f, 1f), new Vector2(560f, 60f), new Vector2(0f, -24f), new Vector2(0.5f, 1f));
             _host = ui.Button("Make code", l, "MAKE A CODE", new Vector2(440f, 110f), Palette.Accent, onHost, 44);
@@ -45,7 +47,7 @@ namespace TopCorner.Game
             // ---- type a code
             UIImage right = ui.Box("Join", _root, Palette.Panel);
             Ui.Place(right.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 400f), new Vector2(340f, -20f), new Vector2(0.5f, 0.5f));
-            RectTransform r = right.rectTransform;
+            RectTransform r = _right = right.rectTransform;
             UIText rh = ui.Label("Head", r, "YOU JOIN", 44, Palette.Text);
             Ui.Place(rh.rectTransform, new Vector2(0.5f, 1f), new Vector2(560f, 60f), new Vector2(0f, -24f), new Vector2(0.5f, 1f));
             _field = new UiTextField(ui, r, "Code field", new Vector2(440f, 100f), "Friend's code", 12, 48);
@@ -58,6 +60,8 @@ namespace TopCorner.Game
             }, 44);
             Ui.Place(_join.Rect, new Vector2(0.5f, 0f), new Vector2(300f, 100f), new Vector2(0f, 40f), new Vector2(0.5f, 0f));
 
+            _again = ui.Button("Search", _root, "SEARCH AGAIN", new Vector2(460f, 110f), Palette.Accent, onSearch, 44);
+            Ui.Place(_again.Rect, new Vector2(0.5f, 0.5f), new Vector2(460f, 110f), new Vector2(0f, -20f), new Vector2(0.5f, 0.5f));
             _status = ui.Label("Status", _root, "", 36, Palette.Text);
             Ui.Place(_status.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 60f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
             Ui.UiButton back = ui.Button("Back", _root, "BACK", new Vector2(260f, 100f), Palette.PanelLight, () =>
@@ -72,8 +76,15 @@ namespace TopCorner.Game
 
         public bool Shown => _root.gameObject.activeSelf;
 
-        public void Show()
+        /// <summary>random: PLAY ONLINE against a stranger. Otherwise PLAY A FRIEND with a code.</summary>
+        public void Show(bool random = false)
         {
+            _random = random;
+            _title.text = random ? "PLAY ONLINE" : "PLAY A FRIEND";
+            _sub.text = random ? "Play someone else who is looking for a game right now." : "Both phones online. One makes a code, the other types it in.";
+            _left.gameObject.SetActive(!random);
+            _right.gameObject.SetActive(!random);
+            _again.Rect.gameObject.SetActive(false);
             _field.Text = "";
             _root.gameObject.SetActive(true);
             _age = 0f;
@@ -94,6 +105,7 @@ namespace TopCorner.Game
             LinkState s = link != null ? link.State : LinkState.Idle;
             bool codeReady = hosting && (s == LinkState.Waiting || s == LinkState.Connected) && !string.IsNullOrEmpty(link.Code);
             bool busy = s == LinkState.Working || s == LinkState.Waiting || s == LinkState.Connected;
+            _again.Rect.gameObject.SetActive(_random && !busy);
             _code.text = codeReady ? Spaced(link.Code) : "";
             _host.Rect.gameObject.SetActive(!codeReady);
             Ui.SetInteractable(_host, !busy);
@@ -113,13 +125,13 @@ namespace TopCorner.Game
                 switch (s)
                 {
                     case LinkState.Working:
-                        text = (hosting ? "Making a code" : "Joining") + dots;
+                        text = (_random ? "Looking for an opponent" : hosting ? "Making a code" : "Joining") + dots;
                         break;
                     case LinkState.Waiting:
-                        text = "Waiting for your friend" + dots;
+                        text = (_random ? "Waiting for an opponent" : "Waiting for your friend") + dots;
                         break;
                     case LinkState.Connected:
-                        text = "Connected! Starting" + dots;
+                        text = (_random ? "Opponent found! Starting" : "Connected! Starting") + dots;
                         color = Palette.Good;
                         break;
                     case LinkState.Failed:
@@ -127,7 +139,7 @@ namespace TopCorner.Game
                         color = Palette.Bad;
                         break;
                     case LinkState.Closed:
-                        text = "Your friend hung up.";
+                        text = _random ? "Your opponent left." : "Your friend hung up.";
                         color = Palette.Bad;
                         break;
                     default:

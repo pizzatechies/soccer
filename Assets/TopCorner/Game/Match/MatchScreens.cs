@@ -20,7 +20,7 @@ namespace TopCorner.Game
         float _age;
         int _coinTarget;
 
-        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue, Action onFriend)
+        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue, Action onFriend, Action onRandom)
         {
             // ---- picker
             _picker = MakeScreen(ui, "Match picker", 0.6f);
@@ -61,6 +61,8 @@ namespace TopCorner.Game
             Ui.Place(back.Rect, new Vector2(0f, 0f), new Vector2(260f, 100f), new Vector2(40f, 36f), new Vector2(0f, 0f));
             Ui.UiButton friend = ui.Button("Friend", _picker, "PLAY A FRIEND", new Vector2(440f, 100f), Palette.Good, onFriend, 40);
             Ui.Place(friend.Rect, new Vector2(1f, 0f), new Vector2(440f, 100f), new Vector2(-40f, 36f), new Vector2(1f, 0f));
+            Ui.UiButton random = ui.Button("Online", _picker, "PLAY ONLINE", new Vector2(400f, 100f), Palette.Accent, onRandom, 40);
+            Ui.Place(random.Rect, new Vector2(1f, 0f), new Vector2(400f, 100f), new Vector2(-500f, 36f), new Vector2(1f, 0f));
             UIText howTo = ui.Label("How", _picker, "Left thumb: run.  Right: shoot, pass, sprint.  Your free kicks and penalties: swipe.", 30, Palette.TextDim);
             Ui.Place(howTo.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 50f), new Vector2(0f, 150f), new Vector2(0.5f, 0f));
 

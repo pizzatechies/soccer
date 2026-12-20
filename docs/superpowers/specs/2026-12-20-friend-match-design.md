@@ -2,12 +2,12 @@
 
 ## Intent
 
-Two people play one Quick Match against each other, each on their own phone, by sharing a short code. It is the first online multiplayer mode. Random matchmaking comes later, once there are players to match.
+Two people play one Quick Match against each other, each on their own phone, by sharing a short code. It is the first online multiplayer mode. PLAY ONLINE (random opponents) is built on it; see the end.
 
 ## Goals, non-goals
 
 - Goals: a code to share, a fair match (equal strength), a match that keeps playing through a few lost packets, and a clear ending when the connection drops.
-- Non-goals for now: random opponents, rankings, rematch, voice or chat, play across different game versions.
+- Non-goals for now: rankings or skill-based matching, rematch, voice or chat, play across different game versions.
 - Anti-goals: a match that freezes or desyncs silently; a match that needs open ports or a server of our own.
 
 ## Approaches considered
@@ -29,3 +29,12 @@ Two people play one Quick Match against each other, each on their own phone, by 
 
 - Relay must be turned on in the Unity Dashboard. Check the free-tier limits before release.
 - Not yet tried on two real phones. Watch for: snapshot size on poor networks, and how the guest's delay feels.
+
+## Random opponents (PLAY ONLINE)
+
+Added after friend matches, using the same match and connection.
+
+- **Approaches:** (1) Unity Lobby quick join, with each waiting player holding a Relay room (picked). It needs no server rules, works with any number of players, and reuses the Relay connection as it is. (2) Unity Matchmaker: it needs queues and rules set up on the Dashboard and adds a ticket flow. It pays off with skill-based matching, which nobody needs before there are players. (3) The Multiplayer Sessions API: it is built around Netcode for GameObjects, which this game doesn't use.
+- **Search:** quick join an open lobby with the same protocol version (indexed S1). If one is found, read its Relay code (visible to members only), join the room and leave the lobby once connected. If none is found, open a Relay room and a public two-player lobby holding the code, and wait. The waiting player sends a heartbeat every 15 s. Every 10 to 18 s (jittered) it closes its lobby and quick-joins again, so two players who opened lobbies at the same moment still find each other. Once someone connects, the lobby is deleted. A lobby whose room is gone is left, and the search goes on, up to 3 times. The search gives up after 3 minutes.
+- **Strangers' clubs:** the colours are kept, but the name and code show as "Online Rival" / "RIV", because the other player's TEAMS screen is free text.
+- **Not built:** skill rating, region choice, blocking or reporting players, rematch.

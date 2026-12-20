@@ -36,12 +36,19 @@ namespace TopCorner.Game
 
         readonly Club _mine;
 
-        public OnlineMatch(INetLink link, bool host, Club mine)
+        public OnlineMatch(INetLink link, bool host, Club mine, bool stranger = false)
         {
             _link = link;
             IsHost = host;
             _mine = mine;
+            Stranger = stranger;
         }
+
+        /// <summary>
+        /// A random opponent rather than a friend. Their club keeps its colours, but its name and code are
+        /// replaced, because a stranger's typed-in name could be anything.
+        /// </summary>
+        public bool Stranger { get; }
 
         public bool IsHost { get; }
         /// <summary>The team this phone plays: the host is the home side, the guest the away side.</summary>
@@ -60,6 +67,11 @@ namespace TopCorner.Game
         {
             Club me = HelloMessage.For(_mine).ToClub(IsHost ? "P1" : "P2", Clubs.Home, EvenRating);
             Club friend = Friend.ToClub(IsHost ? "P2" : "P1", Clubs.Opponents[1], EvenRating);
+            if (Stranger)
+            {
+                friend.Name = "Online Rival";
+                friend.Short = "RIV";
+            }
             return new MatchConfig
             {
                 Home = IsHost ? me : friend,

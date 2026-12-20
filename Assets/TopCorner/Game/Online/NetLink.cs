@@ -28,8 +28,15 @@ namespace TopCorner.Game
         string Code { get; }
         string Error { get; }
 
+        /// <summary>True while finding or playing a random opponent rather than a friend.</summary>
+        bool Random { get; }
+        /// <summary>This phone opened the room, so it runs the match. In a random match the search decides.</summary>
+        bool Hosting { get; }
+
         void Host();
         void Join(string code);
+        /// <summary>Finds a stranger who is also looking for a game, or waits for one.</summary>
+        void FindRandom();
         /// <summary>Call every frame: moves the connection along and collects messages.</summary>
         void Tick();
         void Send(byte[] message, bool reliable);
@@ -46,8 +53,25 @@ namespace TopCorner.Game
         public string Code => "";
         public string Error { get; private set; } = "";
 
-        public void Host() => Fail();
-        public void Join(string code) => Fail();
+        public bool Random { get; private set; }
+        public bool Hosting => false;
+
+        public void Host()
+        {
+            Random = false;
+            Fail();
+        }
+
+        public void Join(string code)
+        {
+            Random = false;
+            Fail();
+        }
+        public void FindRandom()
+        {
+            Random = true;
+            Fail();
+        }
 
         void Fail()
         {
