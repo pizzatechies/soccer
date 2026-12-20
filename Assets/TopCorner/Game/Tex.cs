@@ -94,6 +94,29 @@ namespace TopCorner.Game
             return _circleSprite;
         }
 
+        static Sprite _arrowSprite;
+
+        /// <summary>A white arrow pointing right, for the wind gauge.</summary>
+        public static Sprite ArrowSprite()
+        {
+            if (_arrowSprite != null) return _arrowSprite;
+            const int size = 64;
+            var t = New(size, size, TextureWrapMode.Clamp, FilterMode.Bilinear);
+            var px = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float fx = (x + 0.5f) / size, fy = (y + 0.5f) / size - 0.5f;
+                bool shaft = fx < 0.62f && Mathf.Abs(fy) < 0.09f && fx > 0.08f;
+                bool head = fx >= 0.5f && fx < 0.94f && Mathf.Abs(fy) < (0.94f - fx) * 0.75f;
+                px[y * size + x] = shaft || head ? Palette.White : Palette.Clear;
+            }
+            t.SetPixels(px);
+            t.Apply();
+            _arrowSprite = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return _arrowSprite;
+        }
+
         /// <summary>An LED advertising strip: chevrons in two colours.</summary>
         public static Texture2D Board(Color a, Color b)
         {

@@ -79,10 +79,15 @@ namespace TopCorner.Game
             return c;
         }
 
-        /// <summary>An HDR colour: brighter than 1 so the bloom picks it up.</summary>
+        /// <summary>
+        /// An HDR colour, `intensity` times brighter than c in linear light, so the bloom picks it up.
+        /// The project renders in linear space and Unity converts material colours from gamma, so
+        /// the factor is pre-compensated (2.8 stays 2.8x, not 2.8^2.2 = 9.6x).
+        /// </summary>
         public static Color Glow(Color c, float intensity)
         {
-            return new Color(c.r * intensity, c.g * intensity, c.b * intensity, c.a);
+            float k = QualitySettings.activeColorSpace == ColorSpace.Linear ? Mathf.Pow(Mathf.Max(0f, intensity), 1f / 2.2f) : intensity;
+            return new Color(c.r * k, c.g * k, c.b * k, c.a);
         }
     }
 }

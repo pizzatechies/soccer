@@ -117,7 +117,18 @@ namespace TopCorner.Game
             if (_v.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(_v);
             mesh.SetNormals(_n);
-            mesh.SetColors(_c);
+            // Vertex colours reach the unlit shader untouched; in a linear-space project they must be
+            // converted here, or the sky and markers would render washed out.
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear)
+            {
+                var linear = new List<Color>(_c.Count);
+                foreach (Color c in _c) linear.Add(c.linear);
+                mesh.SetColors(linear);
+            }
+            else
+            {
+                mesh.SetColors(_c);
+            }
             mesh.SetUVs(0, _uv);
             mesh.SetTriangles(_t, 0);
             mesh.RecalculateBounds();
