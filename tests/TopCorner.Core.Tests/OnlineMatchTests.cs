@@ -35,11 +35,12 @@ namespace TopCorner.Core.Tests
         public void Snapshot_RoundTripsWithinQuantisation()
         {
             var sim = Played(30f);
-            SnapshotFrame f = sim.Capture(42, null);
+            SnapshotFrame f = sim.Capture(42, null, 3);
             byte[] b = f.ToBytes();
             SnapshotFrame g = SnapshotFrame.FromBytes(b, 0, b.Length);
             Assert.That(g, Is.Not.Null);
             Assert.That(g.Seq, Is.EqualTo(42u));
+            Assert.That(g.Round, Is.EqualTo(3), "the rematch round travels with the frame");
             Assert.That(g.Phase, Is.EqualTo(sim.Phase));
             Assert.That(g.Owner, Is.EqualTo(sim.Owner));
             Assert.That(g.Clock, Is.EqualTo(sim.Clock));

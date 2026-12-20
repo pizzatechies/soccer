@@ -186,7 +186,9 @@ namespace TopCorner.Game
 
         void Again()
         {
-            if (_stage == Stage.FullTime && !_career && _online == null) BeginQuick(_opponent);
+            if (_stage != Stage.FullTime || _career) return;
+            if (_online != null) _online.AskRematch();
+            else BeginQuick(_opponent);
         }
 
         /// <summary>Pause screen's quit: in Quick Match back to the title; in a career game it counts as a 0-3 loss.</summary>
@@ -326,6 +328,7 @@ namespace TopCorner.Game
                     }
                     SyncWorld(dt);
                     UpdateCamera(udt);
+                    if (_online != null && UpdateRematch()) return;
                     break;
             }
             _hud.Update(Sim, udt);
@@ -935,6 +938,27 @@ namespace TopCorner.Game
             _hud.Banner(left ? (_online.Stranger ? "YOUR OPPONENT LEFT" : "YOUR FRIEND LEFT") : "CONNECTION LOST", Palette.Bad, 3f, "Back to the menu");
             SetStage(Stage.Lost);
             return true;
+        }
+
+        /// <summary>Full time online: shows where the rematch stands, and starts it once both have asked. True when it started.</summary>
+        bool UpdateRematch()
+        {
+            if (_online.RematchReady)
+            {
+                _online.StartRematch();
+                Begin(_online.Config());
+                return true;
+            }
+            string them = _online.Stranger ? "Your rival" : "Your friend";
+            if (_online.FriendLeft || _online.Lost)
+                _screens.SetRematch("REMATCH", false, _online.FriendLeft ? them + " left." : "Lost the connection.", Palette.TextDim);
+            else if (_online.WantRematch)
+                _screens.SetRematch("WAITING...", false, "Waiting for " + them.ToLowerInvariant() + new string('.', 1 + (int)(_stageTime * 2f) % 3), Palette.TextDim);
+            else if (_online.FriendWantsRematch)
+                _screens.SetRematch("REMATCH", true, them + " wants a rematch!", Palette.Good);
+            else
+                _screens.SetRematch("REMATCH", true, "", Palette.Text);
+            return false;
         }
 
         /// <summary>Says goodbye to the friend, if any, and hangs up.</summary>

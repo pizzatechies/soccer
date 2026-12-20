@@ -15,7 +15,7 @@ namespace TopCorner.Game
         readonly RectTransform[] _cards = new RectTransform[3];
         readonly UIImage[] _cardShirt = new UIImage[3], _cardTrim = new UIImage[3];
         readonly UIText[] _cardShort = new UIText[3], _cardName = new UIText[3], _cardStrength = new UIText[3];
-        readonly UIText _pickerSub, _paused;
+        readonly UIText _pickerSub, _paused, _rematchNote;
         readonly Ui.UiButton _quit, _again, _menu, _continue;
         float _age;
         int _coinTarget;
@@ -107,6 +107,8 @@ namespace TopCorner.Game
             Ui.Place(_coins.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 70f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
             _again = ui.Button("Again", _full, "PLAY AGAIN", new Vector2(400f, 110f), Palette.Accent, onAgain, 46);
             Ui.Place(_again.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(-220f, 34f), new Vector2(0.5f, 0f));
+            _rematchNote = ui.Label("Rematch note", _full, "", 36, Palette.Good);
+            Ui.Place(_rematchNote.rectTransform, new Vector2(0.5f, 0f), new Vector2(1200f, 50f), new Vector2(0f, 236f), new Vector2(0.5f, 0f));
             _menu = ui.Button("Menu", _full, "MENU", new Vector2(400f, 110f), Palette.PanelLight, onMenu, 46, Palette.Text);
             Ui.Place(_menu.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(220f, 34f), new Vector2(0.5f, 0f));
             _continue = ui.Button("Continue", _full, "CONTINUE", new Vector2(460f, 110f), Palette.Accent, onContinue, 46);
@@ -179,9 +181,12 @@ namespace TopCorner.Game
         {
             HideAll();
             _full.gameObject.SetActive(true);
-            _again.Rect.gameObject.SetActive(!career && !online);
+            _again.Rect.gameObject.SetActive(!career);
+            _again.Label.text = online ? "REMATCH" : "PLAY AGAIN";
+            Ui.SetInteractable(_again, true);
+            _rematchNote.text = "";
             _menu.Rect.gameObject.SetActive(!career);
-            _menu.Rect.anchoredPosition = new Vector2(online ? 0f : 220f, _menu.Rect.anchoredPosition.y);
+
             _continue.Rect.gameObject.SetActive(career);
             _age = 0f;
             _coinTarget = coins;
@@ -208,6 +213,15 @@ namespace TopCorner.Game
             _statHome.text = s.PossessionPercent(0) + "%\n" + s.Shots[0] + "\n" + s.OnTarget[0] + "\n" + s.Corners[0] + "\n" + s.Fouls[0];
             _statAway.text = s.PossessionPercent(1) + "%\n" + s.Shots[1] + "\n" + s.OnTarget[1] + "\n" + s.Corners[1] + "\n" + s.Fouls[1];
             _coins.text = "";
+        }
+
+        /// <summary>An online match's full-time screen: where the rematch stands.</summary>
+        public void SetRematch(string label, bool canTap, string note, Color noteColor)
+        {
+            _again.Label.text = label;
+            Ui.SetInteractable(_again, canTap);
+            _rematchNote.text = note;
+            _rematchNote.color = noteColor;
         }
 
         public void Update(float udt)

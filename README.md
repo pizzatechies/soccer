@@ -64,6 +64,7 @@ Tap **PLAY A FRIEND** on the opponent picker. One of you taps **MAKE A CODE** an
 - The match runs on the host's phone. The friend's phone sends its controls and shows the host's match, about 20 updates a second, smoothed in between.
 - Free kicks and penalties are played out on the pitch rather than with the swipe, and goals have no replay. The pause button opens the menu but the match keeps going.
 - If either phone loses the connection for 10 seconds, the match ends and you both go back to the menu. Each phone gets the usual coins at full time.
+- At full time, tap **REMATCH**. The next match starts when you've both tapped it, and the full-time screen shows when the other player is waiting for you.
 
 ### Play online
 

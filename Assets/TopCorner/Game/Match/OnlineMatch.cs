@@ -58,6 +58,15 @@ namespace TopCorner.Game
         /// <summary>The friend has a build that can't play this one.</summary>
         public bool VersionMismatch => Friend != null && Friend.Version != HelloMessage.Protocol;
         public bool FriendLeft { get; private set; }
+
+        /// <summary>Which match this is: 0, then one more after each rematch. Snapshots from another round are ignored.</summary>
+        public int Round { get; private set; }
+        /// <summary>This phone has asked for a rematch.</summary>
+        public bool WantRematch { get; private set; }
+        /// <summary>The other phone has asked for a rematch.</summary>
+        public bool FriendWantsRematch { get; private set; }
+        /// <summary>Both asked: start the next match.</summary>
+        public bool RematchReady => WantRematch && FriendWantsRematch && !FriendLeft;
         public bool Lost => _silence > Timeout || _link.State == LinkState.Failed || (_link.State == LinkState.Closed && !FriendLeft);
         /// <summary>The guest has a frame of the host's match to draw.</summary>
         public bool HasFrame => _frames.Count > 0;
@@ -111,6 +120,9 @@ namespace TopCorner.Game
                     case NetMsg.Bye:
                         FriendLeft = true;
                         break;
+                    case NetMsg.Rematch:
+                        if (m.Length >= 2 && m[1] == (byte)(Round + 1)) FriendWantsRematch = true;
+                        break;
                 }
             }
         }
@@ -129,7 +141,7 @@ namespace TopCorner.Game
             _sendTimer += udt;
             if (_sendTimer < 1f / SnapshotRate) return;
             _sendTimer = Mathf.Min(_sendTimer - 1f / SnapshotRate, 1f / SnapshotRate);
-            byte[] frame = sim.Capture(++_snapSeq, _log.Recent).ToBytes();
+            byte[] frame = sim.Capture(++_snapSeq, _log.Recent, (byte)Round).ToBytes();
             var msg = new byte[frame.Length + 1];
             msg[0] = (byte)NetMsg.Snapshot;
             System.Buffer.BlockCopy(frame, 0, msg, 1, frame.Length);
@@ -158,7 +170,7 @@ namespace TopCorner.Game
 
         void Keep(SnapshotFrame f)
         {
-            if (f == null) return;
+            if (f == null || f.Round != (byte)Round) return; // a late packet from the last match
             if (_frames.Count > 0 && (int)(f.Seq - _frames[_frames.Count - 1].Seq) <= 0) return;
             _frames.Add(f);
             if (_frames.Count > 30) _frames.RemoveAt(0);
@@ -196,6 +208,26 @@ namespace TopCorner.Game
             // Events as soon as they arrive: a sound a tenth of a second early beats a missed one.
             foreach (SnapshotFrame f in _frames) _feed.Take(f.Events, sim.Events);
             while (_frames.Count > 2 && _frames[1].Time < _renderTime) _frames.RemoveAt(0);
+        }
+
+        // ------------------------------------------------------------------ rematch
+
+        /// <summary>Asks for another match. It starts once the other phone asks too.</summary>
+        public void AskRematch()
+        {
+            if (WantRematch || FriendLeft) return;
+            WantRematch = true;
+            _link.Send(new[] { (byte)NetMsg.Rematch, (byte)(Round + 1) }, true);
+        }
+
+        /// <summary>Moves on to the next round. Call when RematchReady, then build the new match.</summary>
+        public void StartRematch()
+        {
+            Round++;
+            WantRematch = FriendWantsRematch = false;
+            _frames.Clear();
+            _renderTime = -1f;
+            _sendTimer = 0f;
         }
 
         // ------------------------------------------------------------------ end

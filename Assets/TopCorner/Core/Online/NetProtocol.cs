@@ -15,6 +15,8 @@ namespace TopCorner.Core.Online
         Input = 2,
         Snapshot = 3,
         Bye = 4,
+        /// <summary>Two bytes: the message, then the round the sender wants to play next.</summary>
+        Rematch = 5,
     }
 
     /// <summary>
@@ -174,7 +176,7 @@ namespace TopCorner.Core.Online
     public sealed class HelloMessage
     {
         /// <summary>Raise this when a change means two builds can't play each other.</summary>
-        public const int Protocol = 1;
+        public const int Protocol = 2;
 
         public int Version = Protocol;
         public string Name, Short, Kit, Trim, Shorts, KeeperKit;

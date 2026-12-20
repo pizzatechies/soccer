@@ -26,9 +26,11 @@ namespace TopCorner.Core.Match
     /// </summary>
     public sealed class SnapshotFrame
     {
-        public const byte FormatVersion = 1;
+        public const byte FormatVersion = 2;
 
         public uint Seq;
+        /// <summary>Which match between these two phones: 0 for the first, then one more for each rematch.</summary>
+        public byte Round;
         public float Time, PhaseTime, Clock;
         public MatchPhase Phase;
         public int Half;
@@ -52,6 +54,7 @@ namespace TopCorner.Core.Match
             using var w = new BinaryWriter(ms);
             w.Write(FormatVersion);
             w.Write(Seq);
+            w.Write(Round);
             w.Write(Time);
             w.Write(PhaseTime);
             w.Write(Clock);
@@ -129,6 +132,7 @@ namespace TopCorner.Core.Match
                 var f = new SnapshotFrame
                 {
                     Seq = r.ReadUInt32(),
+                    Round = r.ReadByte(),
                     Time = r.ReadSingle(),
                     PhaseTime = r.ReadSingle(),
                     Clock = r.ReadSingle(),
@@ -218,11 +222,11 @@ namespace TopCorner.Core.Match
     public sealed partial class MatchSim
     {
         /// <summary>The host's match as a frame for the guest, with the given recent events.</summary>
-        public SnapshotFrame Capture(uint seq, IEnumerable<NumberedEvent> recentEvents)
+        public SnapshotFrame Capture(uint seq, IEnumerable<NumberedEvent> recentEvents, byte round = 0)
         {
             var f = new SnapshotFrame
             {
-                Seq = seq, Time = Time, PhaseTime = PhaseTime, Clock = Clock, Phase = Phase, Half = Half,
+                Seq = seq, Round = round, Time = Time, PhaseTime = PhaseTime, Clock = Clock, Phase = Phase, Half = Half,
                 Score0 = Score[0], Score1 = Score[1], Owner = Owner, PassTarget = _passTarget,
                 Controlled0 = _ctl[0], Controlled1 = _ctl[1], Charge0 = _charge[0], Charge1 = _charge[1],
                 RestartKind = Restart.Kind, RestartTeam = Restart.Team, RestartTaker = Restart.Taker,
