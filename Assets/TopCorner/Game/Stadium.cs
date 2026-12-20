@@ -12,12 +12,16 @@ namespace TopCorner.Game
     {
         const float TouchX = 34f;
         const float HalfwayZ = -52.5f;
+        /// <summary>The goal line at the far end, where the team you play against attacks.</summary>
+        public const float FarGoalZ = -105f;
         const float LineWidth = 0.12f;
         const float LineY = 0.012f;
         const float FanSpacing = 0.72f;
-        const float Occupancy = 0.82f;
+        const float Occupancy = 0.74f;
 
         public NetView Net { get; private set; }
+        /// <summary>The net of the goal at z=-105.</summary>
+        public NetView FarNet { get; private set; }
         public Crowd Crowd { get; private set; }
         public LedBoards Boards { get; private set; }
         public Light Sun { get; private set; }
@@ -26,6 +30,13 @@ namespace TopCorner.Game
         MeshBuilder _structure;
         MeshBuilder _lamps;
         System.Random _rng;
+        Transform _far;
+
+        static readonly Quaternion Turn = Quaternion.Euler(0f, 180f, 0f);
+
+        /// <summary>The same spot seen from the other end: a half turn about the centre spot.</summary>
+        static Vector3 M(Vector3 p) => new Vector3(-p.x, p.y, FarGoalZ - p.z);
+        static Vector3 MD(Vector3 d) => new Vector3(-d.x, d.y, -d.z);
 
         public static Stadium Build(Transform parent)
         {
@@ -44,19 +55,27 @@ namespace TopCorner.Game
             _lamps = new MeshBuilder();
             Material atlas = Mats.LitTextured(_sw.Texture, Color.white, 0.1f);
 
+            _far = new GameObject("Far end").transform;
+            _far.SetParent(transform, false);
+            _far.localPosition = new Vector3(0f, 0f, FarGoalZ);
+            _far.localRotation = Turn;
+
             Sun = Sky.ApplyLighting();
             Sky.Build(transform);
             BuildPitch();
             BuildMarkings();
-            BuildGoal();
+            BuildGoal(transform);
+            BuildGoal(_far);
             Net = NetView.Build(transform);
+            FarNet = NetView.Build(_far);
 
             Crowd = Crowd.Create(transform, _sw, 7);
             Boards = LedBoards.Create(transform);
             BuildBoards();
             BuildStands();
             BuildFloodlights();
-            BuildCornerFlags();
+            BuildCornerFlags(transform);
+            BuildCornerFlags(_far);
 
             _sw.Bake();
             Crowd.Finish(atlas);
@@ -71,42 +90,50 @@ namespace TopCorner.Game
         void BuildPitch()
         {
             var grass = new MeshBuilder();
-            const float x0 = -48f, x1 = 48f, z0 = -72f, z1 = 9f;
+            const float x0 = -48f, x1 = 48f, z0 = FarGoalZ - 9f, z1 = 9f;
             const float tile = 11f; // two mowing stripes per texture repeat
             grass.Quad(new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z0), new Vector3(x1, 0f, z1), new Vector3(x0, 0f, z1), Vector3.up, Color.white,
                 new Vector2(x0 / tile, z0 / tile), new Vector2(x1 / tile, z0 / tile), new Vector2(x1 / tile, z1 / tile), new Vector2(x0 / tile, z1 / tile));
             GameObject g = grass.Spawn("Pitch", transform, Mats.LitTextured(Tex.Grass(), Color.white, 0.05f), castShadows: false);
 
             var apron = new MeshBuilder();
-            apron.Quad(new Vector3(-140f, -0.02f, -160f), new Vector3(140f, -0.02f, -160f), new Vector3(140f, -0.02f, 90f), new Vector3(-140f, -0.02f, 90f),
+            apron.Quad(new Vector3(-140f, -0.02f, -195f), new Vector3(140f, -0.02f, -195f), new Vector3(140f, -0.02f, 90f), new Vector3(-140f, -0.02f, 90f),
                 Vector3.up, Palette.Shadow, _sw.UV(Palette.Concrete));
             apron.Spawn("Apron", g.transform, Mats.Lit(Palette.Concrete, 0.05f), castShadows: false);
         }
 
         void BuildMarkings()
         {
-            var mb = new MeshBuilder();
+            // One end's markings, drawn at both ends; the halfway line and centre circle once.
+            var end = new MeshBuilder();
             Color c = Palette.Chalk;
-            Line(mb, new Vector2(-TouchX, 0f), new Vector2(TouchX, 0f), c);
-            Line(mb, new Vector2(-TouchX, 0f), new Vector2(-TouchX, HalfwayZ), c);
-            Line(mb, new Vector2(TouchX, 0f), new Vector2(TouchX, HalfwayZ), c);
-            Line(mb, new Vector2(-TouchX, HalfwayZ), new Vector2(TouchX, HalfwayZ), c);
+            Line(end, new Vector2(-TouchX, 0f), new Vector2(TouchX, 0f), c);
+            Line(end, new Vector2(-TouchX, 0f), new Vector2(-TouchX, HalfwayZ), c);
+            Line(end, new Vector2(TouchX, 0f), new Vector2(TouchX, HalfwayZ), c);
 
             // Penalty area and goal area.
-            Rect(mb, 20.16f, 16.5f, c);
-            Rect(mb, 9.16f, 5.5f, c);
+            Rect(end, 20.16f, 16.5f, c);
+            Rect(end, 9.16f, 5.5f, c);
 
-            // Penalty spot, the arc outside the area, the centre circle and the corner arcs.
-            Arc(mb, new Vector2(0f, -11f), 0.11f, 0f, 360f, c, filled: true);
+            // Penalty spot, the arc outside the area and the corner arcs.
+            Arc(end, new Vector2(0f, -11f), 0.11f, 0f, 360f, c, filled: true);
             float half = Mathf.Acos(5.5f / 9.15f) * Mathf.Rad2Deg;
-            Arc(mb, new Vector2(0f, -11f), 9.15f, 180f - half, 180f + half, c);
-            Arc(mb, new Vector2(0f, HalfwayZ), 9.15f, 90f, 270f, c);
-            Arc(mb, new Vector2(0f, HalfwayZ), 0.15f, 0f, 360f, c, filled: true);
-            Arc(mb, new Vector2(-TouchX, 0f), 1f, 90f, 180f, c);
-            Arc(mb, new Vector2(TouchX, 0f), 1f, 180f, 270f, c);
+            Arc(end, new Vector2(0f, -11f), 9.15f, 270f - half, 270f + half, c);
+            Arc(end, new Vector2(-TouchX, 0f), 1f, 270f, 360f, c);
+            Arc(end, new Vector2(TouchX, 0f), 1f, 180f, 270f, c);
 
-            GameObject go = mb.Spawn("Markings", transform, Mats.Lit(Palette.Chalk, 0.05f), castShadows: false);
-            go.transform.localPosition = new Vector3(0f, LineY, 0f);
+            foreach (Transform parent in new[] { transform, _far })
+            {
+                GameObject go = end.Spawn("Markings", parent, Mats.Lit(Palette.Chalk, 0.05f), castShadows: false);
+                go.transform.localPosition = new Vector3(0f, LineY, 0f);
+            }
+
+            var middle = new MeshBuilder();
+            Line(middle, new Vector2(-TouchX, HalfwayZ), new Vector2(TouchX, HalfwayZ), c);
+            Arc(middle, new Vector2(0f, HalfwayZ), 9.15f, 0f, 360f, c);
+            Arc(middle, new Vector2(0f, HalfwayZ), 0.15f, 0f, 360f, c, filled: true);
+            GameObject mid = middle.Spawn("Halfway markings", transform, Mats.Lit(Palette.Chalk, 0.05f), castShadows: false);
+            mid.transform.localPosition = new Vector3(0f, LineY, 0f);
         }
 
         static void Rect(MeshBuilder mb, float halfWidth, float depth, Color c)
@@ -148,7 +175,7 @@ namespace TopCorner.Game
 
         // ---------------------------------------------------------------- goal
 
-        void BuildGoal()
+        void BuildGoal(Transform parent)
         {
             var frame = new MeshBuilder();
             float px = Pitch.GoalHalfWidth + Pitch.PostRadius;
@@ -159,7 +186,7 @@ namespace TopCorner.Game
             frame.Cylinder(new Vector3(-px, 0f, z), new Vector3(-px, bar + r, z), r, 16, w, Vector2.zero);
             frame.Cylinder(new Vector3(px, 0f, z), new Vector3(px, bar + r, z), r, 16, w, Vector2.zero);
             frame.Cylinder(new Vector3(-px - r, bar, z), new Vector3(px + r, bar, z), r, 16, w, Vector2.zero);
-            frame.Spawn("Goal frame", transform, Mats.Lit(Palette.Frame, 0.65f));
+            frame.Spawn("Goal frame", parent, Mats.Lit(Palette.Frame, 0.65f));
 
             var support = new MeshBuilder();
             float back = Pitch.NetDepth;
@@ -173,20 +200,20 @@ namespace TopCorner.Game
             support.Cylinder(new Vector3(-px, s, z), new Vector3(-px, s, back), s, 8, g, Vector2.zero);
             support.Cylinder(new Vector3(px, s, z), new Vector3(px, s, back), s, 8, g, Vector2.zero);
             support.Cylinder(new Vector3(-px, s, back), new Vector3(px, s, back), s, 8, g, Vector2.zero);
-            support.Spawn("Goal supports", transform, Mats.Lit(Palette.Pylon, 0.4f));
+            support.Spawn("Goal supports", parent, Mats.Lit(Palette.Pylon, 0.4f));
         }
 
-        void BuildCornerFlags()
+        void BuildCornerFlags(Transform parent)
         {
             foreach (float x in new[] { -TouchX, TouchX })
             {
                 var mb = new MeshBuilder();
                 mb.Cylinder(new Vector3(x, 0f, 0f), new Vector3(x, 1.5f, 0f), 0.025f, 8, Palette.White, Vector2.zero);
-                mb.Spawn("Corner post", transform, Mats.Lit(Palette.White, 0.3f));
+                mb.Spawn("Corner post", parent, Mats.Lit(Palette.White, 0.3f));
                 var flag = new MeshBuilder();
                 float dir = -Mathf.Sign(x);
                 flag.Tri(new Vector3(x, 1.5f, 0f), new Vector3(x, 1.12f, 0f), new Vector3(x + dir * 0.45f, 1.31f, -0.1f), Vector3.back, Palette.Accent, Vector2.zero);
-                flag.Spawn("Corner flag", transform, Mats.Unlit(Palette.Accent), castShadows: false);
+                flag.Spawn("Corner flag", parent, Mats.Unlit(Palette.Accent), castShadows: false);
             }
         }
 
@@ -199,18 +226,23 @@ namespace TopCorner.Game
             int ribbon = Boards.AddChannel(Tex.Board(Palette.Home, Palette.Good), Color.white, 0.06f);
             const float seg = 8f, h = 0.95f;
 
-            // Behind the goal, facing the pitch.
+            // Behind each goal, facing the pitch.
             for (int i = 0; i < 10; i++)
             {
                 float x = -40f + i * seg;
-                Boards.AddStrip(i % 2 == 0 ? a : b, new Vector3(x, 0f, 4.6f), new Vector3(seg, 0f, 0f), h, Vector3.back, 10f);
-                Backing(new Vector3(x + seg * 0.5f, h * 0.5f, 4.85f), new Vector3(seg, h, 0.3f), Quaternion.identity);
+                var start = new Vector3(x, 0f, 4.6f);
+                var along = new Vector3(seg, 0f, 0f);
+                Boards.AddStrip(i % 2 == 0 ? a : b, start, along, h, Vector3.back, 10f);
+                Boards.AddStrip(i % 2 == 0 ? b : a, M(start), MD(along), h, MD(Vector3.back), 10f);
+                var backing = new Vector3(x + seg * 0.5f, h * 0.5f, 4.85f);
+                Backing(backing, new Vector3(seg, h, 0.3f), Quaternion.identity);
+                Backing(M(backing), new Vector3(seg, h, 0.3f), Quaternion.identity);
             }
 
             // Along both touchlines.
             foreach (float side in new[] { -1f, 1f })
             {
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < 14; i++)
                 {
                     float z = 3f - (i + 1) * seg;
                     Vector3 start = new Vector3(side * 38f, 0f, side > 0 ? z : z + seg);
@@ -221,7 +253,10 @@ namespace TopCorner.Game
             }
 
             // LED ribbon along the upper tier's front behind the goal.
-            Boards.AddStrip(ribbon, new Vector3(-62f, 8.45f, 18.98f), new Vector3(124f, 0f, 0f), 0.95f, Vector3.back);
+            var ribbonStart = new Vector3(-62f, 8.45f, 18.98f);
+            var ribbonAlong = new Vector3(124f, 0f, 0f);
+            Boards.AddStrip(ribbon, ribbonStart, ribbonAlong, 0.95f, Vector3.back);
+            Boards.AddStrip(ribbon, M(ribbonStart), MD(ribbonAlong), 0.95f, MD(Vector3.back));
         }
 
         void Backing(Vector3 center, Vector3 size, Quaternion rot)
@@ -233,22 +268,35 @@ namespace TopCorner.Game
 
         void BuildStands()
         {
-            // Behind the goal: a lower tier, a dark concourse band, an upper tier, a roof.
-            Tier(new Vector3(-62f, 0f, 9f), Vector3.right, Vector3.forward, 124f, 16, 0.8f, 0.42f, 0.6f, 0f, 0, HomeShirt);
-            _structure.Box(new Vector3(0f, 8.2f, 22.2f), new Vector3(124f, 3.2f, 0.6f), Quaternion.identity, Palette.Shadow, _sw.UV(Palette.Shadow));
-            Tier(new Vector3(-62f, 0f, 19f), Vector3.right, Vector3.forward, 124f, 12, 0.85f, 0.55f, 9.4f, 8.4f, 1, HomeShirt);
-            Roof(new Vector3(0f, 19.6f, 24f), new Vector3(126f, 0.5f, 14f), Quaternion.Euler(-6f, 0f, 0f), new Vector3(-62f, 18.7f, 17.1f), Vector3.right, 124f, Vector3.back);
+            // Behind each goal: a lower tier, a dark concourse band, an upper tier, a roof and a back wall.
+            EndStand(false);
+            EndStand(true);
 
-            // Along each touchline: one tier and a roof. The far end of the left stand holds the away fans.
-            Tier(new Vector3(-41f, 0f, 9f), Vector3.back, Vector3.left, 70f, 18, 0.8f, 0.42f, 0.6f, 0f, 2, AwayCornerShirt);
-            Tier(new Vector3(41f, 0f, -61f), Vector3.forward, Vector3.right, 70f, 18, 0.8f, 0.42f, 0.6f, 0f, 3, HomeShirt);
-            Roof(new Vector3(-50f, 12.6f, -26f), new Vector3(15f, 0.5f, 72f), Quaternion.Euler(0f, 0f, -6f), new Vector3(-42.6f, 11.7f, 9f), Vector3.back, 70f, Vector3.right);
-            Roof(new Vector3(50f, 12.6f, -26f), new Vector3(15f, 0.5f, 72f), Quaternion.Euler(0f, 0f, 6f), new Vector3(42.6f, 11.7f, -61f), Vector3.forward, 70f, Vector3.left);
+            // Along each touchline, the full length: one tier and a roof. A block of the left stand holds the away fans.
+            float length = -FarGoalZ + 18f;
+            float midZ = FarGoalZ * 0.5f;
+            Tier(new Vector3(-41f, 0f, 9f), Vector3.back, Vector3.left, length, 18, 0.8f, 0.42f, 0.6f, 0f, 2, AwayBlockShirt);
+            Tier(new Vector3(41f, 0f, 9f - length), Vector3.forward, Vector3.right, length, 18, 0.8f, 0.42f, 0.6f, 0f, 3, HomeShirt);
+            Roof(new Vector3(-50f, 12.6f, midZ), new Vector3(15f, 0.5f, length + 2f), Quaternion.Euler(0f, 0f, -6f), new Vector3(-42.6f, 11.7f, 9f), Vector3.back, length, Vector3.right);
+            Roof(new Vector3(50f, 12.6f, midZ), new Vector3(15f, 0.5f, length + 2f), Quaternion.Euler(0f, 0f, 6f), new Vector3(42.6f, 11.7f, 9f - length), Vector3.forward, length, Vector3.left);
 
             // Back walls so the sky never shows through below the roofs.
-            _structure.Box(new Vector3(0f, 10f, 30.6f), new Vector3(126f, 20f, 0.8f), Quaternion.identity, Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
-            _structure.Box(new Vector3(-56.2f, 6.5f, -26f), new Vector3(0.8f, 13f, 72f), Quaternion.identity, Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
-            _structure.Box(new Vector3(56.2f, 6.5f, -26f), new Vector3(0.8f, 13f, 72f), Quaternion.identity, Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
+            _structure.Box(new Vector3(-56.2f, 6.5f, midZ), new Vector3(0.8f, 13f, length + 2f), Quaternion.identity, Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
+            _structure.Box(new Vector3(56.2f, 6.5f, midZ), new Vector3(0.8f, 13f, length + 2f), Quaternion.identity, Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
+        }
+
+        void EndStand(bool far)
+        {
+            Vector3 P(Vector3 p) => far ? M(p) : p;
+            Vector3 D(Vector3 d) => far ? MD(d) : d;
+            Quaternion R(Quaternion q) => far ? Turn * q : q;
+            int id = far ? 4 : 0;
+
+            Tier(P(new Vector3(-62f, 0f, 9f)), D(Vector3.right), D(Vector3.forward), 124f, 16, 0.8f, 0.42f, 0.6f, 0f, id, HomeShirt);
+            _structure.Box(P(new Vector3(0f, 8.2f, 22.2f)), new Vector3(124f, 3.2f, 0.6f), R(Quaternion.identity), Palette.Shadow, _sw.UV(Palette.Shadow));
+            Tier(P(new Vector3(-62f, 0f, 19f)), D(Vector3.right), D(Vector3.forward), 124f, 12, 0.85f, 0.55f, 9.4f, 8.4f, id + 1, HomeShirt);
+            Roof(P(new Vector3(0f, 19.6f, 24f)), new Vector3(126f, 0.5f, 14f), R(Quaternion.Euler(-6f, 0f, 0f)), P(new Vector3(-62f, 18.7f, 17.1f)), D(Vector3.right), 124f, D(Vector3.back));
+            _structure.Box(P(new Vector3(0f, 10f, 30.6f)), new Vector3(126f, 20f, 0.8f), R(Quaternion.identity), Palette.StandsTrim, _sw.UV(Palette.StandsTrim));
         }
 
         Color HomeShirt(float along, int row)
@@ -257,9 +305,9 @@ namespace TopCorner.Game
             return c[_rng.Next(c.Length)];
         }
 
-        Color AwayCornerShirt(float along, int row)
+        Color AwayBlockShirt(float along, int row)
         {
-            if (along > 48f) return _rng.NextDouble() < 0.8 ? Palette.Rival : Palette.White;
+            if (along > 70f && along < 100f) return _rng.NextDouble() < 0.8 ? Palette.Rival : Palette.White;
             return HomeShirt(along, row);
         }
 
@@ -309,24 +357,29 @@ namespace TopCorner.Game
         {
             foreach (float x in new[] { -68f, 68f })
             {
-                var basePos = new Vector3(x, 0f, 36f);
-                var head = new Vector3(x, 44f, 36f);
-                _structure.Cylinder(basePos, head, 0.7f, 10, Palette.Pylon, _sw.UV(Palette.Pylon), caps: false);
+                Tower(new Vector3(x, 0f, 36f), new Vector3(0f, 0f, -10f));
+                Tower(M(new Vector3(x, 0f, 36f)), M(new Vector3(0f, 0f, -10f)));
+            }
+        }
 
-                Vector3 toPitch = (new Vector3(0f, 0f, -10f) - head).normalized;
-                Quaternion rot = Quaternion.LookRotation(-toPitch);
-                _structure.Box(head + Vector3.up * 2.5f, new Vector3(10f, 6f, 0.8f), rot, Palette.Shadow, _sw.UV(Palette.Shadow));
+        void Tower(Vector3 basePos, Vector3 aim)
+        {
+            Vector3 head = basePos + Vector3.up * 44f;
+            _structure.Cylinder(basePos, head, 0.7f, 10, Palette.Pylon, _sw.UV(Palette.Pylon), caps: false);
 
-                Vector3 right = rot * Vector3.right;
-                Vector3 up = rot * Vector3.up;
-                Vector3 face = head + Vector3.up * 2.5f + toPitch * 0.45f;
-                for (int i = 0; i < 4; i++)
-                for (int j = 0; j < 3; j++)
-                {
-                    Vector3 c = face + right * ((i - 1.5f) * 2.3f) + up * ((j - 1f) * 1.8f);
-                    Vector3 hx = right * 0.95f, hy = up * 0.7f;
-                    _lamps.Quad(c - hx - hy, c + hx - hy, c + hx + hy, c - hx + hy, toPitch, Color.white, Vector2.zero);
-                }
+            Vector3 toPitch = (aim - head).normalized;
+            Quaternion rot = Quaternion.LookRotation(-toPitch);
+            _structure.Box(head + Vector3.up * 2.5f, new Vector3(10f, 6f, 0.8f), rot, Palette.Shadow, _sw.UV(Palette.Shadow));
+
+            Vector3 right = rot * Vector3.right;
+            Vector3 up = rot * Vector3.up;
+            Vector3 face = head + Vector3.up * 2.5f + toPitch * 0.45f;
+            for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 3; j++)
+            {
+                Vector3 c = face + right * ((i - 1.5f) * 2.3f) + up * ((j - 1f) * 1.8f);
+                Vector3 hx = right * 0.95f, hy = up * 0.7f;
+                _lamps.Quad(c - hx - hy, c + hx - hy, c + hx + hy, c - hx + hy, toPitch, Color.white, Vector2.zero);
             }
         }
     }
