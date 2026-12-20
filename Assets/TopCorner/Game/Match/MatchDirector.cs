@@ -83,7 +83,7 @@ namespace TopCorner.Game
             m._controls = new MatchControls(ui);
             m._hud = new MatchHud(ui, m.TogglePause);
             m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend, m.OpenRandom);
-            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend, m.SearchRandom);
+            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend, m.SearchRandom, m.NextRegion);
             m._controls.SetVisible(false);
             d.Match = m;
             return m;
@@ -859,6 +859,8 @@ namespace TopCorner.Game
             if (_stage != Stage.Picker) return;
             _link ??= NetLinks.Create(_d.Online);
             _link.Close();
+            _link.ChosenRegion = _d.Save.onlineRegion;
+            _link.FetchRegions();
             _online = null;
             _friendError = null;
             _hosting = false;
@@ -866,6 +868,19 @@ namespace TopCorner.Game
             _friend.Show(random, _d.Save.onlineRating);
             SetStage(Stage.Friend);
             if (random) SearchRandom();
+        }
+
+        /// <summary>REGION: AUTO, then each region the service offers, then AUTO again. Saved, and a running search restarts in it.</summary>
+        void NextRegion()
+        {
+            var ids = new string[_link.RegionList.Count];
+            for (int i = 0; i < ids.Length; i++) ids[i] = _link.RegionList[i].Id;
+            if (ids.Length == 0) _link.FetchRegions();
+            string next = Regions.Next(_link.ChosenRegion, ids);
+            _link.ChosenRegion = next;
+            _d.Save.onlineRegion = next;
+            SaveStore.Save(_d.Save);
+            if (_link.Random && (_link.State == LinkState.Working || _link.State == LinkState.Waiting)) SearchRandom();
         }
 
         void SearchRandom()

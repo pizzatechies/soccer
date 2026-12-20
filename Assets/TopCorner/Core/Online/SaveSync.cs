@@ -31,6 +31,7 @@ namespace TopCorner.Core.Online
                 cloud.muted = local.muted;
                 cloud.teamDataUrl = local.teamDataUrl;
                 cloud.teamDataChecked = local.teamDataChecked;
+                cloud.onlineRegion = local.onlineRegion; // where this phone plays from
             }
             cloud.Sanitize();
             return cloud;

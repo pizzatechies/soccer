@@ -37,6 +37,8 @@ namespace TopCorner.Core
         public int onlineGames;
         /// <summary>The opponent's rating while a rated match is in progress, else 0. A match that never finishes counts as a loss.</summary>
         public int pendingRatingOpponent;
+        /// <summary>The Relay region for online matches, or empty for AUTO (the closest).</summary>
+        public string onlineRegion = "";
 
         public bool Owns(string id)
         {
@@ -69,6 +71,7 @@ namespace TopCorner.Core
             onlineRating = onlineRating <= 0 ? Online.SkillRating.Start : Online.SkillRating.Clamp(onlineRating);
             onlineGames = Math.Max(0, onlineGames);
             pendingRatingOpponent = pendingRatingOpponent <= 0 ? 0 : Online.SkillRating.Clamp(pendingRatingOpponent);
+            onlineRegion = Online.Regions.Clean(onlineRegion);
         }
     }
 }

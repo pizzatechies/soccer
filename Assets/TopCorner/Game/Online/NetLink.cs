@@ -1,5 +1,14 @@
+using System.Collections.Generic;
+
 namespace TopCorner.Game
 {
+    /// <summary>A Relay region: its id, and a name to show.</summary>
+    public struct RegionInfo
+    {
+        public string Id;
+        public string Name;
+    }
+
     public enum LinkState
     {
         Idle,
@@ -39,6 +48,17 @@ namespace TopCorner.Game
         void FindRandom(int rating);
         /// <summary>While searching: how far from your rating an opponent may be. int.MaxValue for anyone.</summary>
         int SearchWindow { get; }
+
+        /// <summary>The region the player picked, or empty for AUTO. Set it before Host or FindRandom.</summary>
+        string ChosenRegion { get; set; }
+        /// <summary>The regions on offer, once FetchRegions has finished. Empty until then, or offline.</summary>
+        IReadOnlyList<RegionInfo> RegionList { get; }
+        /// <summary>The closest region as measured, or null until known.</summary>
+        string ClosestRegion { get; }
+        /// <summary>While searching: the region the search is limited to, or null for anywhere.</summary>
+        string SearchingRegion { get; }
+        /// <summary>Asks the service for its regions and measures which is closest. Safe to call more than once.</summary>
+        void FetchRegions();
         /// <summary>Call every frame: moves the connection along and collects messages.</summary>
         void Tick();
         void Send(byte[] message, bool reliable);
@@ -70,6 +90,11 @@ namespace TopCorner.Game
             Fail();
         }
         public int SearchWindow => int.MaxValue;
+        public string ChosenRegion { get; set; } = "";
+        public IReadOnlyList<RegionInfo> RegionList { get; } = new List<RegionInfo>();
+        public string ClosestRegion => null;
+        public string SearchingRegion => null;
+        public void FetchRegions() { }
 
         public void FindRandom(int rating)
         {

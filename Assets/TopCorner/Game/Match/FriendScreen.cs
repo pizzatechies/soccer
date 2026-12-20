@@ -13,14 +13,14 @@ namespace TopCorner.Game
     {
         readonly RectTransform _root, _left, _right;
         readonly UIText _title, _sub, _code, _status, _hostNote;
-        readonly Ui.UiButton _again;
+        readonly Ui.UiButton _again, _region;
         bool _random;
         int _rating;
         readonly UiTextField _field;
         readonly Ui.UiButton _host, _join;
         float _age;
 
-        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack, Action onSearch)
+        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack, Action onSearch, Action onRegion)
         {
             _root = Ui.Panel("Friend match", ui.Root);
             Ui.Stretch(_root);
@@ -63,6 +63,11 @@ namespace TopCorner.Game
 
             _again = ui.Button("Search", _root, "SEARCH AGAIN", new Vector2(460f, 110f), Palette.Accent, onSearch, 44);
             Ui.Place(_again.Rect, new Vector2(0.5f, 0.5f), new Vector2(460f, 110f), new Vector2(0f, -20f), new Vector2(0.5f, 0.5f));
+            _region = ui.Button("Region", _root, "REGION: AUTO", new Vector2(600f, 90f), Palette.PanelLight, onRegion, 32, Palette.Text);
+            Ui.Place(_region.Rect, new Vector2(1f, 0f), new Vector2(600f, 90f), new Vector2(-40f, 40f), new Vector2(1f, 0f));
+            _region.Label.resizeTextForBestFit = true;
+            _region.Label.resizeTextMinSize = 18;
+            _region.Label.resizeTextMaxSize = 32;
             _status = ui.Label("Status", _root, "", 36, Palette.Text);
             Ui.Place(_status.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 60f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
             Ui.UiButton back = ui.Button("Back", _root, "BACK", new Vector2(260f, 100f), Palette.PanelLight, () =>
@@ -108,6 +113,9 @@ namespace TopCorner.Game
             bool codeReady = hosting && (s == LinkState.Waiting || s == LinkState.Connected) && !string.IsNullOrEmpty(link.Code);
             bool busy = s == LinkState.Working || s == LinkState.Waiting || s == LinkState.Connected;
             _again.Rect.gameObject.SetActive(_random && !busy);
+            // While hosting a friend match the room is already open; a random search restarts in the new region.
+            Ui.SetInteractable(_region, _random || !busy);
+            _region.Label.text = "REGION: " + RegionLabel(link);
             _code.text = codeReady ? Spaced(link.Code) : "";
             _host.Rect.gameObject.SetActive(!codeReady);
             Ui.SetInteractable(_host, !busy);
@@ -157,7 +165,24 @@ namespace TopCorner.Game
         string Range(INetLink link)
         {
             int w = link.SearchWindow;
-            return w == int.MaxValue ? " of any level" : " rated " + Mathf.Max(0, _rating - w) + " to " + (_rating + w);
+            string level = w == int.MaxValue ? " of any level" : " rated " + Mathf.Max(0, _rating - w) + " to " + (_rating + w);
+            string region = link.SearchingRegion;
+            return level + (region != null ? " in " + NameOf(link, region) : string.IsNullOrEmpty(link.ChosenRegion) && link.ClosestRegion != null ? " anywhere" : "");
+        }
+
+        /// <summary>What the REGION button says: the picked region, or AUTO with the closest once measured.</summary>
+        static string RegionLabel(INetLink link)
+        {
+            if (link == null) return "AUTO";
+            if (!string.IsNullOrEmpty(link.ChosenRegion)) return NameOf(link, link.ChosenRegion);
+            return link.ClosestRegion != null ? "AUTO  (" + NameOf(link, link.ClosestRegion) + ")" : "AUTO  (closest)";
+        }
+
+        static string NameOf(INetLink link, string id)
+        {
+            foreach (RegionInfo r in link.RegionList)
+                if (r.Id == id) return r.Name;
+            return id;
         }
 
         static string Spaced(string code) => code.Length == 6 ? code.Substring(0, 3) + " " + code.Substring(3) : code;

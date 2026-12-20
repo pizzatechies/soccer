@@ -74,6 +74,11 @@ PLAY ONLINE matches are rated. Everyone starts at **1000**. A win raises your ra
 
 - Leaving a rated match early, closing the app mid-match, or losing the connection counts as a loss. If your opponent walks off, it counts as your win.
 - Friend matches are never rated.
+
+**Region:** the **REGION** button on the PLAY ONLINE and PLAY A FRIEND screens picks where matches are played. Tap it to cycle through **AUTO** and each region the service offers; your choice is saved on this phone.
+- **AUTO** (the default) measures which region is closest and opens rooms there. PLAY ONLINE looks for players in that region first, then anywhere after a minute.
+- **A region you pick** is kept for the whole search. You only meet players in that region, which is useful for playing friends abroad or finding a busier region.
+- In a friend match, the host's region is used. Changing region during a PLAY ONLINE search restarts the search there.
 - Your rating is saved with your progress, and backed up to the cloud when online services are on. It's kept on the phone, so it isn't protected against a modified copy of the game.
 
 ## Career
@@ -176,7 +181,7 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 202 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All 207 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2, Leaderboards 2.4.1, Multiplayer 2.6.0 and Unity Transport 2.7.5 built from their packages.
 - PLAY ONLINE's search (Lobby quick join, or open a room and wait) compiles against Multiplayer 2.6.0 but has not run against the real service.
 - Friend matches are tested without a network: a host and a guest match connected by a fake link that drops 30% of packets. They have not yet been played between two real phones.

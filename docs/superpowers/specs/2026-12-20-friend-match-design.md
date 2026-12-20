@@ -37,7 +37,7 @@ Added after friend matches, using the same match and connection.
 - **Approaches:** (1) Unity Lobby quick join, with each waiting player holding a Relay room (picked). It needs no server rules, works with any number of players, and reuses the Relay connection as it is. (2) Unity Matchmaker: it needs queues and rules set up on the Dashboard and adds a ticket flow. It pays off with skill-based matching, which nobody needs before there are players. (3) The Multiplayer Sessions API: it is built around Netcode for GameObjects, which this game doesn't use.
 - **Search:** quick join an open lobby with the same protocol version (indexed S1). If one is found, read its Relay code (visible to members only), join the room and leave the lobby once connected. If none is found, open a Relay room and a public two-player lobby holding the code, and wait. The waiting player sends a heartbeat every 15 s. Every 10 to 18 s (jittered) it closes its lobby and quick-joins again, so two players who opened lobbies at the same moment still find each other. Once someone connects, the lobby is deleted. A lobby whose room is gone is left, and the search goes on, up to 3 times. The search gives up after 3 minutes.
 - **Strangers' clubs:** the colours are kept, but the name and code show as "Online Rival" / "RIV", because the other player's TEAMS screen is free text.
-- **Not built:** region choice, blocking or reporting players.
+- **Not built:** blocking or reporting players.
 
 ## Rematch
 
@@ -52,3 +52,11 @@ Added after friend matches, using the same match and connection.
 - **Unfinished matches:** a rated match is recorded as pending at kick-off (`pendingRatingOpponent`), and a match that never settles counts as a loss. That covers leaving, a dropped connection, and the app being closed (settled on the next start). An opponent's Bye before full time settles as a win. Each rematch is a new rated match.
 - **Approaches considered:** (1) Elo on the phone, with Lobby filters (picked): no server and no Dashboard setup beyond Lobby. (2) Unity Matchmaker with a rating rule and the rating stored in Cloud Save, read by the matchmaker: it is harder to cheat but needs queue and rule setup, and the rating would still be reported by the phone unless the result came from Cloud Code. (3) Glicko-2: better for few games, but more to explain and nothing a casual mode needs yet.
 - **Known limits:** ratings are self-reported, so a modified game could claim any rating (clamped to 100-3000). Moving results to Cloud Code would fix it, along with the leaderboard.
+
+## Region choice
+
+- **Setting:** `onlineRegion` in the save; empty means AUTO. It is cleaned to a lower-case Relay region id. Cloud sync keeps each phone's own region, as it does for mute. Rules and tests are in `Core/Online/Regions.cs`.
+- **Regions on offer:** `RelayService.ListRegionsAsync` when the online screen opens. The closest region is measured with the QoS package (`GetSortedRelayQosResultsAsync`), which ships with Multiplayer. A search on AUTO waits up to 4 s for that measurement, then carries on without it.
+- **Rooms:** opened in the chosen region, else the closest, else wherever Relay decides. If Relay refuses a region, the room is opened without one.
+- **Search:** the waiting lobby carries the room's region in S2 (indexed). Quick join filters S2 to the search region: the chosen one always, or the closest for the first 60 s on AUTO and then anywhere. Changing region mid-search restarts the search.
+- **Approaches considered:** (1) A cycling REGION button with AUTO via QoS (picked): one control, and it works with whatever regions Relay lists. (2) A full list screen: clearer with many regions, but more UI than a rarely changed setting needs. (3) Broad continents mapped onto Relay regions: friendlier names, but the mapping would need upkeep as Unity adds regions.

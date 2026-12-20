@@ -8,6 +8,8 @@ using Unity.Networking.Transport.Relay;
 using Unity.Services.Authentication;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
+using Unity.Services.Qos;
+using TopCorner.Core.Online;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -31,6 +33,8 @@ namespace TopCorner.Game
         const string VersionKey = "version";
         const string RelayKey = "relay";
         const string RatingKey = "rating";
+        const string RegionKey = "region";
+        const string AnyRegion = "any";
         const float HeartbeatEvery = 15f;
         const float SearchFor = 180f;
         const int MaxStaleRooms = 3;
@@ -66,6 +70,83 @@ namespace TopCorner.Game
         public void Join(string code) => _ = JoinAsync(NetLinks.CleanCode(code), ++_attempt);
 
         int _rating = TopCorner.Core.Online.SkillRating.Start;
+        string _roomRegion;
+
+        // ------------------------------------------------------------------ regions
+
+        readonly List<RegionInfo> _regions = new List<RegionInfo>();
+        string _closest;
+        Task _regionsTask;
+
+        public string ChosenRegion { get; set; } = "";
+        public IReadOnlyList<RegionInfo> RegionList => _regions;
+        public string ClosestRegion => _closest;
+
+        public string SearchingRegion =>
+            _random && (State == LinkState.Working || State == LinkState.Waiting)
+                ? Regions.SearchRegion(ChosenRegion, _closest, Time.realtimeSinceStartup - _searchStart)
+                : null;
+
+        public void FetchRegions()
+        {
+            if (_regionsTask == null || (_regionsTask.IsCompleted && (_regions.Count == 0 || _closest == null))) _regionsTask = FetchRegionsAsync();
+        }
+
+        async Task FetchRegionsAsync()
+        {
+            try
+            {
+                await SignIn();
+                if (_regions.Count == 0)
+                {
+                    foreach (Region r in await RelayService.Instance.ListRegionsAsync())
+                    {
+                        string id = Regions.Clean(r.Id);
+                        if (id == Regions.Auto) continue;
+                        _regions.Add(new RegionInfo { Id = id, Name = string.IsNullOrWhiteSpace(r.Description) ? id : r.Description.Trim() });
+                    }
+                }
+                if (_closest == null)
+                {
+                    // Pings each region's Relay servers and sorts them, closest first.
+                    IList<IQosAnnotatedResult> results = await QosService.Instance.GetSortedRelayQosResultsAsync(null);
+                    if (results != null && results.Count > 0)
+                    {
+                        string best = Regions.Clean(results[0].Region);
+                        if (best != Regions.Auto) _closest = best;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Regions: " + e.Message);
+            }
+        }
+
+        /// <summary>Waits for the closest region when on AUTO, so the search can stay near home. Gives up quietly.</summary>
+        async Task KnowRegion()
+        {
+            if (!string.IsNullOrEmpty(ChosenRegion) || _closest != null) return;
+            FetchRegions();
+            Task t = _regionsTask;
+            if (await Task.WhenAny(t, Task.Delay(4000)) != t) Debug.LogWarning("Regions: still measuring, searching anywhere");
+        }
+
+        /// <summary>A room in the chosen or closest region. If that region is refused, lets the service pick.</summary>
+        async Task<Allocation> Allocate()
+        {
+            string region = Regions.RoomRegion(ChosenRegion, _closest);
+            if (region == null) return await RelayService.Instance.CreateAllocationAsync(1);
+            try
+            {
+                return await RelayService.Instance.CreateAllocationAsync(1, region);
+            }
+            catch (RelayServiceException e)
+            {
+                Debug.LogWarning("Relay refused region " + region + ": " + e.Message);
+                return await RelayService.Instance.CreateAllocationAsync(1);
+            }
+        }
 
         public int SearchWindow => TopCorner.Core.Online.SkillRating.Window(Time.realtimeSinceStartup - _searchStart);
 
@@ -77,6 +158,8 @@ namespace TopCorner.Game
                 new QueryFilter(QueryFilter.FieldOptions.S1, Version, QueryFilter.OpOptions.EQ),
                 new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT),
             };
+            string region = SearchingRegion;
+            if (region != null) f.Add(new QueryFilter(QueryFilter.FieldOptions.S2, region, QueryFilter.OpOptions.EQ));
             int window = SearchWindow;
             if (window != int.MaxValue)
             {
@@ -104,12 +187,14 @@ namespace TopCorner.Game
             try
             {
                 await SignIn();
+                await KnowRegion();
                 if (attempt != _attempt) return;
                 if (await TryJoinOpenLobby(attempt)) return;
                 if (attempt != _attempt) return;
 
                 // Nobody is waiting: open a room and wait in a lobby of our own.
-                Allocation room = await RelayService.Instance.CreateAllocationAsync(1);
+                Allocation room = await Allocate();
+                _roomRegion = Regions.Clean(room.Region);
                 string code = await RelayService.Instance.GetJoinCodeAsync(room.AllocationId);
                 if (attempt != _attempt) return;
                 RelayServerData data = room.ToRelayServerData(Protocol);
@@ -188,6 +273,7 @@ namespace TopCorner.Game
                     [VersionKey] = new DataObject(DataObject.VisibilityOptions.Public, Version, DataObject.IndexOptions.S1),
                     [RelayKey] = new DataObject(DataObject.VisibilityOptions.Member, Code),
                     [RatingKey] = new DataObject(DataObject.VisibilityOptions.Public, _rating.ToString(), DataObject.IndexOptions.N1),
+                    [RegionKey] = new DataObject(DataObject.VisibilityOptions.Public, string.IsNullOrEmpty(_roomRegion) ? AnyRegion : _roomRegion, DataObject.IndexOptions.S2),
                 },
             });
             _lobbyId = lobby.Id;
@@ -305,7 +391,8 @@ namespace TopCorner.Game
             try
             {
                 await SignIn();
-                Allocation room = await RelayService.Instance.CreateAllocationAsync(1);
+                await KnowRegion();
+                Allocation room = await Allocate();
                 string code = await RelayService.Instance.GetJoinCodeAsync(room.AllocationId);
                 if (attempt != _attempt) return;
                 RelayServerData data = room.ToRelayServerData(Protocol);
