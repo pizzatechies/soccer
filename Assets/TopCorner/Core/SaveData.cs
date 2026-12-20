@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+
+namespace TopCorner.Core
+{
+    /// <summary>Everything kept between sessions. Public fields so Unity's JsonUtility can store it.</summary>
+    [Serializable]
+    public sealed class SaveData
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        public int best;
+        public int coins;
+        public int level = 1;
+        public int xp;
+        public int totalGoals;
+        public int runs;
+        public int challengeDay;
+        public int challengeProgress;
+        public bool challengeDone;
+        public bool tutorialDone;
+        public bool muted;
+        public List<string> owned = new List<string> { BallCatalog.DefaultId };
+        public string equipped = BallCatalog.DefaultId;
+
+        public bool Owns(string id)
+        {
+            return owned != null && owned.Contains(id);
+        }
+
+        /// <summary>Repairs anything a corrupt, edited or older save could hold.</summary>
+        public void Sanitize()
+        {
+            version = CurrentVersion;
+            best = Math.Max(0, best);
+            coins = Math.Max(0, coins);
+            level = Math.Max(1, level);
+            xp = Math.Max(0, xp);
+            totalGoals = Math.Max(0, totalGoals);
+            runs = Math.Max(0, runs);
+            challengeProgress = Math.Max(0, challengeProgress);
+
+            var clean = new List<string> { BallCatalog.DefaultId };
+            if (owned != null)
+            {
+                foreach (string id in owned)
+                    if (id != null && BallCatalog.Exists(id) && !clean.Contains(id)) clean.Add(id);
+            }
+            owned = clean;
+            if (equipped == null || !owned.Contains(equipped)) equipped = BallCatalog.DefaultId;
+        }
+    }
+}
