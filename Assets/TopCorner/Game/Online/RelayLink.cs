@@ -169,11 +169,11 @@ namespace TopCorner.Game
             return f;
         }
 
-        public void FindRandom(int rating)
+        public void FindRandom(int rating, bool again = false)
         {
             _rating = TopCorner.Core.Online.SkillRating.Clamp(rating);
             _staleRooms = 0;
-            _searchStart = Time.realtimeSinceStartup;
+            if (!again) _searchStart = Time.realtimeSinceStartup;
             _ = RandomAsync(++_attempt);
         }
 
@@ -236,6 +236,13 @@ namespace TopCorner.Game
         async Task<bool> ConnectToLobby(Lobby lobby, int attempt)
         {
             _joinedLobbyId = lobby.Id;
+            if (ShouldAvoid != null && ShouldAvoid(lobby.HostId))
+            {
+                // Someone this player blocked (or turned away): leave, and wait for someone else instead.
+                LeaveJoinedLobby();
+                return false;
+            }
+            PeerId = PlayerBlocks.Clean(lobby.HostId);
             if (attempt != _attempt)
             {
                 LeaveJoinedLobby();
@@ -358,6 +365,28 @@ namespace TopCorner.Game
             {
                 _lobbyBusy = false;
             }
+        }
+
+        public string PeerId { get; private set; }
+        public Func<string, bool> ShouldAvoid { get; set; }
+
+        /// <summary>The host learns who joined from the lobby service (not from what they say), then closes the lobby.</summary>
+        async Task IdentifyThenCloseLobby(string lobbyId, int attempt)
+        {
+            _lobbyId = null;
+            try
+            {
+                Lobby lobby = await LobbyService.Instance.GetLobbyAsync(lobbyId);
+                string me = AuthenticationService.Instance.PlayerId;
+                if (attempt == _attempt && lobby?.Players != null)
+                    foreach (Player p in lobby.Players)
+                        if (p.Id != me) PeerId = PlayerBlocks.Clean(p.Id);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Random match: couldn't read the lobby: " + e.Message);
+            }
+            await Quietly(LobbyService.Instance.DeleteLobbyAsync(lobbyId));
         }
 
         void CloseLobby()
@@ -489,7 +518,8 @@ namespace TopCorner.Game
                     {
                         _peer = c;
                         State = LinkState.Connected;
-                        CloseLobby(); // matched: nobody else should find this room
+                        if (_random && _lobbyId != null) _ = IdentifyThenCloseLobby(_lobbyId, _attempt);
+                        else CloseLobby(); // matched: nobody else should find this room
                     }
                 }
             }
@@ -502,7 +532,8 @@ namespace TopCorner.Game
                 {
                     case NetworkEvent.Type.Connect:
                         State = LinkState.Connected;
-                        LeaveJoinedLobby();
+                        // In a random match, stay in the lobby so the host can read who joined; it deletes the lobby next.
+                        if (!_random) LeaveJoinedLobby();
                         break;
                     case NetworkEvent.Type.Data:
                         var bytes = new byte[reader.Length];
@@ -551,6 +582,7 @@ namespace TopCorner.Game
             CloseLobby();
             LeaveJoinedLobby();
             _random = false;
+            PeerId = null;
             if (_driver.IsCreated)
             {
                 if (_peer.IsCreated)

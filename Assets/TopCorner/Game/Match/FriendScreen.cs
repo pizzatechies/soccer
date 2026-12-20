@@ -13,14 +13,15 @@ namespace TopCorner.Game
     {
         readonly RectTransform _root, _left, _right;
         readonly UIText _title, _sub, _code, _status, _hostNote;
-        readonly Ui.UiButton _again, _region;
+        readonly Ui.UiButton _again, _region, _unblock;
+        int _blocked;
         bool _random;
         int _rating;
         readonly UiTextField _field;
         readonly Ui.UiButton _host, _join;
         float _age;
 
-        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack, Action onSearch, Action onRegion)
+        public FriendScreen(Ui ui, Action onHost, Action<string> onJoin, Action onBack, Action onSearch, Action onRegion, Action onUnblock)
         {
             _root = Ui.Panel("Friend match", ui.Root);
             Ui.Stretch(_root);
@@ -68,6 +69,8 @@ namespace TopCorner.Game
             _region.Label.resizeTextForBestFit = true;
             _region.Label.resizeTextMinSize = 18;
             _region.Label.resizeTextMaxSize = 32;
+            _unblock = ui.Button("Unblock", _root, "UNBLOCK ALL", new Vector2(380f, 90f), Palette.PanelLight, onUnblock, 30, Palette.Text);
+            Ui.Place(_unblock.Rect, new Vector2(0.5f, 0f), new Vector2(380f, 90f), new Vector2(0f, 40f), new Vector2(0.5f, 0f));
             _status = ui.Label("Status", _root, "", 36, Palette.Text);
             Ui.Place(_status.rectTransform, new Vector2(0.5f, 0f), new Vector2(1300f, 60f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
             Ui.UiButton back = ui.Button("Back", _root, "BACK", new Vector2(260f, 100f), Palette.PanelLight, () =>
@@ -116,6 +119,8 @@ namespace TopCorner.Game
             // While hosting a friend match the room is already open; a random search restarts in the new region.
             Ui.SetInteractable(_region, _random || !busy);
             _region.Label.text = "REGION: " + RegionLabel(link);
+            _unblock.Rect.gameObject.SetActive(_random && _blocked > 0);
+            _unblock.Label.text = "UNBLOCK ALL (" + _blocked + ")";
             _code.text = codeReady ? Spaced(link.Code) : "";
             _host.Rect.gameObject.SetActive(!codeReady);
             Ui.SetInteractable(_host, !busy);
@@ -160,6 +165,9 @@ namespace TopCorner.Game
             _status.text = text;
             _status.color = color;
         }
+
+        /// <summary>How many players are blocked, for the UNBLOCK ALL button.</summary>
+        public void SetBlocked(int count) => _blocked = count;
 
         /// <summary>The ratings being searched, which widen the longer the search goes on.</summary>
         string Range(INetLink link)

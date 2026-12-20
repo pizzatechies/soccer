@@ -37,7 +37,7 @@ Added after friend matches, using the same match and connection.
 - **Approaches:** (1) Unity Lobby quick join, with each waiting player holding a Relay room (picked). It needs no server rules, works with any number of players, and reuses the Relay connection as it is. (2) Unity Matchmaker: it needs queues and rules set up on the Dashboard and adds a ticket flow. It pays off with skill-based matching, which nobody needs before there are players. (3) The Multiplayer Sessions API: it is built around Netcode for GameObjects, which this game doesn't use.
 - **Search:** quick join an open lobby with the same protocol version (indexed S1). If one is found, read its Relay code (visible to members only), join the room and leave the lobby once connected. If none is found, open a Relay room and a public two-player lobby holding the code, and wait. The waiting player sends a heartbeat every 15 s. Every 10 to 18 s (jittered) it closes its lobby and quick-joins again, so two players who opened lobbies at the same moment still find each other. Once someone connects, the lobby is deleted. A lobby whose room is gone is left, and the search goes on, up to 3 times. The search gives up after 3 minutes.
 - **Strangers' clubs:** the colours are kept, but the name and code show as "Online Rival" / "RIV", because the other player's TEAMS screen is free text.
-- **Not built:** blocking or reporting players.
+- **Not built:** nothing from the original list.
 
 ## Rematch
 
@@ -60,3 +60,12 @@ Added after friend matches, using the same match and connection.
 - **Rooms:** opened in the chosen region, else the closest, else wherever Relay decides. If Relay refuses a region, the room is opened without one.
 - **Search:** the waiting lobby carries the room's region in S2 (indexed). Quick join filters S2 to the search region: the chosen one always, or the closest for the first 60 s on AUTO and then anywhere. Changing region mid-search restarts the search.
 - **Approaches considered:** (1) A cycling REGION button with AUTO via QoS (picked): one control, and it works with whatever regions Relay lists. (2) A full list screen: clearer with many regions, but more UI than a rarely changed setting needs. (3) Broad continents mapped onto Relay regions: friendlier names, but the mapping would need upkeep as Unity adds regions.
+
+## Blocking and reporting
+
+- **Ids:** a player's id comes from the lobby service where it can, since the rival can't fake that. The guest reads the lobby's host id. The host reads the lobby's members when someone connects, then deletes the lobby; the guest stays in the lobby until then. The id in Hello (protocol 4) is the fallback. Ids are cleaned to letters, digits, `-` and `_`, up to 64 characters.
+- **Block:** `blockedPlayers` in the save, at most 200 with the oldest dropped first. Cloud sync merges both phones' lists. Rules and tests are in `Core/Online/PlayerBlocks.cs`. Blocking never ends the match in progress, so it can't dodge a loss.
+- **Keeping blocked players apart:** when searching, a lobby whose host is blocked (or was turned away this session) is left, and the player opens their own instead. After the hellos, a phone that finds the rival avoided sends `Busy` with its id. Both phones add the other to a session avoid list and carry on searching, without restarting the search clock. A match only starts after both phones send `Ready`, so a phone that is turned away never starts a rated match. A rival who drops before kick-off is also avoided for the session.
+- **Report:** Unity Moderation `ReportPlayer` with one of four of its fixed reasons: hacking (CHEATING), left the match (LEFT ON PURPOSE), inactive (NOT PLAYING), exploiting (USING A BUG). One report per rival per match series. The report screen sits on top and swallows taps on its background.
+- **Approaches considered:** (1) Unity Moderation (picked): built for this, with reports reviewed on the Dashboard. (2) Writing reports to Cloud Save: needs a reader and a review process of our own. (3) Blocking only, with no reports: it wouldn't tell the developer about cheats.
+- **Known limits:** in a friend match there's nothing to block or report. A rival's own Hello id is only trusted when the lobby service hasn't given one.

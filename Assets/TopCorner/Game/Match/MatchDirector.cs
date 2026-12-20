@@ -65,6 +65,10 @@ namespace TopCorner.Game
         INetLink _link;
         OnlineMatch _online;
         bool _hosting;
+        // Blocking and reporting a PLAY ONLINE rival.
+        ReportScreen _report;
+        readonly HashSet<string> _avoid = new HashSet<string>();
+        bool _blockedRival, _reportedRival;
         string _friendError;
         /// <summary>The full-time line about the rating after a rated (PLAY ONLINE) match.</summary>
         string _ratingLine = "";
@@ -82,8 +86,9 @@ namespace TopCorner.Game
             m._d = d;
             m._controls = new MatchControls(ui);
             m._hud = new MatchHud(ui, m.TogglePause);
-            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend, m.OpenRandom);
-            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend, m.SearchRandom, m.NextRegion);
+            m._screens = new MatchScreens(ui, m.BeginQuick, () => d.LeaveMatch(), m.TogglePause, m.QuitMatch, m.Again, () => d.LeaveMatch(), m.ContinueCareer, m.OpenFriend, m.OpenRandom, m.BlockRival, m.ReportRival);
+            m._friend = new FriendScreen(ui, m.HostFriend, m.JoinFriend, m.CloseFriend, m.SearchRandom, m.NextRegion, m.UnblockAll);
+            m._report = new ReportScreen(ui, m.SendReport, m.CloseReport);
             m._controls.SetVisible(false);
             d.Match = m;
             return m;
@@ -127,6 +132,7 @@ namespace TopCorner.Game
         public void Close()
         {
             LeaveOnline();
+            _report.Hide();
             EndSetPieceViews();
             _screens.HideAll();
             _hud.SetVisible(false);
@@ -168,6 +174,7 @@ namespace TopCorner.Game
             _screens.HideAll();
             _hud.SetVisible(true);
             _hud.SetClubs(config.Home, away);
+            _screens.SetRival(_online != null && _online.Stranger, _blockedRival, _reportedRival);
             _hud.SetPauseVisible(true);
             _controls.SetVisible(true);
 
@@ -860,6 +867,7 @@ namespace TopCorner.Game
             _link ??= NetLinks.Create(_d.Online);
             _link.Close();
             _link.ChosenRegion = _d.Save.onlineRegion;
+            _link.ShouldAvoid = Avoided;
             _link.FetchRegions();
             _online = null;
             _friendError = null;
@@ -917,12 +925,24 @@ namespace TopCorner.Game
             if (_online == null)
             {
                 _link.Tick();
-                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _link.Hosting, Clubs.Home, _link.Random, _d.Save.onlineRating);
+                if (_link.State == LinkState.Connected) _online = new OnlineMatch(_link, _link.Hosting, Clubs.Home, _link.Random, _d.Save.onlineRating, _d.Online.Backend.PlayerId);
             }
             if (_online != null)
             {
                 _online.Pump(udt);
-                if (_online.VersionMismatch)
+                if (_link.Random && _online.FriendBusy)
+                {
+                    // They turned us down (blocked, or avoiding us). Skip them and keep looking.
+                    Avoid(_online.BusyId ?? _online.FriendId);
+                    SearchAgain();
+                }
+                else if (_link.Random && (_online.Lost || _online.FriendLeft))
+                {
+                    // Dropped before kick-off: don't pair with them again this session, and keep looking.
+                    Avoid(_online.FriendId);
+                    SearchAgain();
+                }
+                else if (_online.VersionMismatch)
                 {
                     LeaveOnline();
                     _friendError = "You and your friend have different versions of the game. Both update, then try again.";
@@ -934,11 +954,25 @@ namespace TopCorner.Game
                 }
                 else if (_online.Friend != null)
                 {
-                    _friend.Hide();
-                    BeginOnline();
-                    return;
+                    if (_link.Random && Avoided(_online.FriendId))
+                    {
+                        _online.SayBusy();
+                        Avoid(_online.FriendId);
+                        SearchAgain();
+                    }
+                    else
+                    {
+                        _online.SayReady();
+                        if (_online.FriendReady)
+                        {
+                            _friend.Hide();
+                            BeginOnline();
+                            return;
+                        }
+                    }
                 }
             }
+            _friend.SetBlocked(PlayerBlocks.Count(_d.Save));
             _friend.Update(udt, _link, _hosting || _link.Hosting, _friendError);
         }
 
@@ -990,9 +1024,83 @@ namespace TopCorner.Game
             return false;
         }
 
+        /// <summary>Blocked, or turned away this session.</summary>
+        bool Avoided(string id) => id != null && (_avoid.Contains(id) || PlayerBlocks.IsBlocked(_d.Save, id));
+
+        void Avoid(string id)
+        {
+            if (id != null) _avoid.Add(id);
+        }
+
+        /// <summary>Back to searching without restarting the search clock.</summary>
+        void SearchAgain()
+        {
+            _online = null;
+            _friendError = null;
+            _link.FindRandom(_d.Save.onlineRating, again: true);
+        }
+
+        void UnblockAll()
+        {
+            PlayerBlocks.UnblockAll(_d.Save);
+            _avoid.Clear();
+            SaveStore.Save(_d.Save);
+        }
+
+        /// <summary>BLOCK on the pause or full-time screen: never matched with this rival again. The match goes on.</summary>
+        void BlockRival()
+        {
+            string id = _online?.FriendId;
+            if (id == null || !_online.Stranger) return;
+            if (!PlayerBlocks.Block(_d.Save, id)) return;
+            SaveStore.Save(_d.Save);
+            _d.RaiseSaveChanged();
+            _blockedRival = true;
+            _screens.SetRival(true, _blockedRival, _reportedRival);
+        }
+
+        void ReportRival()
+        {
+            if (_online?.FriendId == null || !_online.Stranger || _reportedRival) return;
+            _report.Show();
+        }
+
+        async void SendReport(int reason)
+        {
+            string id = _online?.FriendId;
+            string why = ReportReasons.ServiceReason(reason);
+            if (id == null || why == null || _report.Busy) return;
+            _report.Sending();
+            bool sent;
+            try
+            {
+                await _d.Online.Backend.ReportAsync(id, why);
+                sent = true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Report: " + e.Message);
+                sent = false;
+            }
+            if (!_report.Shown) return;
+            _report.Done(sent);
+            if (sent)
+            {
+                _reportedRival = true;
+                _screens.SetRival(_online != null && _online.Stranger, _blockedRival, _reportedRival);
+            }
+        }
+
+        void CloseReport()
+        {
+            if (!_report.Busy) _report.Hide();
+        }
+
         /// <summary>Starts a match over the connection: the first one, or a rematch. PLAY ONLINE matches are rated.</summary>
         void BeginOnline()
         {
+            _blockedRival = PlayerBlocks.IsBlocked(_d.Save, _online.FriendId);
+            if (_online.Round == 0) _reportedRival = false;
             if (_online.Stranger)
             {
                 SkillRating.Begin(_d.Save, _online.Friend.Rating);

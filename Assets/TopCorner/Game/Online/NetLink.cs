@@ -45,7 +45,8 @@ namespace TopCorner.Game
         void Host();
         void Join(string code);
         /// <summary>Finds a stranger near this skill rating who is also looking for a game, or waits for one.</summary>
-        void FindRandom(int rating);
+        /// <summary>again: carry on an earlier search (after turning someone away) without restarting its clock.</summary>
+        void FindRandom(int rating, bool again = false);
         /// <summary>While searching: how far from your rating an opponent may be. int.MaxValue for anyone.</summary>
         int SearchWindow { get; }
 
@@ -57,6 +58,10 @@ namespace TopCorner.Game
         string ClosestRegion { get; }
         /// <summary>While searching: the region the search is limited to, or null for anywhere.</summary>
         string SearchingRegion { get; }
+        /// <summary>In a random match, the other player's id as the lobby service reported it; null when unknown (or a friend match).</summary>
+        string PeerId { get; }
+        /// <summary>Players the search should skip (blocked, or turned away this session). Checked against lobby hosts.</summary>
+        System.Func<string, bool> ShouldAvoid { get; set; }
         /// <summary>Asks the service for its regions and measures which is closest. Safe to call more than once.</summary>
         void FetchRegions();
         /// <summary>Call every frame: moves the connection along and collects messages.</summary>
@@ -95,8 +100,10 @@ namespace TopCorner.Game
         public string ClosestRegion => null;
         public string SearchingRegion => null;
         public void FetchRegions() { }
+        public string PeerId => null;
+        public System.Func<string, bool> ShouldAvoid { get; set; }
 
-        public void FindRandom(int rating)
+        public void FindRandom(int rating, bool again = false)
         {
             Random = true;
             Fail();

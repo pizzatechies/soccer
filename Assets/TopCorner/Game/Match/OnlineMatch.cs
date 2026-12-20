@@ -37,10 +37,12 @@ namespace TopCorner.Game
         readonly Club _mine;
 
         readonly int _rating;
+        readonly string _playerId;
 
-        public OnlineMatch(INetLink link, bool host, Club mine, bool stranger = false, int rating = SkillRating.Start)
+        public OnlineMatch(INetLink link, bool host, Club mine, bool stranger = false, int rating = SkillRating.Start, string playerId = "")
         {
             _rating = rating;
+            _playerId = playerId ?? "";
             _link = link;
             IsHost = host;
             _mine = mine;
@@ -61,6 +63,15 @@ namespace TopCorner.Game
         /// <summary>The friend has a build that can't play this one.</summary>
         public bool VersionMismatch => Friend != null && Friend.Version != HelloMessage.Protocol;
         public bool FriendLeft { get; private set; }
+        /// <summary>The other player turned this match down (they blocked us, or are avoiding us). Their id, if they sent it.</summary>
+        public bool FriendBusy { get; private set; }
+        /// <summary>The other player has checked our hello and will play.</summary>
+        public bool FriendReady { get; private set; }
+        bool _saidReady;
+        public string BusyId { get; private set; }
+
+        /// <summary>The other player's id: the one the lobby service reported if known, else the one they sent.</summary>
+        public string FriendId => _link.PeerId ?? (string.IsNullOrEmpty(Friend?.PlayerId) ? null : Friend.PlayerId);
 
         /// <summary>Which match this is: 0, then one more after each rematch. Snapshots from another round are ignored.</summary>
         public int Round { get; private set; }
@@ -100,7 +111,7 @@ namespace TopCorner.Game
             _link.Tick();
             if (_link.State == LinkState.Connected && !_sentHello)
             {
-                _link.Send(HelloMessage.For(_mine, _rating).ToBytes(), true);
+                _link.Send(HelloMessage.For(_mine, _rating, _playerId).ToBytes(), true);
                 _sentHello = true;
             }
             _silence += udt;
@@ -122,6 +133,13 @@ namespace TopCorner.Game
                         break;
                     case NetMsg.Bye:
                         FriendLeft = true;
+                        break;
+                    case NetMsg.Ready:
+                        FriendReady = true;
+                        break;
+                    case NetMsg.Busy:
+                        FriendBusy = true;
+                        BusyId = m.Length > 1 ? PlayerBlocks.Clean(System.Text.Encoding.UTF8.GetString(m, 1, m.Length - 1)) : null;
                         break;
                     case NetMsg.Rematch:
                         if (m.Length >= 2 && m[1] == (byte)(Round + 1)) FriendWantsRematch = true;
@@ -234,6 +252,25 @@ namespace TopCorner.Game
         }
 
         // ------------------------------------------------------------------ end
+
+        /// <summary>Accepts the other player. Sent once.</summary>
+        public void SayReady()
+        {
+            if (_saidReady) return;
+            _saidReady = true;
+            _link.Send(new[] { (byte)NetMsg.Ready }, true);
+        }
+
+        /// <summary>Turns this player down before kick-off, so their phone quietly searches again and skips us.</summary>
+        public void SayBusy()
+        {
+            byte[] id = System.Text.Encoding.UTF8.GetBytes(_playerId);
+            var msg = new byte[id.Length + 1];
+            msg[0] = (byte)NetMsg.Busy;
+            System.Buffer.BlockCopy(id, 0, msg, 1, id.Length);
+            _link.Send(msg, true);
+            _link.Tick();
+        }
 
         /// <summary>Tells the friend we're leaving and hangs up.</summary>
         public void Leave()

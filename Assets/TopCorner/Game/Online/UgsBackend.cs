@@ -9,6 +9,8 @@ using Unity.Services.Core;
 using Unity.Services.Leaderboards;
 using Unity.Services.Leaderboards.Exceptions;
 using Unity.Services.Leaderboards.Models;
+using Unity.Services.Moderation;
+using Unity.Services.Moderation.Models;
 
 namespace TopCorner.Game
 {
@@ -28,6 +30,14 @@ namespace TopCorner.Game
         public bool SignedIn => _ready && AuthenticationService.Instance.IsSignedIn;
         public bool Linked => SignedIn && AuthenticationService.Instance.PlayerInfo?.GetUnityId() != null;
         public string PlayerName => SignedIn ? AuthenticationService.Instance.PlayerName ?? "" : "";
+        public string PlayerId => SignedIn ? AuthenticationService.Instance.PlayerId ?? "" : "";
+
+        public async Task ReportAsync(string playerId, string reason)
+        {
+            if (!SignedIn) await SignInAsync();
+            IModerationService moderation = Moderation.Instance;
+            await moderation.ReportPlayer(moderation.NewReport(playerId, new ReportReason(reason)));
+        }
 
         public async Task SignInAsync()
         {

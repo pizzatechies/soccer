@@ -39,6 +39,8 @@ namespace TopCorner.Core
         public int pendingRatingOpponent;
         /// <summary>The Relay region for online matches, or empty for AUTO (the closest).</summary>
         public string onlineRegion = "";
+        /// <summary>Player ids blocked in PLAY ONLINE.</summary>
+        public List<string> blockedPlayers = new List<string>();
 
         public bool Owns(string id)
         {
@@ -72,6 +74,7 @@ namespace TopCorner.Core
             onlineGames = Math.Max(0, onlineGames);
             pendingRatingOpponent = pendingRatingOpponent <= 0 ? 0 : Online.SkillRating.Clamp(pendingRatingOpponent);
             onlineRegion = Online.Regions.Clean(onlineRegion);
+            blockedPlayers = Online.PlayerBlocks.Repair(blockedPlayers);
         }
     }
 }

@@ -32,6 +32,7 @@ namespace TopCorner.Core.Online
                 cloud.teamDataUrl = local.teamDataUrl;
                 cloud.teamDataChecked = local.teamDataChecked;
                 cloud.onlineRegion = local.onlineRegion; // where this phone plays from
+                cloud.blockedPlayers = PlayerBlocks.Merge(cloud.blockedPlayers, local.blockedPlayers);
             }
             cloud.Sanitize();
             return cloud;

@@ -17,10 +17,12 @@ namespace TopCorner.Game
         readonly UIText[] _cardShort = new UIText[3], _cardName = new UIText[3], _cardStrength = new UIText[3];
         readonly UIText _pickerSub, _paused, _rematchNote;
         readonly Ui.UiButton _quit, _again, _menu, _continue;
+        // BLOCK and REPORT, on the pause and full-time screens of a PLAY ONLINE match.
+        readonly Ui.UiButton _pauseBlock, _pauseReport, _fullBlock, _fullReport;
         float _age;
         int _coinTarget;
 
-        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue, Action onFriend, Action onRandom)
+        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu, Action onContinue, Action onFriend, Action onRandom, Action onBlock, Action onReport)
         {
             // ---- picker
             _picker = MakeScreen(ui, "Match picker", 0.6f);
@@ -76,6 +78,10 @@ namespace TopCorner.Game
             Ui.Place(resume.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 120f), Vector2.zero, new Vector2(0.5f, 0.5f));
             _quit = ui.Button("Quit", _pause, "QUIT MATCH", new Vector2(520f, 110f), Palette.PanelLight, onQuit, 40, Palette.Text);
             Ui.Place(_quit.Rect, new Vector2(0.5f, 0.45f), new Vector2(520f, 110f), new Vector2(0f, -150f), new Vector2(0.5f, 0.5f));
+            _pauseBlock = ui.Button("Block", _pause, "BLOCK", new Vector2(300f, 90f), Palette.PanelLight, onBlock, 34, Palette.Text);
+            Ui.Place(_pauseBlock.Rect, new Vector2(0.5f, 0.45f), new Vector2(300f, 90f), new Vector2(-170f, -280f), new Vector2(0.5f, 0.5f));
+            _pauseReport = ui.Button("Report", _pause, "REPORT", new Vector2(300f, 90f), Palette.PanelLight, onReport, 34, Palette.Text);
+            Ui.Place(_pauseReport.Rect, new Vector2(0.5f, 0.45f), new Vector2(300f, 90f), new Vector2(170f, -280f), new Vector2(0.5f, 0.5f));
 
             // ---- full time
             _full = MakeScreen(ui, "Match full time", 0.7f);
@@ -107,6 +113,10 @@ namespace TopCorner.Game
             Ui.Place(_coins.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 70f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
             _again = ui.Button("Again", _full, "PLAY AGAIN", new Vector2(400f, 110f), Palette.Accent, onAgain, 46);
             Ui.Place(_again.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(-220f, 34f), new Vector2(0.5f, 0f));
+            _fullBlock = ui.Button("Block", _full, "BLOCK", new Vector2(260f, 84f), Palette.PanelLight, onBlock, 32, Palette.Text);
+            Ui.Place(_fullBlock.Rect, new Vector2(1f, 1f), new Vector2(260f, 84f), new Vector2(-36f, -36f), new Vector2(1f, 1f));
+            _fullReport = ui.Button("Report", _full, "REPORT", new Vector2(260f, 84f), Palette.PanelLight, onReport, 32, Palette.Text);
+            Ui.Place(_fullReport.Rect, new Vector2(1f, 1f), new Vector2(260f, 84f), new Vector2(-36f, -134f), new Vector2(1f, 1f));
             _rematchNote = ui.Label("Rematch note", _full, "", 36, Palette.Good);
             Ui.Place(_rematchNote.rectTransform, new Vector2(0.5f, 0f), new Vector2(1200f, 50f), new Vector2(0f, 236f), new Vector2(0.5f, 0f));
             _menu = ui.Button("Menu", _full, "MENU", new Vector2(400f, 110f), Palette.PanelLight, onMenu, 46, Palette.Text);
@@ -213,6 +223,23 @@ namespace TopCorner.Game
             _statHome.text = s.PossessionPercent(0) + "%\n" + s.Shots[0] + "\n" + s.OnTarget[0] + "\n" + s.Corners[0] + "\n" + s.Fouls[0];
             _statAway.text = s.PossessionPercent(1) + "%\n" + s.Shots[1] + "\n" + s.OnTarget[1] + "\n" + s.Corners[1] + "\n" + s.Fouls[1];
             _coins.text = "";
+        }
+
+        /// <summary>Shows BLOCK and REPORT for a rival (a PLAY ONLINE match), with their state; hides them otherwise.</summary>
+        public void SetRival(bool shown, bool blocked, bool reported)
+        {
+            foreach (Ui.UiButton b in new[] { _pauseBlock, _fullBlock })
+            {
+                b.Rect.gameObject.SetActive(shown);
+                b.Label.text = blocked ? "BLOCKED" : "BLOCK";
+                Ui.SetInteractable(b, !blocked);
+            }
+            foreach (Ui.UiButton b in new[] { _pauseReport, _fullReport })
+            {
+                b.Rect.gameObject.SetActive(shown);
+                b.Label.text = reported ? "REPORTED" : "REPORT";
+                Ui.SetInteractable(b, !reported);
+            }
         }
 
         /// <summary>An online match's full-time screen: where the rematch stands.</summary>

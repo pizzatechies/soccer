@@ -17,6 +17,10 @@ namespace TopCorner.Core.Online
         Bye = 4,
         /// <summary>Two bytes: the message, then the round the sender wants to play next.</summary>
         Rematch = 5,
+        /// <summary>"I won't play you": the sender has blocked this player, or is avoiding them. Then the sender's player id.</summary>
+        Busy = 6,
+        /// <summary>"I'll play you": sent after checking the other player's hello. A match starts once both phones are ready.</summary>
+        Ready = 7,
     }
 
     /// <summary>
@@ -176,16 +180,18 @@ namespace TopCorner.Core.Online
     public sealed class HelloMessage
     {
         /// <summary>Raise this when a change means two builds can't play each other.</summary>
-        public const int Protocol = 3;
+        public const int Protocol = 4;
 
         public int Version = Protocol;
         public string Name, Short, Kit, Trim, Shorts, KeeperKit;
         /// <summary>The sender's PLAY ONLINE skill rating. Read it through SkillRating.Clamp.</summary>
         public int Rating = SkillRating.Start;
+        /// <summary>The sender's player id, as the sender says. Prefer the one the lobby service gives where there is one.</summary>
+        public string PlayerId = "";
 
-        public static HelloMessage For(Club c, int rating = SkillRating.Start) => new HelloMessage
+        public static HelloMessage For(Club c, int rating = SkillRating.Start, string playerId = "") => new HelloMessage
         {
-            Name = c.Name, Short = c.Short, Kit = c.Kit, Trim = c.Trim, Shorts = c.Shorts, KeeperKit = c.KeeperKit, Rating = rating,
+            Name = c.Name, Short = c.Short, Kit = c.Kit, Trim = c.Trim, Shorts = c.Shorts, KeeperKit = c.KeeperKit, Rating = rating, PlayerId = playerId ?? "",
         };
 
         public byte[] ToBytes()
@@ -196,6 +202,7 @@ namespace TopCorner.Core.Online
             w.Write(Version);
             foreach (string s in new[] { Name, Short, Kit, Trim, Shorts, KeeperKit }) w.Write(s ?? "");
             w.Write(Rating);
+            w.Write(PlayerId ?? "");
             w.Flush();
             return ms.ToArray();
         }
@@ -215,6 +222,7 @@ namespace TopCorner.Core.Online
                 h.Shorts = r.ReadString();
                 h.KeeperKit = r.ReadString();
                 h.Rating = SkillRating.Clamp(r.ReadInt32());
+                h.PlayerId = PlayerBlocks.Clean(r.ReadString()) ?? "";
                 return h;
             }
             catch (Exception e) when (e is EndOfStreamException || e is IOException || e is FormatException || e is ArgumentException)

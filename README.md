@@ -75,6 +75,11 @@ PLAY ONLINE matches are rated. Everyone starts at **1000**. A win raises your ra
 - Leaving a rated match early, closing the app mid-match, or losing the connection counts as a loss. If your opponent walks off, it counts as your win.
 - Friend matches are never rated.
 
+**Blocking and reporting:** in a PLAY ONLINE match, the pause menu and the full-time screen have **BLOCK** and **REPORT** buttons.
+- **BLOCK** means you're never matched with that player again. The current match carries on, so blocking doesn't get you out of a loss. If a blocked player is found anyway, both phones quietly carry on searching and skip each other for the rest of the session. **UNBLOCK ALL** on the PLAY ONLINE screen clears your list. Blocks are saved with your progress, so they follow your account when cloud save is on.
+- **REPORT** sends the player to Unity Moderation for one of four reasons: cheating, leaving on purpose, not playing, or using a bug. You can report each rival once per match. Reports show up in the Unity Dashboard under **Moderation** for you to review.
+- Friend matches have no BLOCK or REPORT buttons: you chose who to play.
+
 **Region:** the **REGION** button on the PLAY ONLINE and PLAY A FRIEND screens picks where matches are played. Tap it to cycle through **AUTO** and each region the service offers; your choice is saved on this phone.
 - **AUTO** (the default) measures which region is closest and opens rooms there. PLAY ONLINE looks for players in that region first, then anywhere after a minute.
 - **A region you pick** is kept for the whole search. You only meet players in that region, which is useful for playing friends abroad or finding a busier region.
@@ -138,10 +143,10 @@ The game plays fully offline. Online services are off until you turn them on, be
 To turn them on (once):
 
 1. **Link the project:** in the Editor, open **Edit → Project Settings → Services**, sign in, and create or pick a Unity Cloud project.
-2. **Turn on online services:** choose **Top Corner → Online services → Turn on**. This adds the Authentication, Cloud Save, Leaderboards and Multiplayer (Relay, Lobby and Unity Transport) packages through the Package Manager, then switches the online code on (the `TOPCORNER_ONLINE` define) for desktop, Android and iOS.
+2. **Turn on online services:** choose **Top Corner → Online services → Turn on**. This adds the Authentication, Cloud Save, Leaderboards Multiplayer (Relay, Lobby and Unity Transport) and Moderation packages through the Package Manager, then switches the online code on (the `TOPCORNER_ONLINE` define) for desktop, Android and iOS.
 3. **Create the leaderboard:** in the [Unity Dashboard](https://cloud.unity.com), open your project and go to **Products → Leaderboards → Create**. Give it the ID `best-run`, sort it high to low, and set it to keep each player's best score.
 4. **For KEEP MY PROGRESS:** in the Dashboard, open **Player Authentication → Identity providers** and add **Unity Player Accounts**.
-5. **For friend and online matches:** in the Dashboard, turn on **Multiplayer → Relay** (both kinds of match) and **Multiplayer → Lobby** (PLAY ONLINE). Both have a free tier; check the current limits on the Dashboard before you release the game.
+5. **For friend and online matches:** in the Dashboard, turn on **Multiplayer → Relay** (both kinds of match), **Multiplayer → Lobby** (PLAY ONLINE) and **Moderation** (reports). Both have a free tier; check the current limits on the Dashboard before you release the game.
 
 **Top Corner → Online services → Turn off** switches the online code back out. Scores are sent from the device, so a modified copy of the game could post a fake score. If the leaderboard matters, move score submission into a Cloud Code module.
 
@@ -181,7 +186,7 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 207 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All 215 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2, Leaderboards 2.4.1, Multiplayer 2.6.0 and Unity Transport 2.7.5 built from their packages.
 - PLAY ONLINE's search (Lobby quick join, or open a room and wait) compiles against Multiplayer 2.6.0 but has not run against the real service.
 - Friend matches are tested without a network: a host and a guest match connected by a fake link that drops 30% of packets. They have not yet been played between two real phones.

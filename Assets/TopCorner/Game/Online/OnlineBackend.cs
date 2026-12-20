@@ -24,6 +24,8 @@ namespace TopCorner.Game
         /// <summary>True once the player has linked a Unity account, so progress follows them to other devices.</summary>
         bool Linked { get; }
         string PlayerName { get; }
+        /// <summary>This player's id from sign-in, or empty when not signed in.</summary>
+        string PlayerId { get; }
 
         Task SignInAsync();
         /// <summary>Opens the Unity account sign-in page and links that account to this player.</summary>
@@ -35,6 +37,8 @@ namespace TopCorner.Game
         Task<List<RankRow>> TopAsync(int count);
         /// <summary>The player's own row, or null when they have no score yet.</summary>
         Task<RankRow?> MineAsync();
+        /// <summary>Reports a player to the moderation service. reason is one of ReportReasons.ServiceReasons. Throws when it can't be sent.</summary>
+        Task ReportAsync(string playerId, string reason);
     }
 
     /// <summary>The backend when online services are switched off: nothing is available.</summary>
@@ -44,6 +48,7 @@ namespace TopCorner.Game
         public bool SignedIn => false;
         public bool Linked => false;
         public string PlayerName => "";
+        public string PlayerId => "";
         public Task SignInAsync() => Task.CompletedTask;
         public Task LinkAccountAsync() => Task.CompletedTask;
         public Task<string> LoadSaveAsync() => Task.FromResult<string>(null);
@@ -51,5 +56,6 @@ namespace TopCorner.Game
         public Task SubmitBestAsync(int score) => Task.CompletedTask;
         public Task<List<RankRow>> TopAsync(int count) => Task.FromResult(new List<RankRow>());
         public Task<RankRow?> MineAsync() => Task.FromResult<RankRow?>(null);
+        public Task ReportAsync(string playerId, string reason) => Task.FromException(new System.InvalidOperationException("offline"));
     }
 }
