@@ -35,5 +35,45 @@ namespace TopCorner.Core.Tests
             Assert.That(CameraFit.VerticalFov(0f, 5f, 18f), Is.InRange(CameraFit.MinFov, CameraFit.MaxFov));
             Assert.That(CameraFit.VerticalFov(float.NaN, 5f, 18f), Is.InRange(CameraFit.MinFov, CameraFit.MaxFov));
         }
+            [TestCase(0.45f)]
+        [TestCase(0.75f)]
+        [TestCase(1.78f)]
+        [TestCase(2.4f)]
+        public void CameraFit_AimFovShowsGoalAndBall(float aspect)
+        {
+            const float halfWidth = 6.26f;
+            foreach (float distance in new[] { 16f, 22f, 32f })
+            {
+                foreach (float span in new[] { 15f, 23f })
+                {
+                    float fov = CameraFit.AimFov(aspect, halfWidth, distance, span);
+                    Assert.That(fov, Is.InRange(CameraFit.AimMinFov, CameraFit.MaxFov));
+                    if (fov >= CameraFit.MaxFov) continue;
+                    double shownHalfWidth = Math.Tan(fov * Math.PI / 360.0) * aspect * distance;
+                    Assert.That(shownHalfWidth, Is.GreaterThanOrEqualTo(halfWidth - 0.01));
+                    Assert.That(fov, Is.GreaterThanOrEqualTo(span * CameraFit.SpanToFov - 0.01f));
+                }
+            }
+        }
+
+        [Test]
+        public void CameraFit_AimFovIsTighterThanGeneralFloorInLandscape()
+        {
+            Assert.That(CameraFit.AimFov(1.78f, 6.26f, 28.3f, 15.4f), Is.LessThan(CameraFit.MinFov));
+        }
+
+        [Test]
+        public void CameraFit_AimFovLeavesPortraitAlone()
+        {
+            Assert.That(CameraFit.AimFov(0.5625f, 6.26f, 18.7f, 23.1f), Is.EqualTo(CameraFit.VerticalFov(0.5625f, 6.26f, 18.7f)).Within(0.01f));
+        }
+
+        [Test]
+        public void CameraFit_AimFovBadInputStaysInRange()
+        {
+            Assert.That(CameraFit.AimFov(0f, 6.26f, 20f, 15f), Is.InRange(CameraFit.AimMinFov, CameraFit.MaxFov));
+            Assert.That(CameraFit.AimFov(1.78f, 6.26f, 20f, float.NaN), Is.InRange(CameraFit.AimMinFov, CameraFit.MaxFov));
+            Assert.That(CameraFit.AimFov(1.78f, 6.26f, 20f, float.PositiveInfinity), Is.InRange(CameraFit.AimMinFov, CameraFit.MaxFov));
+        }
     }
 }

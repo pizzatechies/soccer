@@ -9,7 +9,9 @@ namespace TopCorner.Game
     /// </summary>
     public sealed class CameraRig : MonoBehaviour
     {
+        /// <summary>Distance behind the ball on a portrait phone; wide screens back off to AimBackWide.</summary>
         public const float AimBack = 4.2f;
+        const float AimBackWide = 6.5f;
         public const float AimHeight = 1.7f;
         const float GoalMargin = 2.6f;
 
@@ -105,12 +107,14 @@ namespace TopCorner.Game
             Vector3 toGoal = new Vector3(-ballPos.x, 0f, -ballPos.z);
             if (toGoal.sqrMagnitude < 1e-4f) toGoal = Vector3.forward;
             toGoal.Normalize();
-            pos = ballPos - toGoal * AimBack;
+            float back = Mathf.Lerp(AimBack, AimBackWide, Mathf.InverseLerp(0.8f, 1.7f, aspect));
+            pos = ballPos - toGoal * back;
             pos.y = AimHeight;
             float distance = new Vector2(pos.x, pos.z).magnitude;
-            fov = CameraFit.VerticalFov(aspect, Pitch.GoalHalfWidth + GoalMargin, distance);
+            float ballBelow = Mathf.Atan2(AimHeight - ballPos.y, back) * Mathf.Rad2Deg;
+            float barAbove = Mathf.Atan2(Pitch.GoalHeight + Pitch.PostRadius - AimHeight, distance) * Mathf.Rad2Deg;
+            fov = CameraFit.AimFov(aspect, Pitch.GoalHalfWidth + GoalMargin, distance, ballBelow + barAbove);
             // Tilt down so the ball sits about a fifth of the way up the screen.
-            float ballBelow = Mathf.Atan2(AimHeight - ballPos.y, AimBack) * Mathf.Rad2Deg;
             float pitch = ballBelow - fov * 0.29f;
             rot = Quaternion.LookRotation(toGoal) * Quaternion.Euler(pitch, 0f, 0f);
         }
