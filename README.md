@@ -105,6 +105,19 @@ Everything stays on your device. A downloaded file is saved, so the game plays t
 
 This repository only ships made-up clubs. To play with real clubs and players, put their names in your own team file or type them in on the TEAMS screen. The format is in [docs/team-file.md](docs/team-file.md).
 
+## Online: cloud save and leaderboard
+
+The game plays fully offline. Online services are off until you turn them on, because they need your own Unity Cloud project. Once on, the game signs in quietly when there's a connection. It backs up your save and posts your best free-kick run to a worldwide **LEADERBOARD** (on the title screen). If you go offline, it catches up next time. **KEEP MY PROGRESS** on the leaderboard screen links a Unity account, so your progress follows you to another phone.
+
+To turn them on (once):
+
+1. **Link the project:** in the Editor, open **Edit → Project Settings → Services**, sign in, and create or pick a Unity Cloud project.
+2. **Turn on online services:** choose **Top Corner → Online services → Turn on**. This adds the Authentication, Cloud Save and Leaderboards packages through the Package Manager, then switches the online code on (the `TOPCORNER_ONLINE` define) for desktop, Android and iOS.
+3. **Create the leaderboard:** in the [Unity Dashboard](https://cloud.unity.com), open your project and go to **Products → Leaderboards → Create**. Give it the ID `best-run`, sort it high to low, and set it to keep each player's best score.
+4. **For KEEP MY PROGRESS:** in the Dashboard, open **Player Authentication → Identity providers** and add **Unity Player Accounts**.
+
+**Top Corner → Online services → Turn off** switches the online code back out. Scores are sent from the device, so a modified copy of the game could post a fake score. If the leaderboard matters, move score submission into a Cloud Code module.
+
 ## Building for a phone
 
 Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform**, then **Build**. You'll need that platform's build support module, which you can add in Unity Hub. The game runs at 60 fps and supports both orientations.
@@ -120,7 +133,9 @@ Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform
 | `Assets/TopCorner/Game` | Everything Unity: the stadium, ball, keeper and wall, camera, effects, sound, HUD and screens |
 | `Assets/TopCorner/Game/Career` | Career in Unity: the hub, league table, round results and season-end screens, and the director that runs the games in the background |
 | `Assets/TopCorner/Game/Data` | The TEAMS screen, and loading, downloading and caching team files |
-| `Assets/TopCorner/Editor` | An Editor-only script that adds the built-in Unity modules the game needs |
+| `Assets/TopCorner/Game/Online` | Cloud save, sign-in and the leaderboard screen (Unity Gaming Services behind the `TOPCORNER_ONLINE` switch) |
+| `Assets/TopCorner/Core/Online` | Which save wins when the device and the cloud disagree |
+| `Assets/TopCorner/Editor` | Editor-only scripts: adding the built-in Unity modules the game needs, and the **Top Corner → Online services** menu |
 | `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay and the director that runs it |
 | `tests/TopCorner.Core.Tests` | NUnit tests for `Core` |
 | `docs/superpowers` | The design and the implementation plan |
@@ -139,9 +154,9 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 178 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
-- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
+- All 183 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
+- All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Editor, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs. The online code also compiles with the switch on, against Authentication 3.9.1, Cloud Save 3.4.2 and Leaderboards 2.4.1 built from their packages.
 - The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
 - In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.
 
-Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout (the career screens are laid out for wide phone screens and may crowd on a 4:3 tablet), typing on the TEAMS screen with a phone keyboard, downloading a team file on a device, audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.
+Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout (the career screens are laid out for wide phone screens and may crowd on a 4:3 tablet), typing on the TEAMS screen with a phone keyboard, downloading a team file on a device, anything that talks to Unity Gaming Services (the project isn't linked yet), audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.

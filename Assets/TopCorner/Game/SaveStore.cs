@@ -27,14 +27,19 @@ namespace TopCorner.Game
             return d;
         }
 
+        /// <summary>Raised after every successful save, so cloud sync can upload it.</summary>
+        public static event Action<SaveData> Saved;
+
         public static void Save(SaveData d)
         {
             if (d == null) return;
             try
             {
                 d.Sanitize();
+                d.updatedAt = DateTime.UtcNow.Ticks;
                 PlayerPrefs.SetString(Key, JsonUtility.ToJson(d));
                 PlayerPrefs.Save();
+                Saved?.Invoke(d);
             }
             catch (Exception e)
             {

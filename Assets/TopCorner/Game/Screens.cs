@@ -59,7 +59,9 @@ namespace TopCorner.Game
             Ui.UiButton career = ui.Button("Career", _root, "CAREER", new Vector2(420f, 104f), Palette.Accent, d.StartCareer, 44);
             Ui.Place(career.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 104f), new Vector2(220f, -112f), new Vector2(0.5f, 0.5f));
             Ui.UiButton teams = ui.Button("Teams", _root, "TEAMS", new Vector2(420f, 96f), Palette.PanelLight, d.OpenTeams, 40, Palette.Text);
-            Ui.Place(teams.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 96f), new Vector2(0f, -228f), new Vector2(0.5f, 0.5f));
+            Ui.Place(teams.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 96f), new Vector2(-220f, -228f), new Vector2(0.5f, 0.5f));
+            Ui.UiButton ranks = ui.Button("Ranks", _root, "LEADERBOARD", new Vector2(420f, 96f), Palette.PanelLight, d.OpenRanks, 40, Palette.Text);
+            Ui.Place(ranks.Rect, new Vector2(0.5f, 0.42f), new Vector2(420f, 96f), new Vector2(220f, -228f), new Vector2(0.5f, 0.5f));
 
             UIImage card = ui.Box("Challenge", _root, Palette.Panel);
             Ui.Place(card.rectTransform, new Vector2(0.5f, 0f), new Vector2(920f, 190f), new Vector2(0f, 200f), new Vector2(0.5f, 0f));

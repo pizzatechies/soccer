@@ -29,6 +29,8 @@ namespace TopCorner.Core
         public string teamDataUrl = "";
         /// <summary>When the team file was last checked, in UTC ticks.</summary>
         public long teamDataChecked;
+        /// <summary>When this save was last written, in UTC ticks. Cloud sync keeps the newer save.</summary>
+        public long updatedAt;
 
         public bool Owns(string id)
         {

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace TopCorner.Game
 {
-    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker, Match, Teams }
+    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker, Match, Teams, Ranks }
 
     /// <summary>
     /// Runs the game: builds the world, sets up each kick from the difficulty curve, turns swipes
@@ -59,6 +59,9 @@ namespace TopCorner.Game
         /// <summary>Career: league seasons played through Quick Match. Set up by the shell.</summary>
         public CareerDirector Career { get; internal set; }
 
+        /// <summary>Cloud save and leaderboards, when online services are switched on and there is a connection.</summary>
+        public OnlineSync Online { get; internal set; }
+
         /// <summary>Team files: downloads, the clipboard and your own club edits.</summary>
         public TeamData Teams { get; internal set; }
 
@@ -103,6 +106,7 @@ namespace TopCorner.Game
             gameObject.AddComponent<TimeFx>();
             Feel.Attach(this);
             TeamData.Attach(this);
+            OnlineSync.Attach(this);
             Shell.Attach(this);
 
             ShowTitle();
@@ -301,6 +305,31 @@ namespace TopCorner.Game
         public void CloseLocker()
         {
             if (State == GameState.Locker) ShowTitle();
+        }
+
+        // ------------------------------------------------------------------ online
+
+        /// <summary>Replaces the save with one from the cloud. Only called from the title or the leaderboard.</summary>
+        internal void AdoptSave(SaveData save)
+        {
+            if (save == null) return;
+            Save = save;
+            SaveStore.Save(Save);
+            RefreshDay();
+            Ball.SetSkin(BallCatalog.Get(Save.equipped));
+            RaiseSaveChanged();
+        }
+
+        public void OpenRanks()
+        {
+            if (State != GameState.Title) return;
+            Swipe.Enabled = false;
+            SetState(GameState.Ranks);
+        }
+
+        public void CloseRanks()
+        {
+            if (State == GameState.Ranks) ShowTitle();
         }
 
         // ------------------------------------------------------------------ teams
