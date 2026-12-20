@@ -15,7 +15,7 @@ namespace TopCorner.Game
         public const float AimHeight = 1.7f;
         const float GoalMargin = 2.6f;
 
-        enum Mode { Orbit, Aim, Follow, Hold, Showcase }
+        enum Mode { Orbit, Aim, Follow, Hold, Showcase, Manual }
 
         Camera _cam;
         Mode _mode;
@@ -29,6 +29,9 @@ namespace TopCorner.Game
         float _trauma;
         float _fovKick;
         bool _snap = true;
+        Vector3 _manualPos;
+        Quaternion _manualRot = Quaternion.identity;
+        float _manualFov = 40f;
 
         public Camera Camera => _cam;
 
@@ -75,6 +78,15 @@ namespace TopCorner.Game
             _mode = Mode.Follow;
             _ball = ball;
             _followTime = 0f;
+        }
+
+        /// <summary>Hands the pose to another script (the match camera), which smooths it itself. Shake and FOV punches still apply.</summary>
+        public void Manual(Vector3 pos, Quaternion rot, float fov)
+        {
+            _mode = Mode.Manual;
+            _manualPos = pos;
+            _manualRot = rot;
+            _manualFov = fov;
         }
 
         /// <summary>Stops pushing in but keeps watching the ball.</summary>
@@ -172,6 +184,14 @@ namespace TopCorner.Game
                     rot = Quaternion.Slerp(aimRot, Quaternion.LookRotation(lookAt - pos), Mathf.Clamp01(_followTime * 3f));
                     fov -= Mathf.Min(_followTime, 0.8f) * 4f;
                     sharp = 7f;
+                    break;
+                }
+                case Mode.Manual:
+                {
+                    pos = _manualPos;
+                    rot = _manualRot;
+                    fov = _manualFov;
+                    _snap = true;
                     break;
                 }
                 default:

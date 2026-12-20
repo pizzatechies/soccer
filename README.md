@@ -1,6 +1,9 @@
 # Top Corner
 
-A swipe-to-shoot free-kick game for Unity. Swipe from the ball to bend it past the wall and the keeper. Every goal makes the next kick a bit harder, and a run ends when you've used your three lives.
+A football game for Unity with two modes:
+
+- **Top Corner:** swipe-to-shoot free kicks. Swipe from the ball to bend it past the wall and the keeper. Every goal makes the next kick a bit harder, and a run ends when you've used your three lives.
+- **Quick Match:** a full 11-a-side match against one of three fictional clubs, played in landscape with an on-screen stick and buttons.
 
 Unity 6.7 LTS (6000.7.1f1) · Universal Render Pipeline · Input System · uGUI
 
@@ -11,7 +14,7 @@ Unity 6.7 LTS (6000.7.1f1) · Universal Render Pipeline · Input System · uGUI
 
 The game builds its stadium, sounds and screens from code when the scene loads. There are no prefabs to wire up. The mouse works like a finger.
 
-It's made for a phone held upright. For that view, set the Game view to a portrait size such as 1080×1920. Wide screens work too, with the camera pulled back.
+Top Corner is made for a phone held upright. For that view, set the Game view to a portrait size such as 1080×1920. Wide screens work too, with the camera pulled back. Quick Match is made for landscape, so use a size such as 2340×1080 for it.
 
 ## How to play
 
@@ -33,6 +36,40 @@ It's made for a phone held upright. For that view, set the Game view to a portra
 
 Your progress is saved on the device with `PlayerPrefs`.
 
+## Quick Match
+
+Tap **QUICK MATCH** on the title screen and pick an opponent. You are Harbour City (blue).
+
+| Opponent | Level |
+|---|---|
+| Redcliffe Rovers | Easy |
+| Northgate Athletic | Normal |
+| Atlas FC | Hard |
+
+- **The match:** two 3-minute halves, with the clock running from 0' to 90'. Both teams play a 4-4-2, and you attack to the right of the screen in both halves. The camera follows the ball from the side of the pitch, like a TV broadcast, and every goal gets a slow-motion replay from behind the net (tap to skip).
+- **Rules:** throw-ins, corners, goal kicks, and fouls that give free kicks and penalties. There is no offside, there are no cards and there are no substitutions.
+- **Free kicks and penalties:** when your team wins a free kick within shooting range, or a penalty, the game switches to the Top Corner swipe: swipe to shoot past the wall and the keeper.
+- **Coins at full time:** 60 for a win, 30 for a draw, 10 for a loss, plus 10 for each goal you score. They go into the same coins as Top Corner, for the Locker.
+
+The phone turns to landscape for the match and back again afterwards.
+
+### Controls
+
+| | Touch | Keyboard | Gamepad |
+|---|---|---|---|
+| Move | Put your left thumb down anywhere on the left half, then slide | WASD or arrow keys | Left stick |
+| Sprint | **SPRINT** (hold) | Shift | Right trigger |
+| Shoot | **SHOOT**: hold for power, release to shoot. The stick picks the side. | K (hold) | B / East (hold) |
+| Pass / through ball | **PASS** / **THROUGH** | J / L | A / South, Y / North |
+| Tackle | **TACKLE** | K | B / East |
+| Press the ball carrier | **PRESS** (hold) | E (hold) | A / South (hold) |
+| Switch player | **SWITCH** | Space | X / West |
+| Pause | **II** (top right) | Esc or P | |
+
+The yellow ring marks the player you control. The right-hand buttons change when you lose the ball, from SHOOT, PASS, THROUGH and SPRINT to TACKLE, PRESS, SWITCH and SPRINT. Without the ball, control moves to the player nearest the ball when you stop steering, and you can switch yourself at any time. A light-blue ring shows where a pass is going.
+
+When the player you control takes a throw-in, corner, kick-off or free kick, a hint at the bottom of the screen says which button to press. If you wait too long, they take it themselves.
+
 ## Building for a phone
 
 Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform**, then **Build**. You'll need that platform's build support module, which you can add in Unity Hub. The game runs at 60 fps and supports both orientations.
@@ -42,11 +79,13 @@ Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform
 | Path | What's there |
 |---|---|
 | `Assets/TopCorner/Core` | The game rules with no Unity code: ball physics, swipe reading, keeper, difficulty, scoring, progression, shop, daily challenge |
+| `Assets/TopCorner/Core/Match` | The 11-a-side match with no Unity code: pitch and ball, kicks, the 4-4-2, team AI, keepers, your controls, rules and restarts |
 | `Assets/TopCorner/Game` | Everything Unity: the stadium, ball, keeper and wall, camera, effects, sound, HUD and screens |
+| `Assets/TopCorner/Game/Match` | Quick Match in Unity: the players, TV camera, touch controls, HUD, screens, goal replay and the director that runs it |
 | `tests/TopCorner.Core.Tests` | NUnit tests for `Core` |
 | `docs/superpowers` | The design and the implementation plan |
 
-Ball flight is simulated deterministically in `Core` (`ShotSimulator`). The game uses that to know at the moment of the kick whether a shot will go in, so it can slow down time for top-corner goals and target hits.
+Ball flight is simulated deterministically in `Core` (`ShotSimulator`). The game uses that to know at the moment of the kick whether a shot will go in, so it can slow down time for top-corner goals and target hits. The match (`MatchSim`) is deterministic too: it steps 60 times a second from a seed, so whole AI matches run in the tests.
 
 ## Running the tests
 
@@ -60,8 +99,9 @@ dotnet test tests/TopCorner.Core.Tests
 
 This project was written outside the Unity Editor, so it hasn't been opened or played in Unity yet. What has been checked:
 
-- All 104 core tests pass.
+- All 146 core tests pass. They include 20 full AI-against-AI matches, which must finish with sensible scores, shots and possession.
 - All the code under `Assets` compiles against the Unity 6000.7.1f1 engine, Input System and uGUI assemblies, with no errors and no warnings about obsolete APIs.
-- The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the stadium layout, the wall, the keeper's dive and the target rings.
+- The 3D scene was rendered from the game's own scene-building code in an offline viewer. This checked the camera framing in portrait and landscape, the full-length stadium, the wall, the keeper's dive and the target rings. For Quick Match it checked the players and the TV camera mid-match, and the replay camera.
+- In simulated matches (30 per opponent, AI against AI) there are about 1.2 to 1.7 goals a match and about 60% of passes reach a team-mate.
 
-Not checked yet: anything that needs the Editor or a device. That covers the HUD and menu layout, audio, Unity's real lighting and post-processing, touch feel, and frame rate on phones. The first time you open the project, watch the Console for errors.
+Not checked yet: anything that needs the Editor or a device. That covers the HUD, menu and button layout, audio, Unity's real lighting and post-processing, touch feel, how the match plays with a person in control, and frame rate on phones. The first time you open the project, watch the Console for errors.

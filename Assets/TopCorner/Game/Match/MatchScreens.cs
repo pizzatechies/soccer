@@ -1,0 +1,201 @@
+using System;
+using System.Text;
+using TopCorner.Core.Match;
+using UnityEngine;
+using UIImage = UnityEngine.UI.Image;
+using UIText = UnityEngine.UI.Text;
+
+namespace TopCorner.Game
+{
+    /// <summary>Quick Match's full screens: the opponent picker, pause, and full time.</summary>
+    public sealed class MatchScreens
+    {
+        readonly RectTransform _picker, _pause, _full;
+        readonly UIText _result, _finalScore, _scorers, _statNames, _statHome, _statAway, _coins, _homeHead, _awayHead;
+        readonly RectTransform[] _cards = new RectTransform[3];
+        float _age;
+        int _coinTarget;
+
+        public MatchScreens(Ui ui, Action<int> onPick, Action onBack, Action onResume, Action onQuit, Action onAgain, Action onMenu)
+        {
+            // ---- picker
+            _picker = MakeScreen(ui, "Match picker", 0.6f);
+            UIText title = ui.Label("Title", _picker, "QUICK MATCH", 96, Palette.Accent);
+            Ui.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 110f), new Vector2(0f, -40f), new Vector2(0.5f, 1f));
+            UIText sub = ui.Label("Sub", _picker, "You are " + Clubs.Home.Name + ". Pick your opponent.", 40, Palette.TextDim);
+            Ui.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 60f), new Vector2(0f, -150f), new Vector2(0.5f, 1f));
+            for (int i = 0; i < Clubs.Opponents.Length && i < 3; i++)
+            {
+                int index = i;
+                Club c = Clubs.Opponents[i];
+                Ui.UiButton card = ui.Button("Card " + c.Short, _picker, "", new Vector2(440f, 430f), Palette.PanelLight, () => onPick(index));
+                Ui.Place(card.Rect, new Vector2(0.5f, 0.5f), new Vector2(440f, 430f), new Vector2((i - 1) * 480f, -30f), new Vector2(0.5f, 0.5f));
+                _cards[i] = card.Rect;
+                RectTransform r = card.Rect;
+
+                UIImage shirt = ui.Box("Kit", r, Palette.Hex(c.Kit));
+                Ui.Place(shirt.rectTransform, new Vector2(0.5f, 1f), new Vector2(150f, 150f), new Vector2(0f, -36f), new Vector2(0.5f, 1f));
+                UIImage trim = ui.Box("Trim", shirt.rectTransform, Palette.Hex(c.Trim), rounded: false);
+                Ui.Place(trim.rectTransform, new Vector2(0.5f, 1f), new Vector2(150f, 22f), new Vector2(0f, -18f), new Vector2(0.5f, 1f));
+                UIText shortName = ui.Label("Short", shirt.rectTransform, c.Short, 42, Palette.Hex(c.Trim));
+                Ui.Place(shortName.rectTransform, new Vector2(0.5f, 0.4f), new Vector2(150f, 60f), Vector2.zero, new Vector2(0.5f, 0.5f));
+
+                UIText name = ui.Label("Name", r, c.Name, 44, Palette.Text);
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(420f, 60f), new Vector2(0f, -210f), new Vector2(0.5f, 1f));
+                Color levelColor = i == 0 ? Palette.Good : i == 1 ? Palette.Accent : Palette.Bad;
+                UIText level = ui.Label("Level", r, c.Level, 56, levelColor);
+                Ui.Place(level.rectTransform, new Vector2(0.5f, 1f), new Vector2(420f, 70f), new Vector2(0f, -280f), new Vector2(0.5f, 1f));
+                UIText bars = ui.Label("Strength", r, Strength(c.Rating), 40, levelColor, TextAnchor.MiddleCenter, shadow: false);
+                Ui.Place(bars.rectTransform, new Vector2(0.5f, 0f), new Vector2(420f, 50f), new Vector2(0f, 34f), new Vector2(0.5f, 0f));
+            }
+            Ui.UiButton back = ui.Button("Back", _picker, "BACK", new Vector2(260f, 100f), Palette.PanelLight, onBack, 42, Palette.Text);
+            Ui.Place(back.Rect, new Vector2(0f, 0f), new Vector2(260f, 100f), new Vector2(40f, 36f), new Vector2(0f, 0f));
+            UIText howTo = ui.Label("How", _picker, "Left thumb: run.  Right: shoot, pass, sprint.  Your free kicks and penalties: swipe.", 30, Palette.TextDim);
+            Ui.Place(howTo.rectTransform, new Vector2(0.5f, 0f), new Vector2(1500f, 50f), new Vector2(120f, 60f), new Vector2(0.5f, 0f));
+
+            // ---- pause
+            _pause = MakeScreen(ui, "Match pause", 0.65f);
+            UIText paused = ui.Label("Paused", _pause, "PAUSED", 110, Palette.Text);
+            Ui.Place(paused.rectTransform, new Vector2(0.5f, 0.68f), new Vector2(1000f, 130f), Vector2.zero, new Vector2(0.5f, 0.5f));
+            Ui.UiButton resume = ui.Button("Resume", _pause, "RESUME", new Vector2(420f, 120f), Palette.Accent, onResume, 50);
+            Ui.Place(resume.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 120f), Vector2.zero, new Vector2(0.5f, 0.5f));
+            Ui.UiButton quit = ui.Button("Quit", _pause, "QUIT MATCH", new Vector2(420f, 110f), Palette.PanelLight, onQuit, 40, Palette.Text);
+            Ui.Place(quit.Rect, new Vector2(0.5f, 0.45f), new Vector2(420f, 110f), new Vector2(0f, -150f), new Vector2(0.5f, 0.5f));
+
+            // ---- full time
+            _full = MakeScreen(ui, "Match full time", 0.7f);
+            UIText ft = ui.Label("FT", _full, "FULL TIME", 48, Palette.TextDim);
+            Ui.Place(ft.rectTransform, new Vector2(0.5f, 1f), new Vector2(1000f, 60f), new Vector2(0f, -36f), new Vector2(0.5f, 1f));
+            _result = ui.Label("Result", _full, "", 100, Palette.Accent);
+            Ui.Place(_result.rectTransform, new Vector2(0.5f, 1f), new Vector2(1200f, 120f), new Vector2(0f, -96f), new Vector2(0.5f, 1f));
+            _finalScore = ui.Label("Final", _full, "", 76, Palette.Text);
+            Ui.Place(_finalScore.rectTransform, new Vector2(0.5f, 1f), new Vector2(1400f, 90f), new Vector2(0f, -220f), new Vector2(0.5f, 1f));
+            _scorers = ui.Label("Scorers", _full, "", 30, Palette.TextDim);
+            Ui.Place(_scorers.rectTransform, new Vector2(0.5f, 1f), new Vector2(1500f, 44f), new Vector2(0f, -312f), new Vector2(0.5f, 1f));
+
+            UIImage table = ui.Box("Stats", _full, Palette.Panel);
+            Ui.Place(table.rectTransform, new Vector2(0.5f, 1f), new Vector2(760f, 330f), new Vector2(0f, -372f), new Vector2(0.5f, 1f));
+            RectTransform t = table.rectTransform;
+            _homeHead = ui.Label("Home head", t, "", 36, Palette.Text, TextAnchor.UpperCenter);
+            Ui.Place(_homeHead.rectTransform, new Vector2(0f, 1f), new Vector2(200f, 44f), new Vector2(40f, -18f), new Vector2(0f, 1f));
+            _awayHead = ui.Label("Away head", t, "", 36, Palette.Text, TextAnchor.UpperCenter);
+            Ui.Place(_awayHead.rectTransform, new Vector2(1f, 1f), new Vector2(200f, 44f), new Vector2(-40f, -18f), new Vector2(1f, 1f));
+            _statHome = ui.Label("Home stats", t, "", 34, Palette.Text, TextAnchor.UpperCenter, shadow: false);
+            Ui.Place(_statHome.rectTransform, new Vector2(0f, 1f), new Vector2(200f, 260f), new Vector2(40f, -70f), new Vector2(0f, 1f));
+            _statNames = ui.Label("Names", t, "", 32, Palette.TextDim, TextAnchor.UpperCenter, shadow: false);
+            Ui.Place(_statNames.rectTransform, new Vector2(0.5f, 1f), new Vector2(320f, 260f), new Vector2(0f, -72f), new Vector2(0.5f, 1f));
+            _statAway = ui.Label("Away stats", t, "", 34, Palette.Text, TextAnchor.UpperCenter, shadow: false);
+            Ui.Place(_statAway.rectTransform, new Vector2(1f, 1f), new Vector2(200f, 260f), new Vector2(-40f, -70f), new Vector2(1f, 1f));
+            foreach (UIText s in new[] { _statHome, _statNames, _statAway }) s.lineSpacing = 1.15f;
+
+            _coins = ui.Label("Coins", _full, "", 54, Palette.Accent);
+            Ui.Place(_coins.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 70f), new Vector2(0f, 160f), new Vector2(0.5f, 0f));
+            Ui.UiButton again = ui.Button("Again", _full, "PLAY AGAIN", new Vector2(400f, 110f), Palette.Accent, onAgain, 46);
+            Ui.Place(again.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(-220f, 34f), new Vector2(0.5f, 0f));
+            Ui.UiButton menu = ui.Button("Menu", _full, "MENU", new Vector2(400f, 110f), Palette.PanelLight, onMenu, 46, Palette.Text);
+            Ui.Place(menu.Rect, new Vector2(0.5f, 0f), new Vector2(400f, 110f), new Vector2(220f, 34f), new Vector2(0.5f, 0f));
+
+            HideAll();
+        }
+
+        static RectTransform MakeScreen(Ui ui, string name, float dim)
+        {
+            RectTransform root = Ui.Panel(name, ui.Root);
+            Ui.Stretch(root);
+            UIImage shade = ui.Box("Dim", root, Palette.WithAlpha(Palette.Shadow, dim), rounded: false);
+            Ui.Stretch(shade.rectTransform, -2000f);
+            return root;
+        }
+
+        static string Strength(float rating)
+        {
+            int n = Mathf.Clamp(Mathf.RoundToInt(Mathf.InverseLerp(0.5f, 1f, rating) * 5f), 1, 5);
+            var sb = new StringBuilder();
+            for (int i = 0; i < 5; i++) sb.Append(i < n ? "■ " : "□ ");
+            return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>The club's colour for text on a dark panel: its trim when the kit itself is too dark.</summary>
+        public static Color Readable(Club c)
+        {
+            Color kit = Palette.Hex(c.Kit);
+            return kit.grayscale < 0.25f ? Palette.Hex(c.Trim) : kit;
+        }
+
+        public void HideAll()
+        {
+            _picker.gameObject.SetActive(false);
+            _pause.gameObject.SetActive(false);
+            _full.gameObject.SetActive(false);
+        }
+
+        public void ShowPicker()
+        {
+            HideAll();
+            _picker.gameObject.SetActive(true);
+            _age = 0f;
+        }
+
+        public void ShowPause(bool on)
+        {
+            _pause.gameObject.SetActive(on);
+        }
+
+        public bool PauseShown => _pause.gameObject.activeSelf;
+
+        public void ShowFullTime(MatchSim sim, int coins)
+        {
+            HideAll();
+            _full.gameObject.SetActive(true);
+            _age = 0f;
+            _coinTarget = coins;
+            Club home = sim.ClubOf(0), away = sim.ClubOf(1);
+            int us = sim.Score[0], them = sim.Score[1];
+            _result.text = us > them ? "YOU WIN!" : us == them ? "DRAW" : "YOU LOSE";
+            _result.color = us > them ? Palette.Accent : us == them ? Palette.Text : Palette.Bad;
+            _finalScore.text = home.Name + "  " + us + " - " + them + "  " + away.Name;
+
+            var sb = new StringBuilder();
+            foreach (GoalRecord g in sim.Stats.Goals)
+            {
+                if (sb.Length > 0) sb.Append("    ");
+                sb.Append(g.Minute).Append("'  ").Append(sim.ClubOf(g.Team).Short).Append(" #").Append(g.Number);
+            }
+            _scorers.text = sb.Length > 0 ? sb.ToString() : "No goals";
+
+            MatchStats s = sim.Stats;
+            _homeHead.text = home.Short;
+            _homeHead.color = Readable(home);
+            _awayHead.text = away.Short;
+            _awayHead.color = Readable(away);
+            _statNames.text = "Possession\nShots\nOn target\nCorners\nFouls";
+            _statHome.text = s.PossessionPercent(0) + "%\n" + s.Shots[0] + "\n" + s.OnTarget[0] + "\n" + s.Corners[0] + "\n" + s.Fouls[0];
+            _statAway.text = s.PossessionPercent(1) + "%\n" + s.Shots[1] + "\n" + s.OnTarget[1] + "\n" + s.Corners[1] + "\n" + s.Fouls[1];
+            _coins.text = "";
+        }
+
+        public void Update(float udt)
+        {
+            _age += udt;
+            if (_picker.gameObject.activeSelf)
+            {
+                for (int i = 0; i < _cards.Length; i++)
+                {
+                    if (_cards[i] == null) continue;
+                    float t = Mathf.Clamp01((_age - i * 0.08f) / 0.35f);
+                    float s = Ease.OutBack(t);
+                    if (_cards[i].localScale.x > 0.95f && t >= 1f) continue;
+                    _cards[i].localScale = new Vector3(s, s, 1f);
+                }
+            }
+            if (_full.gameObject.activeSelf)
+            {
+                float t = Mathf.Clamp01((_age - 0.6f) / 1.2f);
+                int shown = Mathf.RoundToInt(_coinTarget * Ease.OutCubic(t));
+                _coins.text = t > 0f ? "+" + shown + " COINS" : "";
+                float pop = Ease.OutBack(Mathf.Clamp01(_age / 0.4f));
+                _result.rectTransform.localScale = new Vector3(pop, pop, 1f);
+            }
+        }
+    }
+}

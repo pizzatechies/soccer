@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace TopCorner.Game
 {
-    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker }
+    public enum GameState { Title, Aim, Flight, Result, GameOver, Locker, Match }
 
     /// <summary>
     /// Runs the game: builds the world, sets up each kick from the difficulty curve, turns swipes
@@ -52,6 +52,9 @@ namespace TopCorner.Game
         public TargetView Targets { get; private set; }
         public AimView AimView { get; private set; }
         public SwipeInput Swipe { get; private set; }
+
+        /// <summary>Quick Match: set up by the shell, which owns the interface it draws on.</summary>
+        public MatchDirector Match { get; internal set; }
 
         /// <summary>Set by the screens: true when a screen point is over a button.</summary>
         public Func<Vector2, bool> IsOverUi;
@@ -224,6 +227,39 @@ namespace TopCorner.Game
             RunOver?.Invoke(LastRewards);
             SaveChanged?.Invoke();
         }
+
+        // ------------------------------------------------------------------ quick match
+
+        /// <summary>Leaves the title for Quick Match: the opponent picker comes first.</summary>
+        public void StartMatch()
+        {
+            if (State != GameState.Title || Match == null) return;
+            Swipe.Enabled = false;
+            Swipe.Cancel();
+            _showcase.gameObject.SetActive(false);
+            WallView.Show(null, Vector3.zero);
+            Targets.Hide();
+            KeeperView.gameObject.SetActive(false);
+            SetState(GameState.Match);
+            Match.Open();
+        }
+
+        /// <summary>Back to the title from Quick Match.</summary>
+        public void LeaveMatch()
+        {
+            if (State != GameState.Match) return;
+            Match.Close();
+            KeeperView.gameObject.SetActive(true);
+            Swipe.Enabled = false;
+            Ball.SetTrail(false);
+            ShowTitle();
+            SaveChanged?.Invoke();
+        }
+
+        /// <summary>Lets Quick Match's swipe free kicks reuse the shot effects.</summary>
+        internal void RaiseShotEvent(ShotEvent e) => ShotEventRaised?.Invoke(e);
+
+        internal void RaiseSaveChanged() => SaveChanged?.Invoke();
 
         // ------------------------------------------------------------------ locker
 
