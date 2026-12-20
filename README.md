@@ -44,7 +44,7 @@ Tap **QUICK MATCH** on the title screen and pick an opponent. You are Harbour Ci
 |---|---|
 | Redcliffe Rovers | Easy |
 | Northgate Athletic | Normal |
-| Atlas FC | Hard |
+| Obsidian FC | Hard |
 
 - **The match:** two 3-minute halves, with the clock running from 0' to 90'. Both teams play a 4-4-2, and you attack to the right of the screen in both halves. The camera follows the ball from the side of the pitch, like a TV broadcast, and every goal gets a slow-motion replay from behind the net (tap to skip).
 - **Rules:** throw-ins, corners, goal kicks, and fouls that give free kicks and penalties. There is no offside, there are no cards and there are no substitutions.

@@ -23,6 +23,8 @@ namespace TopCorner.Core
         public bool muted;
         public List<string> owned = new List<string> { BallCatalog.DefaultId };
         public string equipped = BallCatalog.DefaultId;
+        /// <summary>The league career. JsonUtility writes an empty one when there is none; Sanitize turns that back into null.</summary>
+        public Career.CareerData career;
 
         public bool Owns(string id)
         {
@@ -49,6 +51,7 @@ namespace TopCorner.Core
             }
             owned = clean;
             if (equipped == null || !owned.Contains(equipped)) equipped = BallCatalog.DefaultId;
+            career = Career.CareerRules.Repair(career);
         }
     }
 }
