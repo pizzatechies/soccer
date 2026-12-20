@@ -150,6 +150,10 @@ To turn them on (once):
 
 **Top Corner → Online services → Turn off** switches the online code back out. Scores are sent from the device, so a modified copy of the game could post a fake score. If the leaderboard matters, move score submission into a Cloud Code module.
 
+## Browser demo
+
+`web-demo/index.html` is a small, separate web version you can play on a phone or a computer without Unity: free kicks by swiping, and a 5-a-side quick match with a thumb stick and buttons (keys: WASD, J, K, Shift). It is one HTML file that uses three.js; open it in a browser. It is a taster, written apart from the Unity game, and doesn't share its code, saves or online features.
+
 ## Building for a phone
 
 Open **File → Build Profiles**, choose Android or iOS, click **Switch Platform**, then **Build**. You'll need that platform's build support module, which you can add in Unity Hub. The game runs at 60 fps and supports both orientations.
