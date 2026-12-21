@@ -1,0 +1,387 @@
+# Builds Top Corner for every store and, when asked, sends it out.
+#
+#   Push a tag such as v1.0.0  -> build everything, make a GitHub Release with the files,
+#                                 upload to TestFlight and Google Play (internal testing),
+#                                 and put the web version on GitHub Pages.
+#   Run it by hand (Actions tab) -> build everything; tick "upload" to also send it out.
+#
+# The secrets it reads are listed in docs/publishing.md. Only the Unity licence is required:
+# without signing secrets it still builds, but the Android files are signed with a debug key
+# and the iOS file is unsigned, which no store accepts.
+
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, like 1.0.0'
+        required: true
+        default: '1.0.0'
+      upload:
+        description: 'Also upload to TestFlight and Google Play, and update the web version'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.7.1f1
+  APP_ID: com.pizzatechies.topcorner
+
+jobs:
+  setup:
+    name: Version and secrets
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      upload: ${{ steps.version.outputs.upload }}
+      android_signing: ${{ steps.secrets.outputs.android_signing }}
+      ios_signing: ${{ steps.secrets.outputs.ios_signing }}
+      appstore_upload: ${{ steps.secrets.outputs.appstore_upload }}
+      play_upload: ${{ steps.secrets.outputs.play_upload }}
+    steps:
+      - id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; UP=true; else V="$INPUT_VERSION"; UP="$INPUT_UPLOAD"; fi
+          if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::The version must look like 1.2.3, not '$V'."; exit 1; fi
+          # Each store needs a build number that only goes up; the run number does that.
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "build=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_OUTPUT"
+          echo "upload=${UP:-false}" >> "$GITHUB_OUTPUT"
+          echo "Version $V, build $((GITHUB_RUN_NUMBER + 100)), upload ${UP:-false}"
+      - id: secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || { [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; }; then
+            echo "::error::Add the UNITY_EMAIL, UNITY_PASSWORD and UNITY_LICENSE secrets first (see docs/publishing.md)."; exit 1
+          fi
+          yes() { [ -n "$1" ] && echo true || echo false; }
+          A=$(yes "$ANDROID_KEYSTORE_BASE64")
+          I=$([ -n "$IOS_TEAM_ID" ] && [ -n "$IOS_DIST_CERT_P12_BASE64" ] && [ -n "$IOS_PROFILE_BASE64" ] && echo true || echo false)
+          echo "android_signing=$A" >> "$GITHUB_OUTPUT"
+          echo "ios_signing=$I" >> "$GITHUB_OUTPUT"
+          echo "appstore_upload=$(yes "$APPSTORE_API_KEY_ID")" >> "$GITHUB_OUTPUT"
+          echo "play_upload=$(yes "$PLAY_SERVICE_ACCOUNT_JSON")" >> "$GITHUB_OUTPUT"
+          [ "$A" = true ] || echo "::warning::No Android signing key: the APK and AAB will be debug-signed, which Google Play won't accept."
+          [ "$I" = true ] || echo "::warning::No iOS signing secrets: the IPA will be unsigned, which the App Store won't accept."
+
+  tests:
+    name: Core tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet test tests/TopCorner.Core.Tests --nologo
+
+  android:
+    name: Android ${{ matrix.kind }}
+    needs: [setup, tests]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: APK
+            export: androidPackage
+          - kind: AAB
+            export: androidAppBundle
+    steps:
+      - name: Make disk space for Unity
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          customImage: ${{ env.UNITY_IMAGE }}-android-4
+          targetPlatform: Android
+          buildName: TopCorner
+          versioning: Custom
+          version: ${{ needs.setup.outputs.version }}
+          androidVersionCode: ${{ needs.setup.outputs.build }}
+          androidExportType: ${{ matrix.export }}
+          androidKeystoreName: topcorner.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+      - name: Name the file
+        run: |
+          mkdir -p out
+          F=$(sudo find build/Android -maxdepth 2 -name 'TopCorner.*' \( -name '*.apk' -o -name '*.aab' \) | head -1)
+          [ -n "$F" ] || { echo "::error::No Android build came out."; exit 1; }
+          sudo cp "$F" "out/TopCorner-${{ needs.setup.outputs.version }}.${F##*.}"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.kind }}
+          path: out/*
+          if-no-files-found: error
+
+  ios-project:
+    name: iOS Xcode project
+    needs: [setup, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make disk space for Unity
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-iOS-
+      - name: Read the provisioning profile
+        id: profile
+        if: needs.setup.outputs.ios_signing == 'true'
+        env:
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          echo "$IOS_PROFILE_BASE64" | base64 -d > "$RUNNER_TEMP/p.mobileprovision"
+          UUID=$(python3 - "$RUNNER_TEMP/p.mobileprovision" <<'PY'
+          import plistlib, sys
+          raw = open(sys.argv[1], 'rb').read()
+          xml = raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8]
+          print(plistlib.loads(xml)['UUID'])
+          PY
+          )
+          rm "$RUNNER_TEMP/p.mobileprovision"
+          echo "args=-iosTeamId $IOS_TEAM_ID -iosProfileId $UUID" >> "$GITHUB_OUTPUT"
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          customImage: ${{ env.UNITY_IMAGE }}-ios-4
+          targetPlatform: iOS
+          buildName: TopCorner
+          versioning: Custom
+          version: ${{ needs.setup.outputs.version }}
+          customParameters: ${{ steps.profile.outputs.args }}
+      # A tarball keeps the scripts in the Xcode project runnable; artifacts drop that bit.
+      - name: Pack the Xcode project
+        run: sudo tar -czf ios-project.tgz -C build/iOS TopCorner
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-project
+          path: ios-project.tgz
+          retention-days: 3
+
+  ios:
+    name: iOS IPA
+    needs: [setup, ios-project]
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.setup.outputs.version }}
+      BUILD: ${{ needs.setup.outputs.build }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-project
+      - run: tar -xzf ios-project.tgz && ls TopCorner
+      - name: Install the signing certificate and profile
+        if: needs.setup.outputs.ios_signing == 'true'
+        env:
+          P12: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: |
+          KC="$RUNNER_TEMP/topcorner.keychain-db"; KP=$(openssl rand -hex 16)
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          echo "$P12" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          echo "$PROFILE" | base64 -d > "$RUNNER_TEMP/p.mobileprovision"
+          read -r UUID NAME < <(python3 - "$RUNNER_TEMP/p.mobileprovision" <<'PY'
+          import plistlib, sys
+          raw = open(sys.argv[1], 'rb').read()
+          p = plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8])
+          print(p['UUID'], p['Name'])
+          PY
+          )
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          mv "$RUNNER_TEMP/p.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
+      - name: Build a signed IPA
+        if: needs.setup.outputs.ios_signing == 'true'
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          cd TopCorner
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/TopCorner.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD" archive -quiet
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>$APP_ID</key><string>$PROFILE_NAME</string></dict>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/TopCorner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export"
+          mkdir -p ../out && mv "$RUNNER_TEMP"/export/*.ipa "../out/TopCorner-$VERSION.ipa"
+      - name: Build an unsigned IPA
+        if: needs.setup.outputs.ios_signing != 'true'
+        run: |
+          cd TopCorner
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/TopCorner.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive -quiet
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" ../out
+          cp -R "$RUNNER_TEMP"/TopCorner.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/out/TopCorner-$VERSION-unsigned.ipa" Payload)
+      - name: Upload to TestFlight
+        if: needs.setup.outputs.upload == 'true' && needs.setup.outputs.ios_signing == 'true' && needs.setup.outputs.appstore_upload == 'true'
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8"
+          xcrun altool --upload-app -f "out/TopCorner-$VERSION.ipa" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER"
+      - name: Remove the keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/topcorner.keychain-db" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-IPA
+          path: out/*
+          if-no-files-found: error
+
+  webgl:
+    name: Web
+    needs: [setup, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make disk space for Unity
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          customImage: ${{ env.UNITY_IMAGE }}-webgl-4
+          targetPlatform: WebGL
+          buildName: TopCorner
+          versioning: Custom
+          version: ${{ needs.setup.outputs.version }}
+      # The site: the game at the root, the privacy policy the stores link to, and the browser demo.
+      - name: Put the site together
+        run: |
+          mkdir -p site/demo out
+          sudo cp -R build/WebGL/TopCorner/. site/
+          cp web/privacy.html site/privacy.html
+          cp web-demo/index.html site/demo/index.html
+          touch site/.nojekyll
+          sudo chown -R "$USER" site
+          (cd site && zip -qr "../out/TopCorner-${{ needs.setup.outputs.version }}-web.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: out/*
+          if-no-files-found: error
+      - name: Publish to GitHub Pages
+        if: needs.setup.outputs.upload == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
+
+  google-play:
+    name: Google Play upload
+    needs: [setup, android]
+    if: needs.setup.outputs.upload == 'true' && needs.setup.outputs.play_upload == 'true' && needs.setup.outputs.android_signing == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-AAB
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.APP_ID }}
+          releaseFiles: TopCorner-${{ needs.setup.outputs.version }}.aab
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+
+  release:
+    name: GitHub Release
+    needs: [setup, android, ios, webgl]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: android-*
+          path: files
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-IPA
+          path: files
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: files
+      - run: ls -l files
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Top Corner ${{ needs.setup.outputs.version }}
+          files: files/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
