@@ -12,7 +12,11 @@ import { skinBall } from './stage';
 /** Other screens register here so the menu does not import them all directly. */
 export const screens: { quickMatch?: () => void; career?: () => void; teams?: () => void } = {};
 
+/** True while the main menu itself is showing (the Android back button then leaves the app). */
+export let onMenu = false;
+
 export function mainMenu() {
+  onMenu = true;
   setMode(new Backdrop());
   skinBall(BallCatalog.get(save.equipped));
   sfx.crowd(0.25);
@@ -20,7 +24,7 @@ export function mainMenu() {
   Progression.rollDay(save, day);
   const ch = DailyChallenge.forDay(day);
   const need = Progression.xpToNext(save.level);
-  const go = (f?: () => void) => () => { sfx.unlock(); sfx.click(); f ? f() : toast('Coming soon'); };
+  const go = (f?: () => void) => () => { onMenu = false; sfx.unlock(); sfx.click(); f ? f() : toast('Coming soon'); };
   const card = (title: string, text: string, onclick: () => void) =>
     h('div', { class: 'card tap', role: 'button', tabindex: 0, onclick, onkeydown: (e: KeyboardEvent) => e.key === 'Enter' && onclick() }, h('b', null, title), h('p', null, text));
   show(h('div', { class: 'screen' },

@@ -61,3 +61,6 @@ android/app/src/main/assets/capacitor.config.json
 android/app/src/main/assets/capacitor.plugins.json
 *.keystore
 *.jks
+
+# Release signing details (never commit)
+android/keystore.properties

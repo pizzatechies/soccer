@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.pizzatechies.topcorner"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
+        versionName(System.getenv("VERSION_NAME") ?: "1.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +22,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing. The keystore never goes in git: give its details in android/keystore.properties
+    // (storeFile, storePassword, keyAlias, keyPassword) or in the ANDROID_KEYSTORE_* environment variables.
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    def ks = { String prop, String env -> ksProps.getProperty(prop) ?: System.getenv(env) }
+    def storePath = ks('storeFile', 'ANDROID_KEYSTORE_PATH')
+    signingConfigs {
+        if (storePath) {
+            release {
+                storeFile file(storePath)
+                storePassword ks('storePassword', 'ANDROID_KEYSTORE_PASS')
+                keyAlias ks('keyAlias', 'ANDROID_KEYALIAS_NAME')
+                keyPassword ks('keyPassword', 'ANDROID_KEYALIAS_PASS')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (storePath) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

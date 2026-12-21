@@ -6,14 +6,14 @@ The game ships with its own made-up clubs. Nothing in this repository names real
 
 ## Loading a file
 
-Open **TEAMS** on the title screen. Then either:
+Open **Teams** on the main menu.
 
-- **Download:** type the file's web address (it must start with `https://`) and tap **DOWNLOAD**. Any host that serves the plain file works, such as a "raw" link to a gist. The game keeps a copy, so it works offline. While the device is online, it checks the address again once a day. If a check fails, the saved copy stays.
-- **Paste:** copy the whole file to the clipboard and tap **PASTE FILE**. No web address is needed.
+- **Import file** loads a team file (`.json`) from your device. It replaces the file you loaded before. Problems in the file are fixed or skipped, and the game tells you how many.
+- **Export file** saves the current teams as `topcorner-teams.json`. That's an easy way to start one: export, change it in a text editor, then import it.
+- Tap a club to change its name, code and colours by hand. Your changes are saved into the active team file, so **Export file** includes them.
+- **Reset all** goes back to the built-in teams.
 
-**COPY FILE** puts the current teams on the clipboard as a team file. That's an easy way to start one: copy, paste into a text editor, change it, then paste or host it.
-
-Changes you make on the TEAMS screen sit on top of the file, so a new download never undoes them. **RESET** on a club drops your changes to it. **RESET ALL** goes back to the built-in teams and forgets the address.
+Everything stays on the device and works offline.
 
 ## Format
 
