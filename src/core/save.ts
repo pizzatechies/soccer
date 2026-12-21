@@ -1,4 +1,5 @@
 import { BallCatalog } from './balls';
+import { CareerData, CareerRules } from './career/career';
 
 /** Everything the game keeps between sessions. Stored as JSON in localStorage. */
 export interface SaveData {
@@ -16,8 +17,8 @@ export interface SaveData {
   muted: boolean;
   owned: string[];
   equipped: string;
-  /** The career in progress (see career/), or null. */
-  career: unknown;
+  /** The career in progress, or null. */
+  career: CareerData | null;
   updatedAt: number;
 }
 
@@ -34,7 +35,7 @@ export function newSave(): SaveData {
 const int = (v: unknown, min: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.floor(v)) : min);
 
 /** Brings a loaded or hand-edited save back into a valid state; unknown fields are dropped. */
-export function sanitize(raw: unknown, repairCareer: (c: unknown) => unknown = (c) => c ?? null): SaveData {
+export function sanitize(raw: unknown): SaveData {
   const d = (raw && typeof raw === 'object' ? raw : {}) as Partial<SaveData>;
   const owned = [BallCatalog.defaultId];
   if (Array.isArray(d.owned))
@@ -55,7 +56,7 @@ export function sanitize(raw: unknown, repairCareer: (c: unknown) => unknown = (
     muted: d.muted === true,
     owned,
     equipped,
-    career: repairCareer(d.career),
+    career: CareerRules.repair(d.career),
     updatedAt: int(d.updatedAt, 0),
   };
 }
