@@ -124,7 +124,7 @@ const drawBoard = (g: CanvasRenderingContext2D, wd: number, ht: number) => {
   g.fillRect(0, 0, wd, ht);
   g.font = '800 40px "Barlow Condensed", sans-serif';
   g.textBaseline = 'middle';
-  const words = ['TOP CORNER', 'PIZZA TECHNOLOGIES', 'HARBOUR CITY', 'TOP CORNER'];
+  const words = ['SWERVE FC', 'PIZZA TECHNOLOGIES', 'HARBOUR CITY', 'SWERVE FC'];
   let x = 20;
   for (let i = 0; i < 8; i++) {
     g.fillStyle = i % 2 ? '#FFD23F' : '#F4F6F0';

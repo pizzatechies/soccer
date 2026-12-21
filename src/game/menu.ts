@@ -28,7 +28,7 @@ export function mainMenu() {
   const card = (title: string, text: string, onclick: () => void) =>
     h('div', { class: 'card tap', role: 'button', tabindex: 0, onclick, onkeydown: (e: KeyboardEvent) => e.key === 'Enter' && onclick() }, h('b', null, title), h('p', null, text));
   show(h('div', { class: 'screen' },
-    h('h1', null, 'TOP', h('span', null, ' CORNER')),
+    h('h1', { style: 'color:#fff' }, 'SWERVE', h('span', { style: 'color:var(--gold)' }, ' FC')),
     h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('small', null, 'LEVEL'), save.level,
         h('div', { class: 'bar', style: 'width:90px;margin-top:4px' }, h('i', { style: `width:${Math.min(100, (save.xp / need) * 100)}%` }))),
@@ -71,7 +71,7 @@ function ballShop() {
 
 function about() {
   show(h('div', { class: 'screen' },
-    h('h2', null, 'Top Corner'),
+    h('h2', null, 'Swerve FC'),
     h('p', { class: 'sub' }, 'A football game by Pizza Techies. Every club and player in it is made up; use the Teams screen to change them.'),
     h('p', { class: 'sub' }, 'Powered by Pizza Technologies. Plays fully offline; your progress stays on this device.'),
     h('p', { class: 'dim' }, `Version ${__APP_VERSION__}`),

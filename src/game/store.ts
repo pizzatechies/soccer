@@ -1,6 +1,7 @@
 import { SaveData, sanitize } from '../core/save';
 import { TeamPack, TeamPacks } from '../core/career/teampack';
 
+// Kept from the game's first name, so existing progress still loads.
 const SAVE_KEY = 'topcorner.save.v1';
 const PACK_KEY = 'topcorner.teams.v1';
 

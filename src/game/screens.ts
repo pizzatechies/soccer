@@ -359,11 +359,11 @@ function importPack() {
 function exportPack() {
   const pack = TeamPacks.exportPack();
   const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
-  const a = h('a', { href: URL.createObjectURL(blob), download: 'topcorner-teams.json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: 'swervefc-teams.json' });
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  toast('Saved topcorner-teams.json');
+  toast('Saved swervefc-teams.json');
 }
 
 screens.quickMatch = quickMatch;

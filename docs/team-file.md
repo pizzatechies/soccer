@@ -1,6 +1,6 @@
 # The team file
 
-A team file changes the clubs in Top Corner: their names, scoreboard codes, kit colours and strength. It can also give the transfer market a list of player names, and give your club a starting squad for a new career. Use it to play with any clubs and players you like. The file stays on your device.
+A team file changes the clubs in Swerve FC: their names, scoreboard codes, kit colours and strength. It can also give the transfer market a list of player names, and give your club a starting squad for a new career. Use it to play with any clubs and players you like. The file stays on your device.
 
 The game ships with its own made-up clubs. Nothing in this repository names real clubs or players, and neither should files you add to it.
 
@@ -9,7 +9,7 @@ The game ships with its own made-up clubs. Nothing in this repository names real
 Open **Teams** on the main menu.
 
 - **Import file** loads a team file (`.json`) from your device. It replaces the file you loaded before. Problems in the file are fixed or skipped, and the game tells you how many.
-- **Export file** saves the current teams as `topcorner-teams.json`. That's an easy way to start one: export, change it in a text editor, then import it.
+- **Export file** saves the current teams as `swervefc-teams.json`. That's an easy way to start one: export, change it in a text editor, then import it.
 - Tap a club to change its name, code and colours by hand. Your changes are saved into the active team file, so **Export file** includes them.
 - **Reset all** goes back to the built-in teams.
 

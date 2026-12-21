@@ -1,4 +1,4 @@
-# Top Corner store listing
+# Swerve FC store listing
 
 The text and answers for Google Play and the App Store, ready to paste. The pictures are in this folder:
 
@@ -12,7 +12,7 @@ Screenshots have to come from the real game, so take them from the first build (
 
 ## Names and text
 
-**App name** (both stores, 30 characters at most): `Top Corner`
+**App name** (both stores, 30 characters at most): `Swerve FC`
 
 **App Store subtitle** (30 at most): `Free kicks and full matches`
 

@@ -1,4 +1,4 @@
-# Top Corner
+# Swerve FC
 
 A 3D football game for Android, iPhone and the web, by Pizza Techies. Powered by Pizza Technologies.
 

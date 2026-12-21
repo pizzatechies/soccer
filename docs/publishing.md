@@ -1,9 +1,9 @@
-# Publishing Top Corner
+# Publishing Swerve FC
 
-Top Corner is a web game (TypeScript + three.js) wrapped as an app with Capacitor. The same build becomes the Android APK and AAB, the iPhone IPA and the web version.
+Swerve FC is a web game (TypeScript + three.js) wrapped as an app with Capacitor. The same build becomes the Android APK and AAB, the iPhone IPA and the web version.
 
-- App name: **Top Corner**
-- App ID (Android package and iOS bundle ID): `com.pizzatechies.topcorner`
+- App name: **Swerve FC**
+- App ID (Android package and iOS bundle ID): `com.pizzatechies.topcorner`. It keeps the game's first name: players never see it, and changing it would make a different app that can't update the one already installed.
 - Studio: Pizza Techies
 - Android: minimum Android 8.0 (API 26), targets API 37. iOS: 16 or later.
 
@@ -78,7 +78,7 @@ GitHub Pages: in **Settings → Pages**, set **Source** to **GitHub Actions** on
 
 ## Google Play
 
-1. In [Play Console](https://play.google.com/console), create the app: name Top Corner, game, free.
+1. In [Play Console](https://play.google.com/console), create the app: name Swerve FC, game, free.
 2. Turn on **Play App Signing** (the default). Your keystore becomes the upload key; Google keeps the app signing key, so a lost upload key can be reset.
 3. Fill in the store listing, content rating and data safety form from `docs/store/listing.md`.
 4. Upload the AAB to **Testing → Internal testing** first, try it on a phone, then promote it to **Production**.

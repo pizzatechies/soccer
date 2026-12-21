@@ -71,8 +71,8 @@ jobs:
       - name: Collect
         run: |
           mkdir out
-          cp android/app/build/outputs/apk/release/app-release.apk out/TopCorner.apk 2>/dev/null || cp android/app/build/outputs/apk/debug/app-debug.apk out/TopCorner-debug.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab out/TopCorner.aab 2>/dev/null || true
+          cp android/app/build/outputs/apk/release/app-release.apk out/SwerveFC.apk 2>/dev/null || cp android/app/build/outputs/apk/debug/app-debug.apk out/SwerveFC-debug.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/SwerveFC.aab 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: android
