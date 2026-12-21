@@ -14,7 +14,7 @@ The text and answers for Google Play and the App Store, ready to paste. The pict
 | `media/video/swervefc-trailer-1080p.mp4` | Trailer, 1920 × 1080. Google Play takes a YouTube link, so upload this to YouTube first |
 | `media/video/swervefc-appstore-preview-1920x886.mp4` | App Store app preview for the 6.9" iPhone (landscape, under 30 seconds) |
 
-Every picture and every frame of video is taken from the real game running in a browser; the captions are added on top. The screenshots are listed in the order to upload them:
+Every picture and every frame of video is taken from the real game running in a browser; the captions are added on top. The videos' music and sound effects were synthesized for them (no samples or licensed music), so they are free to use anywhere. The screenshots are listed in the order to upload them:
 
 1. Swipe to curl it (free kick)
 2. Top bin. Every time. (a goal)
