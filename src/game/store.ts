@@ -1,0 +1,41 @@
+import { SaveData, sanitize } from '../core/save';
+import { TeamPack, TeamPacks } from '../core/career/teampack';
+
+const SAVE_KEY = 'topcorner.save.v1';
+const PACK_KEY = 'topcorner.teams.v1';
+
+function read(key: string): unknown {
+  try {
+    const s = localStorage.getItem(key);
+    return s ? JSON.parse(s) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The player's save, kept in localStorage and repaired on every load. */
+export const save: SaveData = sanitize(read(SAVE_KEY));
+
+export function persist() {
+  save.updatedAt = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* storage full or blocked: play on */ }
+}
+
+/** The team edits the player made or imported; applied over the built-in clubs at start. */
+export function loadPack(): TeamPack | null {
+  const raw = read(PACK_KEY);
+  return raw ? TeamPacks.clean(raw) : null;
+}
+
+export function storePack(p: TeamPack | null) {
+  try {
+    if (p) localStorage.setItem(PACK_KEY, JSON.stringify(p));
+    else localStorage.removeItem(PACK_KEY);
+  } catch { /* ignore */ }
+  TeamPacks.apply(p);
+}
+
+{
+  const p = loadPack();
+  if (p) TeamPacks.apply(p);
+}
