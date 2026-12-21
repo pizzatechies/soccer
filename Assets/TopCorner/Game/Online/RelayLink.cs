@@ -26,7 +26,12 @@ namespace TopCorner.Game
     /// </summary>
     public sealed class RelayLink : INetLink
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Browsers can't open UDP sockets, so a web build reaches Relay over secure WebSockets.
+        const string Protocol = "wss";
+#else
         const string Protocol = "dtls";
+#endif
         const int TimeoutMs = 10000;
         /// <summary>Only players on the same message version find each other.</summary>
         static readonly string Version = "v" + TopCorner.Core.Online.HelloMessage.Protocol;
@@ -490,7 +495,11 @@ namespace TopCorner.Game
             var settings = new NetworkSettings(Allocator.Temp);
             settings.WithRelayParameters(ref data);
             settings.WithNetworkConfigParameters(connectTimeoutMS: 1000, maxConnectAttempts: 10, disconnectTimeoutMS: TimeoutMs);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            _driver = NetworkDriver.Create(new WebSocketNetworkInterface(), settings);
+#else
             _driver = NetworkDriver.Create(settings);
+#endif
             settings.Dispose();
             if (!_driver.IsCreated)
             {

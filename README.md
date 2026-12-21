@@ -150,6 +150,10 @@ To turn them on (once):
 
 **Top Corner → Online services → Turn off** switches the online code back out. Scores are sent from the device, so a modified copy of the game could post a fake score. If the leaderboard matters, move score submission into a Cloud Code module.
 
+## Publishing
+
+GitHub builds the Android APK and AAB, the iOS IPA and the web version, and can send them to Google Play, TestFlight and GitHub Pages (`.github/workflows/release.yml`). Store settings (publisher Pizza Techies, app ID `com.pizzatechies.topcorner`, icon, 64-bit Android, iOS signing) are applied before every build by `Assets/TopCorner/Editor/ReleaseSettings.cs`. The accounts, keys and secrets to set up, in order, are in [docs/publishing.md](docs/publishing.md). The store text, rating answers, data-safety answers and artwork are in [docs/store](docs/store/listing.md), and the privacy policy is `web/privacy.html`.
+
 ## Browser demo
 
 `web-demo/index.html` is a small, separate web version you can play on a phone or a computer without Unity: free kicks by swiping, and a 5-a-side quick match with a thumb stick and buttons (keys: WASD, J, K, Shift). It is one HTML file that uses three.js; open it in a browser. It is a taster, written apart from the Unity game, and doesn't share its code, saves or online features.
