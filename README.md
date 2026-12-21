@@ -152,7 +152,7 @@ To turn them on (once):
 
 ## Publishing
 
-GitHub builds the Android APK and AAB, the iOS IPA and the web version, and can send them to Google Play, TestFlight and GitHub Pages (`.github/workflows/release.yml`). Store settings (publisher Pizza Techies, app ID `com.pizzatechies.topcorner`, icon, 64-bit Android, iOS signing) are applied before every build by `Assets/TopCorner/Editor/ReleaseSettings.cs`. The accounts, keys and secrets to set up, in order, are in [docs/publishing.md](docs/publishing.md). The store text, rating answers, data-safety answers and artwork are in [docs/store](docs/store/listing.md), and the privacy policy is `web/privacy.html`.
+GitHub builds the Android APK and AAB, the iOS IPA and the web version, and can send them to Google Play, TestFlight and GitHub Pages (`.github/workflows/release.yml`). Store settings (publisher Pizza Techies, app ID `com.pizzatechies.topcorner`, icon, 64-bit Android, iOS signing) are applied before every build by `Assets/TopCorner/Editor/ReleaseSettings.cs`. To build on your own computer instead, use **Top Corner › Release** in the Unity menu bar (APK, AAB, web or iOS Xcode project, saved in `Builds/`). The accounts, keys and secrets to set up, in order, are in [docs/publishing.md](docs/publishing.md). The store text, rating answers, data-safety answers and artwork are in [docs/store](docs/store/listing.md), and the privacy policy is `web/privacy.html`.
 
 ## Browser demo
 

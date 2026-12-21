@@ -188,6 +188,37 @@ Both stores need real screenshots. Take them on a phone (or in the Unity Editor'
 - **Google Play:** move the internal-testing build to closed testing (personal accounts: 12 testers, 14 days), then to production, and send it for review. Reviews take from a few hours to a few days.
 - **App Store:** once the build shows in TestFlight (about 15 to 30 minutes after the upload), open the app's version page in App Store Connect and choose the build. Fill in the review contact details, then Submit for Review. Reviews usually take a day or two.
 
+## Building on your own PC
+
+Use this if GitHub can't use your Unity licence. A Unity Personal licence made by a recent Unity Hub has no `Unity_lic.ulf` file, and that file is what GitHub builds need.
+
+1. **Get the project.** Install GitHub Desktop, then File › Clone repository › `pizzatechies/soccer`. Or, on github.com, Code › Download ZIP and unzip it.
+2. **Install Unity.**
+   - In Unity Hub, go to Projects › Add › Add project from disk, and pick the folder.
+   - Hub offers to install Unity **6000.7.1f1**. When it asks for modules, tick:
+     - **Android Build Support**, with **OpenJDK** and **Android SDK & NDK Tools** under it;
+     - **WebGL Build Support**, if you want the web version.
+   - If Unity is already installed: Installs › 6000.7.1f1 › ⚙ › Add modules.
+3. **Open the project.** The first time takes several minutes while Unity imports everything and adds the modules the game uses.
+4. **Build.** From the menu bar, choose **Top Corner › Release**, then one of these:
+
+   | Menu item | Makes |
+   |---|---|
+   | **Build Android APK (install on a phone)** | `Builds/Android/TopCorner-1.0.0.apk` |
+   | **Build Android AAB (for Google Play)** | `Builds/Android/TopCorner-1.0.0.aab`. Each AAB build also raises the build number, because Google Play needs a new number for every upload. |
+   | **Build Web** | `Builds/Web/TopCorner`, the folder to upload to a web host or itch.io |
+   | **Build iOS Xcode project** | `Builds/iOS/TopCorner`, which still has to be built into an IPA on a Mac |
+
+   The first Android build takes 10 to 20 minutes; later ones are faster. When it's done, the folder opens. Every build uses the same store settings as the GitHub builds.
+5. **Install the APK on an Android phone.**
+   - Copy the `.apk` to the phone (USB cable, Google Drive or email) and tap it.
+   - Let your file app "install unknown apps" when Android asks.
+   - The APK is signed with a debug key: fine for your own phones and testers, but not for Google Play.
+6. **Sign for Google Play.**
+   - Go to Edit › Project Settings › Player › Android › Publishing Settings › **Custom Keystore**.
+   - Choose `topcorner.keystore` from step 3 above and type both passwords. Unity forgets the passwords every time it restarts.
+   - Then use **Build Android AAB** and upload the file in the Play Console.
+
 ## Secrets at a glance
 
 | Secret | Needed for |
