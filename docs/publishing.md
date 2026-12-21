@@ -11,6 +11,7 @@ GitHub builds the game for every store: an Android **APK** (to install directly)
 | Android | 64-bit and 32-bit ARM, Android 8.0 (API 26) and newer, targets the newest Android the build tools have. |
 | iOS | iPhone, iOS 16 and newer. It also runs on iPad in iPhone mode, so the store doesn't need iPad screenshots. |
 | Web | Gzip files that any static host serves. |
+| Startup splash | The Pizza Technologies logo with "Powered by Pizza Technologies" (`Assets/TopCorner/Art/PoweredBySplash.png`), on the game's night-blue background, without the Unity logo. |
 
 Everything you need to do yourself is below, in order. Only you can do these steps: each one needs your accounts, payment or identity.
 

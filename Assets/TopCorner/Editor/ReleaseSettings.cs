@@ -23,6 +23,7 @@ namespace TopCorner.EditorSetup
         public const string Product = "Top Corner";
         public const string AppId = "com.pizzatechies.topcorner";
         public const string IconPath = "Assets/TopCorner/Art/AppIcon.png";
+        public const string SplashPath = "Assets/TopCorner/Art/PoweredBySplash.png";
         public const string MinIos = "16.0";
 
         public int callbackOrder => 0;
@@ -66,6 +67,21 @@ namespace TopCorner.EditorSetup
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
             if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             else Debug.LogWarning("Top Corner: app icon not found at " + IconPath);
+
+            // Startup splash: the Pizza Technologies logo with "Powered by Pizza Technologies",
+            // on the game's night-blue background, without the Unity logo.
+            var splash = AssetDatabase.LoadAssetAtPath<Sprite>(SplashPath);
+            if (splash != null)
+            {
+                PlayerSettings.SplashScreen.show = true;
+                PlayerSettings.SplashScreen.showUnityLogo = false;
+                PlayerSettings.SplashScreen.backgroundColor = new Color32(7, 11, 28, 255);
+                PlayerSettings.SplashScreen.overlayOpacity = 0f;
+                PlayerSettings.SplashScreen.unityLogoStyle = PlayerSettings.SplashScreen.UnityLogoStyle.LightOnDark;
+                PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Dolly;
+                PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2.5f, splash) };
+            }
+            else Debug.LogWarning("Top Corner: splash image not found at " + SplashPath);
         }
 
         public void OnPostprocessBuild(BuildReport report)
