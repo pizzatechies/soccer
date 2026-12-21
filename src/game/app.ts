@@ -22,12 +22,24 @@ export function setMode(m: Mode | null) {
 export function setPaused(p: boolean) { paused = p; }
 export const isPaused = () => paused;
 
+// DEV only: ?capture freezes game time so the media scripts can step it frame by frame.
+const capture = import.meta.env.DEV && new URLSearchParams(location.search).has('capture');
+function step(dt: number) {
+  if (!paused) mode?.update(dt);
+  updateNets(dt);
+}
+if (capture) {
+  (window as unknown as { __advance: (s: number) => void }).__advance = (s: number) => {
+    for (let t = 0; t < s - 1e-6; t += 1 / 60) step(1 / 60);
+    renderer.render(scene, camera);
+  };
+}
+
 let last = performance.now();
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) mode?.update(dt);
-  updateNets(dt);
+  if (!capture) step(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

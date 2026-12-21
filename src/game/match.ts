@@ -325,13 +325,13 @@ export class MatchView implements Mode {
     const fz = clamp(bp.z, -100, -4);
     const fx = clamp(bp.x * 0.55, -20, 20);
     const aspect = camera.aspect;
-    const back = aspect < 1 ? 24 : 17, high = aspect < 1 ? 20 : 13;
+    const back = aspect < 1 ? 24 : 13.5, high = aspect < 1 ? 20 : 9.5;
     const pos = wxyz(fx, high, fz - back), look = wxyz(fx, 0, fz + 5);
     const k = Math.min(1, dt * 3);
     this.camPos.lerp(pos, k);
     this.camLook.lerp(look, k);
     camera.position.copy(this.camPos);
-    camera.fov = aspect < 1 ? 60 : 45;
+    camera.fov = aspect < 1 ? 60 : 44;
     camera.updateProjectionMatrix();
     camera.lookAt(this.camLook);
     lightAt(this.camLook);

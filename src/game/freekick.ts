@@ -4,7 +4,6 @@ import { Pitch } from '../core/pitch';
 import { ShotSetup, ShotSimulator, ShotReport, ShotEvent } from '../core/shot';
 import { ShotSolver } from '../core/solver';
 import { SwipeReader, SwipeSample } from '../core/swipe';
-import { CameraFit } from '../core/camera';
 import { KeeperBrain } from '../core/keeper';
 import {
   camera, w, wxyz, heading, figures, Figure, dressFigure, animateFigure, keeperPose, cheerFigure, drawBall,
@@ -90,12 +89,20 @@ export class FreeKickScene {
     const b = setup.ballStart;
     const toGoal = new V2(-b.x, -b.z).normalized();
     // Camera: a few metres behind the ball, looking at the goal.
-    const back = 6.5;
-    wxyz(b.x - toGoal.x * back, 2.9, b.z - toGoal.y * back, this.camPos);
-    wxyz(b.x * 0.35, 0.6, b.z * 0.12, this.camLook);
+    wxyz(b.x - toGoal.x * FreeKickScene.camBack, FreeKickScene.camHeight, b.z - toGoal.y * FreeKickScene.camBack, this.camPos);
+    this.frame();
+    this.camLook.copy(this.aimLook);
     this.placeCamera(1);
     lightAt(w(new V3(b.x * 0.5, 0, b.z * 0.5)));
     this.pose(0);
+    // Development only: lets scripted captures find the ball and goal on screen.
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__fkScreen = (x: number, y: number, z: number) => {
+        const v = wxyz(x, y, z).project(camera);
+        return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
+      };
+      (window as unknown as Record<string, unknown>).__fkSetup = { ball: [b.x, b.y, b.z], targets: setup.targets, wall: setup.wall.length };
+    }
     canvas.addEventListener('pointerdown', this.down);
     addEventListener('pointermove', this.move);
     addEventListener('pointerup', this.up);
@@ -114,11 +121,35 @@ export class FreeKickScene {
 
   get kicked() { return this.runUp >= 0; }
 
+  static readonly camBack = 6;
+  static readonly camHeight = 2.5;
+  private aimLook = new THREE.Vector3();
+  private fov = 50;
+
+  /**
+   * Frames the kick: the ball at the bottom and the whole goal above it, as large as the screen
+   * allows, with room left at the top for the score.
+   */
+  private frame() {
+    const b = this.setup.ballStart;
+    const cx = -this.camPos.x, cz = this.camPos.z, ch = this.camPos.y;
+    const D = Math.hypot(cx, cz);
+    const pBall = Math.atan2(Pitch.ballRadius - ch, FreeKickScene.camBack);
+    const pTop = Math.atan2(Pitch.goalHeight + 0.5 - ch, D);
+    const span = pTop - pBall;
+    const vNeed = span * 1.32;
+    const halfH = Math.atan((Pitch.goalHalfWidth + 2.5) / D);
+    const hNeed = 2 * Math.atan(Math.tan(halfH) / Math.max(0.3, camera.aspect));
+    this.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.max(vNeed, hNeed)), 20, 75);
+    const pitch = (pTop + pBall) / 2 + span * 0.02;
+    const gx = b.x * 0.3, dx = gx - cx, dz = -cz, len = Math.hypot(dx, dz) || 1;
+    wxyz(cx + (dx / len) * 10, ch + Math.tan(pitch) * 10, cz + (dz / len) * 10, this.aimLook);
+  }
+
   private placeCamera(k: number) {
     camera.position.lerp(this.camPos, k);
-    const b = this.setup.ballStart;
-    const dist = Math.hypot(b.x, b.z) + 5;
-    camera.fov = CameraFit.verticalFov(camera.aspect, Pitch.goalHalfWidth + 4.5, dist);
+    if (!this.sim.kicked) { this.frame(); this.camLook.copy(this.aimLook); }
+    camera.fov = this.fov;
     camera.updateProjectionMatrix();
     camera.lookAt(this.camLook);
   }
@@ -166,13 +197,17 @@ export class FreeKickScene {
     const toGoal = new V2(-b.x, -b.z).normalized();
     const right = new V2(toGoal.y, -toGoal.x);
     const runTime = 0.45;
-    let back = 2.6, side = -1.6, speed = 0;
+    let back = 1.7, side = -1.25, speed = 0;
     let kick = 0;
     if (this.runUp >= 0) {
       const u = clamp(this.runUp / runTime, 0, 1);
-      back = 2.6 - 2.3 * u;
-      side = -1.6 + 1.3 * u;
-      speed = u < 1 ? 7 : 0;
+      back = 1.7 - 1.4 * u;
+      side = -1.25 + 0.95 * u;
+      // Follow-through: jog off to the side so the taker clears the view of the goal.
+      const after = clamp((this.runUp - runTime - 0.15) / 0.7, 0, 1);
+      side -= 1.9 * after;
+      back -= 0.5 * after;
+      speed = u < 1 ? 7 : after > 0 && after < 1 ? 3 : 0;
       kick = this.runUp >= runTime - 0.15 && this.runUp < runTime + 0.25 ? 1 - (this.runUp - (runTime - 0.15)) / 0.4 : 0;
     }
     const tx = b.x - toGoal.x * back + right.x * side, tz = b.z - toGoal.y * back + right.y * side;
@@ -220,7 +255,8 @@ export class FreeKickScene {
     // After the kick the camera eases toward the ball's line.
     if (this.sim.kicked) {
       const p = this.sim.ball.p;
-      const look = wxyz(p.x * 0.5, 1.2 + Math.max(0, p.y - 1.2) * 0.3, Math.max(p.z, -4) * 0.3);
+      // Follow the ball sideways a little; the framing already holds the goal and the ball's arc.
+      const look = this.aimLook.clone().add(new THREE.Vector3(-p.x * 0.15, 0, 0));
       this.camLook.lerp(look, Math.min(1, dt * 2.5));
     }
     this.placeCamera(Math.min(1, dt * 3));

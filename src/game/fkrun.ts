@@ -36,6 +36,11 @@ export class FreeKickRun implements Mode {
     };
     skinBall(BallCatalog.get(save.equipped));
     sfx.crowd(0.6);
+    // Development only: ?goals=N starts a run further in, for screenshots and testing.
+    if (import.meta.env.DEV) {
+      const g = Number(new URLSearchParams(location.search).get('goals')) || 0;
+      if (g > 0) { this.run.goals = g; this.run.streak = Math.min(g, 6); this.run.score = g * 260; }
+    }
     this.next();
   }
 
