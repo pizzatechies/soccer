@@ -93,3 +93,10 @@ tbody tr:nth-child(odd){background:rgba(255,255,255,.03)}
 #splash img{width:min(70vw,60vh,480px);height:auto}
 #splash.out{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#banner,#toast,#splash{transition:none}}
+
+/* The game is landscape only: on a phone held upright, ask for a turn. */
+#rotate{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#070b1c;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px;padding:24px}
+#rotate .phone{width:64px;height:110px;border:6px solid var(--gold);border-radius:14px;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait) and (max-width:900px) and (pointer:coarse){#rotate{display:flex}}
+@media (prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}}
