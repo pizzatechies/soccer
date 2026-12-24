@@ -22,7 +22,7 @@ and drives blinks and expressions. `stage.ts` keeps the current figures as the f
 ## Global Constraints
 
 - **Head scale:** 1.3 (`HEAD_SCALE`).
-- **Bind pose:** arms out 0.2 rad (`armL.rotation.z = -0.2`, `armR = +0.2`). Every other joint is at 0.
+- **Bind pose:** arms out 0.35 rad (`armL.rotation.z = -0.35`, `armR = +0.35`; raised from 0.2 so the shirt has no holes under the arms). Every other joint is at 0.
 - **Rig pivots stay as they are:**
   - `HIP_Y` 0.86, hips at x ±0.1.
   - `THIGH` 0.43, `SHIN` 0.4.

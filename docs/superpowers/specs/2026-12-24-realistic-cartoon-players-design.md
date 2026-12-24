@@ -58,7 +58,7 @@ The owner approved the design as proposed: the animated-film look, built in Blen
   - A lighter LOD version of the body is included.
 - **Binding in the game:** the existing rig groups (`body`, `legL`, `shinL`, ankle, `armL`, `foreL`,
   head) become the skeleton's bones. Only joint indices and weights come from the file. Bone inverses
-  are computed once from the rig's bind pose, which has the arms out 0.2 rad.
+  are computed once from the rig's bind pose, which has the arms out 0.35 rad.
 - **Generated textures** (in canvas, at start-up): iris colours, a skin micro-normal map, fabric weave
   and sock rib normal maps, and a hair strand texture.
 - **Materials:**

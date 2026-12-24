@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Character, Look, Rig, loadCharacter, dressCharacter, showLevel, faceTick, setFace, clothMaterial, ribMaterial, skinMaterial } from './character';
 import { V3 } from '../core/vec';
 import { Pitch } from '../core/pitch';
 import { MatchField } from '../core/match/field';
@@ -541,8 +542,14 @@ export interface Figure {
   g: THREE.Group; body: THREE.Group; torso: THREE.Mesh;
   legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group;
   shinL: THREE.Group; shinR: THREE.Group; foreL: THREE.Group; foreR: THREE.Group;
-  shirtMat: THREE.MeshLambertMaterial; shortsMat: THREE.MeshLambertMaterial; trimMat: THREE.MeshLambertMaterial; sleeveMat: THREE.MeshLambertMaterial;
+  shirtMat: THREE.MeshStandardMaterial; shortsMat: THREE.MeshStandardMaterial; trimMat: THREE.MeshStandardMaterial; sleeveMat: THREE.MeshStandardMaterial;
   numberTex: THREE.CanvasTexture | null; phase: number;
+  /** The joints, by the bone names the Blender model uses. */
+  rig: Rig; head: THREE.Group;
+  /** The built-in pieces, hidden once the Blender model is on. */
+  old: THREE.Object3D[];
+  look: Look | null;
+  skinTone: string; hairColour: string; pick: (k: number) => number;
 }
 const geoCache = new Map<string, THREE.BufferGeometry>();
 const cached = <T extends THREE.BufferGeometry>(k: string, make: () => T) => {
@@ -599,7 +606,7 @@ const tuftGeo = cached('tuft', () => { const g = new THREE.SphereGeometry(0.045,
 const eyeWhite = new THREE.MeshBasicMaterial({ color: '#f7f7f2' }), pupilMat = new THREE.MeshBasicMaterial({ color: '#2a1a12' });
 const mouthMat = new THREE.MeshBasicMaterial({ color: '#5a2420' });
 /** Head size against a real one: the players are drawn as cartoons with big heads. */
-const HEAD_SCALE = 1.5;
+const HEAD_SCALE = 1.38;
 const handGeo = cached('hand', () => { const g = new THREE.SphereGeometry(0.045, 8, 6); g.scale(0.8, 1.2, 0.9); return g; });
 const bootGeo = cached('boot', () => { const g = new THREE.CapsuleGeometry(0.048, 0.16, 4, 8); g.rotateX(Math.PI / 2); g.scale(1, 0.9, 1); return g; });
 const soleGeo = cached('sole', () => new THREE.BoxGeometry(0.1, 0.02, 0.25));
@@ -653,42 +660,21 @@ let feetMat: THREE.MeshBasicMaterial;
   });
   feetMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
 }
-// Body parts modelled in Blender (tools/blender/build_player.py): each is drawn in its joint's frame, so
-// once public/models/player.glb loads its shapes replace the built-in ones on every figure, old and new.
-const modelGeo = new Map<string, THREE.BufferGeometry>();
-const partMeshes = new Map<string, THREE.Mesh[]>();
-function part(key: string, o: THREE.Mesh) {
-  let list = partMeshes.get(key);
-  if (!list) partMeshes.set(key, (list = []));
-  list.push(o);
-  fitPart(key, o);
-  return o;
-}
-function fitPart(key: string, o: THREE.Mesh) {
-  if (key === 'Tuft') { o.visible = !modelGeo.has('Hair0'); return; }
-  const geo = modelGeo.get(key);
-  if (!geo) return;
-  o.geometry = geo;
-  o.position.set(0, 0, 0);
-}
-loading.push(new Promise((done) => new GLTFLoader().load(import.meta.env.BASE_URL + 'models/player.glb', (gltf) => {
-  gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelGeo.set(o.name, (o as THREE.Mesh).geometry); });
-  for (const [key, list] of partMeshes) for (const o of list) fitPart(key, o);
-  done();
-}, undefined, (e) => { console.warn('player model not loaded; keeping the built-in shapes', e); done(); })));
-
 const HIP_Y = 0.86, THIGH = 0.43, SHIN = 0.4, UPPER_ARM = 0.3, FORE_ARM = 0.27;
 export function makeFigure(seed: number): Figure {
   const r = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
   const g = new THREE.Group(), body = new THREE.Group();
   g.add(body);
-  const skin = mat(skins[Math.floor(r(1) * skins.length)]);
-  const shirtMat = mat('#ffffff'), shortsMat = mat('#ffffff'), trimMat = mat('#ffffff'), sleeveMat = shirtMat;
+  const skinTone = skins[Math.floor(r(1) * skins.length)];
+  const skin = skinMaterial(skinTone);
+  const shirtMat = clothMaterial(), shortsMat = clothMaterial(), trimMat = ribMaterial(), sleeveMat = shirtMat;
+  const old: THREE.Object3D[] = [];
   const mesh = (geo: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0, shadow = true) => {
     const o = new THREE.Mesh(geo, m);
     o.position.set(x, y, z);
     o.castShadow = shadow;
     parent.add(o);
+    old.push(o);
     return o;
   };
   // Where the four floodlight shadows overlap under the feet: a soft dark patch on the grass.
@@ -697,30 +683,32 @@ export function makeFigure(seed: number): Figure {
   feet.position.y = 0.011;
   feet.renderOrder = -1;
   g.add(feet);
-  const torso = part('Torso', mesh(torsoGeo, shirtMat, body));
+  const torso = mesh(torsoGeo, shirtMat, body);
   const collar = mesh(cached('collar', () => new THREE.TorusGeometry(0.075, 0.018, 6, 16).rotateX(Math.PI / 2)), trimMat, body, 0, 1.55, 0, false);
   collar.scale.set(1, 1, 0.9);
-  part('Shorts', mesh(shortsGeo, shortsMat, body));
+  mesh(shortsGeo, shortsMat, body);
   mesh(seg(0.055, 0.05, 0.12), skin, body, 0, 1.64);
   const head = new THREE.Group();
-  head.position.y = 1.62 + 0.124 * HEAD_SCALE * 0.9;
-  head.scale.setScalar(HEAD_SCALE);
+  head.position.y = 1.6 + 0.124 * HEAD_SCALE * 0.9;
+  // A few face shapes: a little wider or narrower, longer or rounder.
+  head.scale.set(HEAD_SCALE * (0.95 + 0.1 * r(5)), HEAD_SCALE * (0.96 + 0.08 * r(6)), HEAD_SCALE * (0.97 + 0.06 * r(7)));
   body.add(head);
-  part('Head', mesh(headGeo, skin, head));
-  const hairMat = mat(hairs[Math.floor(r(2) * hairs.length)]);
+  mesh(headGeo, skin, head);
+  const hairColour = hairs[Math.floor(r(2) * hairs.length)];
+  const hairMat = mat(hairColour);
   const style = Math.floor(r(4) * 4); // 0 quiff, 1 curls, 2 short, 3 shaved
-  if (style < 3) part(`Hair${style}`, mesh(hairGeos[style], hairMat, head, 0, 0.004, -0.004));
+  if (style < 3) mesh(hairGeos[style], hairMat, head, 0, 0.004, -0.004);
   if (style === 0) {
     // A swept-up quiff over the forehead, like the reference art.
     for (const [x, y, z, s] of [[0, 0.135, 0.06, 1.25], [-0.045, 0.125, 0.045, 1], [0.045, 0.125, 0.045, 1], [0, 0.145, 0.005, 1.2], [-0.04, 0.13, -0.035, 1], [0.04, 0.128, -0.04, 0.95], [0, 0.125, -0.07, 1]]) {
-      const t = part('Tuft', mesh(tuftGeo, hairMat, head, x, y, z, false));
+      const t = mesh(tuftGeo, hairMat, head, x, y, z, false);
       t.scale.setScalar(s);
       t.rotation.x = -0.5;
     }
   } else if (style === 1) {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2, rr = 0.045 + (i % 2) * 0.035;
-      const t = part('Tuft', mesh(tuftGeo, hairMat, head, Math.cos(a) * rr, 0.13 - (i % 2) * 0.02, Math.sin(a) * rr - 0.01, false));
+      const t = mesh(tuftGeo, hairMat, head, Math.cos(a) * rr, 0.13 - (i % 2) * 0.02, Math.sin(a) * rr - 0.01, false);
       t.scale.setScalar(0.75);
     }
   }
@@ -743,34 +731,76 @@ export function makeFigure(seed: number): Figure {
     parent.add(p);
     return p;
   };
+  const feetJ: THREE.Group[] = [];
   const legs = [-1, 1].map((side) => {
     const hip = limb(body, side * 0.1, HIP_Y);
-    part('ShortsLeg', mesh(seg(0.1, 0.09, 0.2), shortsMat, hip)); // shorts leg
+    mesh(seg(0.1, 0.09, 0.2), shortsMat, hip); // shorts leg
     mesh(seg(0.088, 0.065, THIGH), skin, hip);                      // thigh
     const knee = limb(hip, 0, -THIGH);
     mesh(seg(0.066, 0.05, SHIN), skin, knee);                       // shin
     mesh(seg(0.071, 0.056, SHIN * 0.75), trimMat, knee, 0, -SHIN * 0.2); // sock
     const foot = limb(knee, 0, -SHIN);
-    part('Boot', mesh(bootGeo, bootMat, foot, 0, -0.028, 0.045));
-    part('Sole', mesh(soleGeo, soleMat, foot, 0, -0.072, 0.045, false));
+    feetJ.push(foot);
+    mesh(bootGeo, bootMat, foot, 0, -0.028, 0.045);
+    mesh(soleGeo, soleMat, foot, 0, -0.072, 0.045, false);
     return [hip, knee];
   });
   const arms = [-1, 1].map((side) => {
     const sh = limb(body, side * 0.205, 1.45);
-    part('Sleeve', mesh(seg(0.064, 0.056, 0.15), sleeveMat, sh)); // sleeve
+    mesh(seg(0.064, 0.056, 0.15), sleeveMat, sh); // sleeve
     mesh(seg(0.052, 0.042, UPPER_ARM), skin, sh);
     const el = limb(sh, 0, -UPPER_ARM);
     mesh(seg(0.042, 0.033, FORE_ARM), skin, el);
-    part('Hand', mesh(handGeo, skin, el, 0, -FORE_ARM - 0.03, 0));
+    mesh(handGeo, skin, el, 0, -FORE_ARM - 0.03, 0);
     return [sh, el];
   });
   scene.add(g);
-  return {
+  const f: Figure = {
     g, body, torso, legL: legs[0][0], legR: legs[1][0], shinL: legs[0][1], shinR: legs[1][1],
     armL: arms[0][0], armR: arms[1][0], foreL: arms[0][1], foreR: arms[1][1],
     shirtMat, shortsMat, trimMat, sleeveMat, numberTex: null, phase: r(3) * 6,
+    rig: {
+      body, head, legL: legs[0][0], shinL: legs[0][1], footL: feetJ[0], armL: arms[0][0], foreL: arms[0][1],
+      legR: legs[1][0], shinR: legs[1][1], footR: feetJ[1], armR: arms[1][0], foreR: arms[1][1],
+    },
+    head, old, look: null, skinTone, hairColour, pick: (k: number) => r(k),
   };
+  if (character) putOn(f, character);
+  else made.push(f);
+  return f;
 }
+
+// ====================================================================== the Blender players
+// The film-style players (tools/blender/build_character.py): once the model loads, every figure,
+// old and new, wears it; the built-in pieces stay as the fallback.
+let character: Character | null = null;
+/** Figures made before the model arrived, to dress when it does. */
+const made: Figure[] = [];
+const dressed: Figure[] = [];
+function putOn(f: Figure, ch: Character) {
+  if (f.look) return;
+  f.look = dressCharacter(ch, {
+    rig: f.rig, root: f.g, head: f.head, pick: f.pick, skin: f.skinTone, hair: f.hairColour,
+    shirt: f.shirtMat, shorts: f.shortsMat, trim: f.trimMat,
+  });
+  for (const o of f.old) o.visible = false;
+  dressed.push(f);
+}
+loading.push(loadCharacter(import.meta.env.BASE_URL + 'models/character.glb').then((ch) => {
+  character = ch;
+  if (ch) for (const f of made) putOn(f, ch);
+  made.length = 0;
+}));
+/** Close players get the detailed model, distant ones the lighter one. */
+const NEAR = 14;
+const _p = new THREE.Vector3();
+scene.onBeforeRender = (_r, _s, cam) => {
+  for (const f of dressed) {
+    if (!f.g.visible) continue;
+    f.g.getWorldPosition(_p);
+    showLevel(f.look!, _p.distanceTo(cam.position) < NEAR);
+  }
+};
 
 let numberPlanes = new WeakMap<Figure, THREE.Mesh>();
 export function dressFigure(f: Figure, shirt: string, shorts: string, trim: string, number = 0, stripes = '') {
@@ -786,7 +816,7 @@ export function dressFigure(f: Figure, shirt: string, shorts: string, trim: stri
     f.numberTex = numberBack(number, stripes ? (luminance(shirt) > 0.55 ? '#141a33' : '#ffffff') : ink, stripes ? shirt : '');
     if (!plane) {
       plane = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ transparent: true }));
-      plane.position.set(0, 1.24, -0.152);
+      plane.position.set(0, 1.24, -0.137);
       plane.rotation.set(-0.08, Math.PI, 0);
       f.body.add(plane);
       numberPlanes.set(f, plane);
@@ -806,6 +836,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 const lerp = THREE.MathUtils.lerp;
 /** Running, standing or kicking (kick runs 1 → 0 over the strike). */
 export function animateFigure(f: Figure, speed: number, dt: number, kick = 0) {
+  if (f.look) faceTick(f.look.face, dt, 0, kick > 0 ? 0.25 : 0);
   f.phase += dt * (2.5 + speed * 1.5);
   const s = Math.min(1, speed / 6.5);
   const sw = Math.sin(f.phase), cw = Math.cos(f.phase);
@@ -844,6 +875,8 @@ export function animateFigure(f: Figure, speed: number, dt: number, kick = 0) {
 /** A celebration: jump with both fists up. */
 export function cheerFigure(f: Figure, t: number) {
   const hop = Math.abs(Math.sin(t * 7));
+  // A grin, then shouting in time with the jumps.
+  if (f.look) setFace(f.look.face, 1, t < 0.35 ? 0 : 0.55 + 0.45 * hop);
   f.armL.rotation.set(-0.2, 0, -2.6 + Math.sin(t * 9) * 0.2);
   f.armR.rotation.set(-0.2, 0, 2.6 - Math.sin(t * 9) * 0.2);
   f.foreL.rotation.set(-0.35, 0, 0);

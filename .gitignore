@@ -64,3 +64,6 @@ android/app/src/main/assets/capacitor.plugins.json
 
 # Release signing details (never commit)
 android/keystore.properties
+
+# Blender script caches
+__pycache__/
