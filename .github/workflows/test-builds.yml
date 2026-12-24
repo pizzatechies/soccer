@@ -22,7 +22,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      # The tests run on every push (ci.yml); the slower Macs would only run them again.
       - run: npm run build && npx cap sync ios
       - name: Build for iPhone (unsigned)
         working-directory: ios/App
