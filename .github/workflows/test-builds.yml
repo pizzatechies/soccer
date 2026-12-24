@@ -1,0 +1,38 @@
+name: Test builds
+
+# An iPhone IPA for testing, built on a Mac. Run it by hand from the Actions tab; nothing is
+# published. The IPA is unsigned: an iPhone installs it only once it is signed, for example by a
+# sideloading tool with your own Apple ID. For TestFlight or the App Store see docs/publishing.md.
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npx cap sync ios
+      - name: Build for iPhone (unsigned)
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphoneos -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -25
+      - name: Package the IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app" out/Payload/
+          test -f out/Payload/App.app/public/models/character.glb
+          (cd out && zip -qry SwerveFC-test-unsigned.ipa Payload && rm -rf Payload)
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwerveFC-ios-test
+          path: out/SwerveFC-test-unsigned.ipa
