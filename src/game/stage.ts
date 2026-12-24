@@ -412,7 +412,19 @@ const hairCap = (k: string, cover: number, tilt: number, grow: number) => cached
 });
 const hairGeos = [hairCap('hair0', 0.5, 0.35, 1.06), hairCap('hair1', 0.58, 0.5, 1.09), hairCap('hair2', 0.45, 0.3, 1.035)];
 const earGeo = cached('ear', () => { const g = new THREE.SphereGeometry(0.025, 6, 6); g.scale(0.6, 1, 0.8); return g; });
-const noseGeo = cached('nose', () => new THREE.ConeGeometry(0.018, 0.045, 6).rotateX(Math.PI / 2));
+const noseGeo = cached('nose', () => { const g = new THREE.SphereGeometry(0.019, 8, 6); g.scale(0.9, 0.8, 1); return g; });
+// The cartoon face: big eyes with a glint, brows and a smile. Flattened so they sit on the head.
+const eyeGeo = cached('eye', () => { const g = new THREE.SphereGeometry(0.027, 12, 10); g.scale(0.9, 1.1, 0.55); return g; });
+const pupilGeo = cached('pupil', () => { const g = new THREE.SphereGeometry(0.0145, 10, 8); g.scale(1, 1.1, 0.45); return g; });
+const glintGeo = cached('glint', () => new THREE.SphereGeometry(0.0045, 6, 4));
+const browGeo = cached('brow', () => new THREE.CapsuleGeometry(0.0055, 0.03, 2, 6).rotateZ(Math.PI / 2));
+const smileGeo = cached('smile', () => new THREE.TorusGeometry(0.024, 0.0035, 5, 14, Math.PI).rotateZ(Math.PI));
+// A tuft of hair: a squashed blob; a few of them make a quiff or curls.
+const tuftGeo = cached('tuft', () => { const g = new THREE.SphereGeometry(0.045, 10, 8); g.scale(1, 0.6, 1.2); return g; });
+const eyeWhite = new THREE.MeshBasicMaterial({ color: '#f7f7f2' }), pupilMat = new THREE.MeshBasicMaterial({ color: '#2a1a12' });
+const mouthMat = new THREE.MeshBasicMaterial({ color: '#5a2420' });
+/** Head size against a real one: the players are drawn as cartoons with big heads. */
+const HEAD_SCALE = 1.5;
 const handGeo = cached('hand', () => { const g = new THREE.SphereGeometry(0.045, 8, 6); g.scale(0.8, 1.2, 0.9); return g; });
 const bootGeo = cached('boot', () => { const g = new THREE.CapsuleGeometry(0.048, 0.16, 4, 8); g.rotateX(Math.PI / 2); g.scale(1, 0.9, 1); return g; });
 const soleGeo = cached('sole', () => new THREE.BoxGeometry(0.1, 0.02, 0.25));
@@ -449,14 +461,39 @@ export function makeFigure(seed: number): Figure {
   mesh(shortsGeo, shortsMat, body);
   mesh(seg(0.055, 0.05, 0.12), skin, body, 0, 1.64);
   const head = new THREE.Group();
-  head.position.y = 1.7;
+  head.position.y = 1.62 + 0.124 * HEAD_SCALE * 0.9;
+  head.scale.setScalar(HEAD_SCALE);
   body.add(head);
   mesh(headGeo, skin, head);
-  const hair = mesh(hairGeos[Math.floor(r(4) * hairGeos.length)], mat(hairs[Math.floor(r(2) * hairs.length)]), head, 0, 0.004, -0.004);
-  hair.visible = r(5) > 0.12; // a few shaved heads
+  const hairMat = mat(hairs[Math.floor(r(2) * hairs.length)]);
+  const style = Math.floor(r(4) * 4); // 0 quiff, 1 curls, 2 short, 3 shaved
+  if (style < 3) mesh(hairGeos[style === 2 ? 2 : style], hairMat, head, 0, 0.004, -0.004);
+  if (style === 0) {
+    // A swept-up quiff over the forehead, like the reference art.
+    for (const [x, y, z, s] of [[0, 0.135, 0.06, 1.25], [-0.045, 0.125, 0.045, 1], [0.045, 0.125, 0.045, 1], [0, 0.145, 0.005, 1.2], [-0.04, 0.13, -0.035, 1], [0.04, 0.128, -0.04, 0.95], [0, 0.125, -0.07, 1]]) {
+      const t = mesh(tuftGeo, hairMat, head, x, y, z, false);
+      t.scale.setScalar(s);
+      t.rotation.x = -0.5;
+    }
+  } else if (style === 1) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2, rr = 0.045 + (i % 2) * 0.035;
+      const t = mesh(tuftGeo, hairMat, head, Math.cos(a) * rr, 0.13 - (i % 2) * 0.02, Math.sin(a) * rr - 0.01, false);
+      t.scale.setScalar(0.75);
+    }
+  }
   mesh(earGeo, skin, head, -0.102, 0, 0, false);
   mesh(earGeo, skin, head, 0.102, 0, 0, false);
-  mesh(noseGeo, skin, head, 0, -0.01, 0.115, false);
+  mesh(noseGeo, skin, head, 0, -0.018, 0.112, false);
+  for (const side of [-1, 1]) {
+    const eye = mesh(eyeGeo, eyeWhite, head, side * 0.04, 0.014, 0.097, false);
+    eye.rotation.y = side * 0.35;
+    mesh(pupilGeo, pupilMat, head, side * 0.042, 0.011, 0.109, false);
+    mesh(glintGeo, eyeWhite, head, side * 0.042 + 0.006, 0.018, 0.1145, false);
+    const brow = mesh(browGeo, hairMat, head, side * 0.041, 0.05, 0.1, false);
+    brow.rotation.set(-0.3, side * 0.35, side * -0.12);
+  }
+  mesh(smileGeo, mouthMat, head, 0, -0.052, 0.1, false).rotation.x = -0.35;
 
   const limb = (parent: THREE.Object3D, x: number, y: number) => {
     const p = new THREE.Group();
