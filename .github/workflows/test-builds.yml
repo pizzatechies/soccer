@@ -5,10 +5,16 @@ name: Test builds
 # sideloading tool with your own Apple ID. For TestFlight or the App Store see docs/publishing.md.
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac image to build on (try another if one waits a long time for a machine)
+        default: macos-latest
+        type: choice
+        options: [macos-latest, macos-15, macos-26]
 
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
