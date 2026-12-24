@@ -8,6 +8,9 @@ export interface Mode { update(dt: number): void; dispose(): void }
 export const canvas = renderer.domElement;
 canvas.id = 'view';
 document.body.prepend(canvas);
+const vignette = document.createElement('div');
+vignette.id = 'vignette';
+canvas.after(vignette);
 resize();
 addEventListener('resize', resize);
 
