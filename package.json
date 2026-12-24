@@ -2,6 +2,7 @@
   "name": "top-corner",
   "private": true,
   "version": "1.2.0",
+  "versionCode": 7,
   "type": "module",
   "scripts": {
     "dev": "vite",

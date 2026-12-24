@@ -72,7 +72,7 @@ For signed Android files, add these repository secrets (**Settings → Secrets a
 | `ANDROID_KEYALIAS_NAME` | `topcorner` |
 | `ANDROID_KEYALIAS_PASS` | Key password |
 
-Without them the workflow makes a debug APK instead (fine for testing, not for the store). The version code is the workflow's run number, so each upload to Play is higher than the last; the version name comes from the tag (`v1.2.0` → `1.2.0`).
+Without them the workflow makes a debug APK instead (fine for testing, not for the store). The version and the Android build number come from `package.json` (`version` and `versionCode`), so a local build and the workflow's build of the same version match. For each release, raise both: Google Play only takes a build number higher than the last one it saw. A tag must name the same version (`v1.2.0` for `1.2.0`), and the release notes come from the "What's new in 1.2.0" section of `docs/store/listing.md`. Only signed files are attached to the GitHub release.
 
 GitHub Pages: in **Settings → Pages**, set **Source** to **GitHub Actions** once. The privacy policy is then at `https://pizzatechies.github.io/soccer/privacy.html`, and the game itself at `https://pizzatechies.github.io/soccer/`.
 

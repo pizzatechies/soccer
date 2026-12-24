@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 
+def appPackage = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -13,8 +14,10 @@ android {
     defaultConfig {
         applicationId "com.pizzatechies.topcorner"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
-        versionName(System.getenv("VERSION_NAME") ?: "1.0.0")
+        // The version and build number come from package.json ("version", "versionCode"); the
+        // VERSION_NAME and VERSION_CODE environment variables override them, for test builds.
+        versionCode((System.getenv("VERSION_CODE") ?: appPackage.versionCode ?: 1) as int)
+        versionName(System.getenv("VERSION_NAME") ?: appPackage.version)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
