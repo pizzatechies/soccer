@@ -46,6 +46,22 @@ export function lightAt(p: THREE.Vector3) {
 
 export const mat = (c: string, o: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 
+/** Swaps an image from public/ into a texture once it has loaded; the drawn stand-in shows until then. */
+const loader = new THREE.ImageLoader();
+function photo(url: string, apply: (img: HTMLImageElement) => void) {
+  loader.load(import.meta.env.BASE_URL + url, apply, undefined, () => { /* keep the drawn texture */ });
+}
+/** A repeating texture from a loaded photo. A new texture each time: WebGL can't grow an old one's storage. */
+function photoTex(img: HTMLImageElement, rx: number, ry: number, color = true) {
+  const t = new THREE.Texture(img);
+  t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
 export function canvasTex(wd: number, ht: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
   const c = document.createElement('canvas');
   c.width = wd;
@@ -117,14 +133,28 @@ export function canvasTex(wd: number, ht: number, draw: (g: CanvasRenderingConte
   bump.colorSpace = THREE.NoColorSpace;
   bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
   bump.repeat.set((2 * HW + 2 * M) / 1.2, (LEN + 2 * M) / 1.2);
+  // Real turf (public/env/grass.jpg, about 1.6 m a tile) gives the blades their relief once it loads.
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW + 2 * M, LEN + 2 * M), mat('#ffffff', { map: tex, bumpMap: bump, bumpScale: 1.2 }));
+  photo('env/grass.jpg', img => {
+    const pm = pitch.material as THREE.MeshLambertMaterial;
+    pm.bumpMap = photoTex(img, (2 * HW + 2 * M) / 1.6, (LEN + 2 * M) / 1.6, false);
+    pm.bumpScale = 2;
+    pm.needsUpdate = true;
+    bump.dispose();
+  });
   pitch.rotation.x = -Math.PI / 2;
   // Plane's +y (canvas top) maps to -z after the rotation; canvas top is the z = 0 end, so turn it round.
   pitch.rotation.z = Math.PI;
   pitch.position.set(0, 0, MIDZ);
   pitch.receiveShadow = true;
   scene.add(pitch);
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry(300, 320), mat('#1d4a25'));
+  const apronMat = mat('#1d4a25');
+  photo('env/grass.jpg', img => {
+    apronMat.map = photoTex(img, 300 / 1.6, 320 / 1.6);
+    apronMat.color.set('#6f8a6a');
+    apronMat.needsUpdate = true;
+  });
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(300, 320), apronMat);
   apron.rotation.x = -Math.PI / 2;
   apron.position.set(0, -0.03, MIDZ);
   scene.add(apron);
@@ -188,6 +218,7 @@ function stand(len: number, x: number, z: number, rotY: number) {
   const t = crowdTex.clone();
   t.needsUpdate = true;
   t.repeat.set(len / 34, 3); // about 30 px a metre each way
+  t.userData.len = len;
   const m = mat('#ffffff', { map: t, emissive: '#202a55', emissiveIntensity: 0.25 });
   crowdMats.push(m);
   crowdTexs.push(t);
@@ -218,6 +249,16 @@ function stand(len: number, x: number, z: number, rotY: number) {
   grp.rotation.y = rotY;
   scene.add(grp);
 }
+// The photographed crowd (public/env/crowd.jpg, about 28 x 14 m of seating a tile) replaces the drawn one.
+photo('env/crowd.jpg', img => {
+  crowdMats.forEach((m, i) => {
+    const old = crowdTexs[i];
+    crowdTexs[i] = m.map = photoTex(img, old.userData.len / 28, 26 / 14);
+    old.dispose();
+    m.emissive.set('#3a4470');
+    m.needsUpdate = true;
+  });
+});
 stand(LEN + 40, -HW - 10, MIDZ, Math.PI / 2);
 stand(LEN + 40, HW + 10, MIDZ, -Math.PI / 2);
 stand(2 * HW + 40, 0, 9, Math.PI);
