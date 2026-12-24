@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { V3 } from '../core/vec';
 import { Pitch } from '../core/pitch';
 import { MatchField } from '../core/match/field';
@@ -21,27 +22,47 @@ const MIDZ = MatchField.halfwayZ;
 export const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.92;
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0b1030');
 scene.fog = new THREE.Fog('#0b1030', 120, 260);
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+// Soft reflections for the shiny things (ball, posts): a lit room, blurred.
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
 
-scene.add(new THREE.HemisphereLight('#c8d6ff', '#24401f', 1.6));
-const sun = new THREE.DirectionalLight('#ffffff', 2.2);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.bias = -0.0004;
-Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
-scene.add(sun, sun.target);
-/** Keeps the shadow-casting light over the action. */
+scene.add(new THREE.HemisphereLight('#c8d6ff', '#24401f', 0.32));
+/**
+ * The four floodlight towers, one light each. Like a real night match, everything on the pitch casts
+ * four soft shadows in a cross, one away from each tower: two clear, two faint. The towers stand at
+ * the corners.
+ */
+export const TOWERS: [number, number][] = [[-55, 20], [55, 20], [-55, -LEN - 20], [55, -LEN - 20]];
+const floods = TOWERS.map(([x, z], i) => {
+  // One diagonal pair is brighter, so two shadows read clearly and two stay faint.
+  const l = new THREE.DirectionalLight(i % 2 ? '#fff4e0' : '#f2f5ff', i === 0 || i === 3 ? 2.3 : 0.65);
+  l.castShadow = true;
+  l.shadow.mapSize.set(2048, 2048);
+  l.shadow.bias = -0.0006;
+  l.shadow.normalBias = 0.02;
+  l.shadow.radius = 1;
+  l.shadow.intensity = 1;
+  Object.assign(l.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 20, far: 200 });
+  l.position.set(x, 40, z);
+  scene.add(l, l.target);
+  return l;
+});
+/** Keeps the floodlights' shadows sharp around the action: each aims at p from its own tower. */
 export function lightAt(p: THREE.Vector3) {
-  sun.target.position.set(p.x, 0, p.z);
-  sun.position.set(p.x + 25, 60, p.z - 30);
+  floods.forEach((l, i) => {
+    const [x, z] = TOWERS[i];
+    l.target.position.set(p.x, 0, p.z);
+    l.position.set(x, 40, z);
+  });
 }
 
 export const mat = (c: string, o: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
@@ -137,8 +158,29 @@ export function canvasTex(wd: number, ht: number, draw: (g: CanvasRenderingConte
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW + 2 * M, LEN + 2 * M), mat('#ffffff', { map: tex, bumpMap: bump, bumpScale: 1.2 }));
   photo('env/grass.jpg', img => {
     const pm = pitch.material as THREE.MeshLambertMaterial;
-    pm.bumpMap = photoTex(img, (2 * HW + 2 * M) / 1.6, (LEN + 2 * M) / 1.6, false);
+    const rep = new THREE.Vector2((2 * HW + 2 * M) / 1.6, (LEN + 2 * M) / 1.6);
+    pm.bumpMap = photoTex(img, rep.x, rep.y, false);
     pm.bumpScale = 2;
+    // The photo's blades also shade the pitch colour: its brightness over its average, so the
+    // mowing stripes keep their own greens.
+    const detail = photoTex(img, 1, 1);
+    const c = document.createElement('canvas');
+    c.width = c.height = 16;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data, avg = [0, 0, 0];
+    const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) avg[k] += lin(d[i + k]) / 256;
+    pm.onBeforeCompile = (sh) => {
+      sh.uniforms.detailMap = { value: detail };
+      sh.uniforms.detailRepeat = { value: rep };
+      sh.uniforms.detailAvg = { value: new THREE.Vector3(...avg) };
+      sh.fragmentShader = 'uniform sampler2D detailMap;\nuniform vec2 detailRepeat;\nuniform vec3 detailAvg;\n' +
+        sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          const vec3 LUM = vec3(0.2126, 0.7152, 0.0722);
+          float turf = dot(texture2D(detailMap, vMapUv * detailRepeat).rgb, LUM) / dot(detailAvg, LUM);
+          diffuseColor.rgb *= mix(1.0, clamp(turf, 0.6, 1.45), 0.45);`);
+    };
     pm.needsUpdate = true;
     bump.dispose();
   });
@@ -215,29 +257,51 @@ const dotTex = canvasTex(64, 64, (g, wd) => {
 const flashes: THREE.BufferAttribute[] = [];
 function stand(len: number, x: number, z: number, rotY: number) {
   const grp = new THREE.Group();
-  const t = crowdTex.clone();
-  t.needsUpdate = true;
-  t.repeat.set(len / 34, 3); // about 30 px a metre each way
-  t.userData.len = len;
-  const m = mat('#ffffff', { map: t, emissive: '#202a55', emissiveIntensity: 0.25 });
-  crowdMats.push(m);
-  crowdTexs.push(t);
-  const tiers = new THREE.Mesh(new THREE.PlaneGeometry(len, 26), m);
-  tiers.position.set(0, 11, -6);
-  tiers.rotation.x = -0.6;
-  grp.add(tiers);
-  // Phone and camera flashes, lit when the crowd goes up.
-  const n = Math.round(len * 2.2), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * len, (Math.random() - 0.5) * 24, 0.15], i * 3);
-  const pg = new THREE.BufferGeometry();
-  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const ca = new THREE.BufferAttribute(col, 3);
-  pg.setAttribute('color', ca);
-  flashes.push(ca);
-  tiers.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.1, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.8, 14), mat('#1a2148'));
-  roof.position.set(0, 25, -14);
+  // Two tiers of fans raked at the same angle, the upper one set back behind a lit fascia.
+  const tier = (h: number, y: number, z: number) => {
+    const t = crowdTex.clone();
+    t.needsUpdate = true;
+    t.repeat.set(len / 34, h / 8.7); // about 30 px a metre each way
+    t.userData.len = len;
+    t.userData.h = h;
+    const m = mat('#ffffff', { map: t, emissive: '#202a55', emissiveIntensity: 0.25 });
+    crowdMats.push(m);
+    crowdTexs.push(t);
+    const tiers = new THREE.Mesh(new THREE.PlaneGeometry(len, h), m);
+    tiers.position.set(0, y, z);
+    tiers.rotation.x = -0.6;
+    grp.add(tiers);
+    // Phone and camera flashes, lit when the crowd goes up.
+    const n = Math.round(len * h * 0.085), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * len, (Math.random() - 0.5) * (h - 1), 0.15], i * 3);
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const ca = new THREE.BufferAttribute(col, 3);
+    pg.setAttribute('color', ca);
+    flashes.push(ca);
+    tiers.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.1, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  };
+  tier(13, 6.5, -2.5);
+  tier(12, 18.15, -10.6);
+  const ft = boardTex.clone();
+  ft.needsUpdate = true;
+  boards.push(ft);
+  ft.repeat.set(len / 45, 1);
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(len, 1.4, 1.4), mat('#0d1230', { map: ft, emissive: '#ffffff', emissiveMap: ft, emissiveIntensity: 0.45 }));
+  fascia.position.set(0, 12.45, -6.7);
+  grp.add(fascia);
+  const dark = mat('#0d1230');
+  const back = new THREE.Mesh(new THREE.BoxGeometry(len, 4.5, 0.4), dark);
+  back.position.set(0, 25, -14.6);
+  grp.add(back);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.8, 18), mat('#1a2148'));
+  roof.position.set(0, 27.4, -12);
+  roof.rotation.x = 0.06;
   grp.add(roof);
+  // A strip of lights under the roof's front edge.
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(len, 0.18, 0.5), new THREE.MeshBasicMaterial({ color: '#fff3d6' }));
+  strip.position.set(0, 26.6, -3.6);
+  grp.add(strip);
   const bt = boardTex.clone();
   bt.needsUpdate = true;
   boards.push(bt);
@@ -253,7 +317,7 @@ function stand(len: number, x: number, z: number, rotY: number) {
 photo('env/crowd.jpg', img => {
   crowdMats.forEach((m, i) => {
     const old = crowdTexs[i];
-    crowdTexs[i] = m.map = photoTex(img, old.userData.len / 28, 26 / 14);
+    crowdTexs[i] = m.map = photoTex(img, old.userData.len / 28, old.userData.h / 14);
     old.dispose();
     m.emissive.set('#3a4470');
     m.needsUpdate = true;
@@ -263,7 +327,7 @@ stand(LEN + 40, -HW - 10, MIDZ, Math.PI / 2);
 stand(LEN + 40, HW + 10, MIDZ, -Math.PI / 2);
 stand(2 * HW + 40, 0, 9, Math.PI);
 stand(2 * HW + 40, 0, -LEN - 9, 0);
-for (const [x, z] of [[-55, 20], [55, 20], [-55, -LEN - 20], [55, -LEN - 20]]) {
+for (const [x, z] of TOWERS) {
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 40, 8), mat('#2a3160'));
   pole.position.set(x, 20, z);
   scene.add(pole);
@@ -297,7 +361,9 @@ export interface NetView { lines: THREE.LineSegments; base: Float32Array; end: n
 export const nets: NetView[] = [];
 function goal(end: number) {
   const grp = new THREE.Group();
-  const white = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#555555' });
+  // Painted aluminium: white and glossy, so the floodlights catch it.
+  const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.22, metalness: 0.05, emissive: '#3a3a3a' });
+  const steel = new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.35, metalness: 0.6 });
   const post = new THREE.CylinderGeometry(PR, PR, GH + PR, 12);
   for (const x of [-GW - PR, GW + PR]) {
     const p = new THREE.Mesh(post, white);
@@ -310,17 +376,52 @@ function goal(end: number) {
   bar.position.set(0, GH + PR, PR);
   bar.castShadow = true;
   grp.add(bar);
-  // Net: back, sides and roof as line grids. Positions in the end's frame (goal mouth at z=0, net toward +z).
+  const D = Pitch.netDepth, x0 = -GW - PR, x1 = GW + PR, top = GH + PR;
+  // Steel frame behind the goal: ground bars round the net's foot and two stays from the bar's ends.
+  const tube = (a: THREE.Vector3, b: THREE.Vector3, r = 0.025) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), steel);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    m.castShadow = true;
+    grp.add(m);
+  };
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  tube(V(x0, 0.025, D), V(x1, 0.025, D));
+  tube(V(x0, 0.025, PR), V(x0, 0.025, D));
+  tube(V(x1, 0.025, PR), V(x1, 0.025, D));
+  tube(V(x0, top, PR), V(x0, 0.6, D), 0.03);
+  tube(V(x1, top, PR), V(x1, 0.6, D), 0.03);
+  tube(V(x0, 0.6, D), V(x0, 0.025, D), 0.03);
+  tube(V(x1, 0.6, D), V(x1, 0.025, D), 0.03);
+  // Net: back, sides and roof as fine line grids in the end's frame (goal mouth at z=0, net toward
+  // +z). The roof sags between the bar and the back, and the back and sides belly out a little.
   const pts: number[] = [];
-  const D = Pitch.netDepth, step = 0.25, x0 = -GW - PR, x1 = GW + PR, top = GH + PR;
-  const L = (a: number[], b: number[]) => pts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
-  for (let x = x0; x <= x1 + 1e-3; x += step) { L([x, 0, D], [x, top, D]); L([x, top, PR], [x, top, D]); }
-  for (let y = 0; y <= top + 1e-3; y += step) { L([x0, y, D], [x1, y, D]); L([x0, y, PR], [x0, y, D]); L([x1, y, PR], [x1, y, D]); }
-  for (let z = PR; z <= D + 1e-3; z += step) { L([x0, 0, z], [x0, top, z]); L([x1, 0, z], [x1, top, z]); L([x0, top, z], [x1, top, z]); }
+  const step = 0.12;
+  const bell = (t: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+  const shape = (x: number, y: number, z: number): number[] => {
+    const across = 1 - (x / x1) ** 2;
+    if (y >= top - 1e-3) y -= 0.16 * bell((z - PR) / (D - PR)) * (0.4 + 0.6 * across);
+    if (z >= D - 1e-3) z += 0.12 * bell(y / top) * across;
+    if (Math.abs(x) >= x1 - 1e-3) x += Math.sign(x) * 0.08 * bell(y / top) * bell((z - PR) / (D - PR));
+    return [x, y, z];
+  };
+  const grid = (f: (u: number, v: number) => number[], nu: number, nv: number) => {
+    const P = (i: number, j: number) => shape(...(f(i / nu, j / nv) as [number, number, number]));
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const a = P(i, j);
+      if (i < nu) pts.push(...a, ...P(i + 1, j));
+      if (j < nv) pts.push(...a, ...P(i, j + 1));
+    }
+  };
+  const nx = Math.round((x1 - x0) / step), ny = Math.round(top / step), nz = Math.round((D - PR) / step);
+  grid((u, v) => [x0 + (x1 - x0) * u, top * v, D], nx, ny);                // back
+  grid((u, v) => [x0 + (x1 - x0) * u, top, PR + (D - PR) * v], nx, nz);     // roof
+  grid((u, v) => [x0, top * v, PR + (D - PR) * u], nz, ny);                 // sides
+  grid((u, v) => [x1, top * v, PR + (D - PR) * u], nz, ny);
   const geo = new THREE.BufferGeometry();
   const arr = new Float32Array(pts);
   geo.setAttribute('position', new THREE.BufferAttribute(arr.slice(), 3));
-  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#e8eeff', transparent: true, opacity: 0.6 }));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#eef2ff', transparent: true, opacity: 0.42 }));
   grp.add(lines);
   // End 0: the frame is the world frame, mirrored by w(). End 1: rotated half a turn at z = -105.
   if (end === 0) grp.scale.x = -1;
@@ -468,6 +569,16 @@ function stripeTex(shirt: string, stripe: string) {
   return t;
 }
 
+const feetGeo = new THREE.PlaneGeometry(0.9, 0.9);
+let feetMat: THREE.MeshBasicMaterial;
+{
+  const t = canvasTex(64, 64, (g, wd) => {
+    const r = g.createRadialGradient(wd / 2, wd / 2, 0, wd / 2, wd / 2, wd / 2);
+    r.addColorStop(0, 'rgba(0,0,0,0.55)'); r.addColorStop(0.5, 'rgba(0,0,0,0.25)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, wd, wd);
+  });
+  feetMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
+}
 const HIP_Y = 0.86, THIGH = 0.43, SHIN = 0.4, UPPER_ARM = 0.3, FORE_ARM = 0.27;
 export function makeFigure(seed: number): Figure {
   const r = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
@@ -482,6 +593,12 @@ export function makeFigure(seed: number): Figure {
     parent.add(o);
     return o;
   };
+  // Where the four floodlight shadows overlap under the feet: a soft dark patch on the grass.
+  const feet = new THREE.Mesh(feetGeo, feetMat);
+  feet.rotation.x = -Math.PI / 2;
+  feet.position.y = 0.011;
+  feet.renderOrder = -1;
+  g.add(feet);
   const torso = mesh(torsoGeo, shirtMat, body);
   const collar = mesh(cached('collar', () => new THREE.TorusGeometry(0.075, 0.018, 6, 16).rotateX(Math.PI / 2)), trimMat, body, 0, 1.55, 0, false);
   collar.scale.set(1, 1, 0.9);
@@ -692,11 +809,68 @@ export function resetLimbs(f: Figure) {
 }
 
 // ====================================================================== the ball
-const ballMat = mat('#ffffff');
+// A glossy ball: the printed skin under a clear coat.
+const ballMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.5, clearcoat: 0.9, clearcoatRoughness: 0.18 });
+/**
+ * Panel layout of a classic 32-panel ball on the sphere's texture: which panel each pixel lies in,
+ * and how close it is to a seam. Pentagon centres are an icosahedron's 12 corners, hexagon centres
+ * its 20 face centres; a direction belongs to the face of the truncated icosahedron it passes
+ * through (largest dot over that face's distance from the centre).
+ */
+const BALL_W = 1024, BALL_H = 512;
+const ballPanels = (() => {
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const ico: THREE.Vector3[] = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) ico.push(new THREE.Vector3(0, a, b * phi), new THREE.Vector3(a, b * phi, 0), new THREE.Vector3(b * phi, 0, a));
+  const faces: THREE.Vector3[] = [];
+  const edge = ico[0].distanceTo(ico.reduce((m, v) => (v !== ico[0] && v.distanceTo(ico[0]) < m.distanceTo(ico[0]) ? v : m), ico[1]));
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) {
+    const near = (a: THREE.Vector3, b: THREE.Vector3) => Math.abs(a.distanceTo(b) - edge) < 1e-6;
+    if (near(ico[i], ico[j]) && near(ico[j], ico[k]) && near(ico[i], ico[k])) faces.push(ico[i].clone().add(ico[j]).add(ico[k]));
+  }
+  const centres = [...ico.map((v) => v.clone().normalize()), ...faces.map((v) => v.clone().normalize())];
+  const dist = centres.map((_, i) => (i < 12 ? 2.3274 : 2.2673)); // pentagon and hexagon in-radii, edge 1
+  const pent = new Uint8Array(BALL_W * BALL_H), seam = new Float32Array(BALL_W * BALL_H);
+  for (let py = 0; py < BALL_H; py++) {
+    const th = ((py + 0.5) / BALL_H) * Math.PI, st = Math.sin(th), ct = Math.cos(th);
+    for (let px = 0; px < BALL_W; px++) {
+      const ph = ((px + 0.5) / BALL_W) * Math.PI * 2;
+      const dx = -Math.cos(ph) * st, dy = ct, dz = Math.sin(ph) * st;
+      let b1 = -1, b2 = -1, bi = 0;
+      for (let i = 0; i < 32; i++) {
+        const c = centres[i], s = (c.x * dx + c.y * dy + c.z * dz) / dist[i];
+        if (s > b1) { b2 = b1; b1 = s; bi = i; } else if (s > b2) b2 = s;
+      }
+      const k = py * BALL_W + px;
+      pent[k] = bi < 12 ? 1 : 0;
+      seam[k] = Math.min(1, (b1 - b2) / 0.006); // 0 on a seam, 1 well inside a panel
+    }
+  }
+  return { pent, seam };
+})();
+// Recessed seams: the bump map is dark along them.
+const ballBump = canvasTex(BALL_W, BALL_H, (g, wd, ht) => {
+  const img = g.createImageData(wd, ht);
+  for (let i = 0; i < wd * ht; i++) {
+    const v = 255 * (0.35 + 0.65 * Math.sqrt(ballPanels.seam[i]));
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+});
+ballBump.colorSpace = THREE.NoColorSpace;
+ballMat.bumpMap = ballBump;
+ballMat.bumpScale = 1.5;
 export const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(Pitch.ballRadius, 28, 20), ballMat);
 ballMesh.castShadow = true;
 scene.add(ballMesh);
-const ballShadow = new THREE.Mesh(new THREE.CircleGeometry(Pitch.ballRadius * 1.2, 18), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.35, depthWrite: false }));
+// A soft dark patch right under the ball, where the floodlights can't reach.
+const contactTex = canvasTex(64, 64, (g, wd) => {
+  const r = g.createRadialGradient(wd / 2, wd / 2, 0, wd / 2, wd / 2, wd / 2);
+  r.addColorStop(0, 'rgba(0,0,0,0.85)'); r.addColorStop(0.45, 'rgba(0,0,0,0.45)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, wd, wd);
+});
+const ballShadow = new THREE.Mesh(new THREE.PlaneGeometry(Pitch.ballRadius * 3, Pitch.ballRadius * 3), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false }));
 ballShadow.rotation.x = -Math.PI / 2;
 scene.add(ballShadow);
 const glow = new THREE.PointLight('#ffb070', 0, 4);
@@ -704,26 +878,28 @@ ballMesh.add(glow);
 
 export function skinBall(skin: BallSkin) {
   ballMat.map?.dispose();
-  ballMat.map = canvasTex(512, 256, (g, wd, ht) => {
+  ballMat.map = canvasTex(BALL_W, BALL_H, (g, wd, ht) => {
     g.fillStyle = skin.primary;
     g.fillRect(0, 0, wd, ht);
     g.fillStyle = skin.secondary;
     g.strokeStyle = skin.secondary;
-    if (skin.pattern === 'panels') {
-      for (let i = 0; i < 12; i++) {
-        const x = (i % 6) * 88 + (i < 6 ? 20 : 64), y = i < 6 ? 70 : 186;
-        g.beginPath();
-        for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; g.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); }
-        g.fill();
-      }
-    } else if (skin.pattern === 'stripes') {
-      for (let i = 0; i < 8; i++) g.fillRect(i * 64, 0, 26, ht);
+    if (skin.pattern === 'stripes') {
+      for (let i = 0; i < 8; i++) g.fillRect(i * 128, 0, 52, ht);
     } else if (skin.pattern === 'spots') {
-      for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((i * 97) % wd, (i * 53) % ht, 12 + (i % 3) * 6, 0, Math.PI * 2); g.fill(); }
-    } else {
-      g.lineWidth = 14;
-      for (let i = 0; i < 6; i++) { g.beginPath(); for (let x = 0; x <= wd; x += 8) g.lineTo(x, i * 46 + Math.sin(x / 40 + i) * 22); g.stroke(); }
+      for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((i * 194) % wd, (i * 106) % ht, 24 + (i % 3) * 12, 0, Math.PI * 2); g.fill(); }
+    } else if (skin.pattern !== 'panels') {
+      g.lineWidth = 28;
+      for (let i = 0; i < 6; i++) { g.beginPath(); for (let x = 0; x <= wd; x += 8) g.lineTo(x, i * 92 + Math.sin(x / 80 + i) * 44); g.stroke(); }
     }
+    // The panels: the classic pattern colours the pentagons; every skin gets the stitched seams.
+    const img = g.getImageData(0, 0, wd, ht), d = img.data, hx = new THREE.Color(skin.secondary).getHex();
+    const sec = { r: (hx >> 16) / 255, g: ((hx >> 8) & 255) / 255, b: (hx & 255) / 255 };
+    for (let i = 0; i < wd * ht; i++) {
+      if (skin.pattern === 'panels' && ballPanels.pent[i]) { d[i * 4] = sec.r * 255; d[i * 4 + 1] = sec.g * 255; d[i * 4 + 2] = sec.b * 255; }
+      const k = 0.55 + 0.45 * Math.min(1, ballPanels.seam[i] * 1.4);
+      d[i * 4] *= k; d[i * 4 + 1] *= k; d[i * 4 + 2] *= k;
+    }
+    g.putImageData(img, 0, 0);
   });
   ballMat.emissive.set(skin.glow ? skin.secondary : '#000000');
   ballMat.emissiveIntensity = skin.glow ? 0.35 : 0;
@@ -786,7 +962,7 @@ export function drawBall(p: V3, v: V3, dt: number, spinY = 0) {
   ballShadow.position.set(ballMesh.position.x, 0.012, ballMesh.position.z);
   const s = 1 + p.y * 0.3;
   ballShadow.scale.setScalar(s);
-  (ballShadow.material as THREE.MeshBasicMaterial).opacity = 0.38 / s;
+  (ballShadow.material as THREE.MeshBasicMaterial).opacity = Math.min(1, 0.85 / s);
   updateTrail(dt, Math.hypot(v.x, v.y, v.z));
   return tmp.copy(ballMesh.position);
 }
