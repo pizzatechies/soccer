@@ -430,15 +430,42 @@ const bootGeo = cached('boot', () => { const g = new THREE.CapsuleGeometry(0.048
 const soleGeo = cached('sole', () => new THREE.BoxGeometry(0.1, 0.02, 0.25));
 const bootMat = mat('#16181f'), soleMat = mat('#e8e8e8');
 
-function numberBack(n: number, ink: string) {
+function numberBack(n: number, ink: string, outline = '') {
   return canvasTex(128, 128, (g, wd, ht) => {
     g.clearRect(0, 0, wd, ht);
-    g.fillStyle = ink;
     g.font = '800 84px "Barlow Condensed", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    if (outline) {
+      // On a striped shirt the number gets an outline so it reads across the stripes.
+      g.lineWidth = 10;
+      g.lineJoin = 'round';
+      g.strokeStyle = outline;
+      g.strokeText(String(n), wd / 2, ht / 2 + 4);
+    }
+    g.fillStyle = ink;
     g.fillText(String(n), wd / 2, ht / 2 + 4);
   });
+}
+
+/** Vertical stripes for a shirt: the shirt colour with bands of the stripe colour, about nine round the body. */
+const stripeTexs = new Map<string, THREE.Texture>();
+function stripeTex(shirt: string, stripe: string) {
+  const key = shirt + stripe;
+  let t = stripeTexs.get(key);
+  if (!t) {
+    t = canvasTex(64, 4, (g, wd, ht) => {
+      g.fillStyle = shirt;
+      g.fillRect(0, 0, wd, ht);
+      g.fillStyle = stripe;
+      g.fillRect(wd / 2, 0, wd / 2, ht);
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(9, 1);
+    t.magFilter = THREE.LinearFilter;
+    stripeTexs.set(key, t);
+  }
+  return t;
 }
 
 const HIP_Y = 0.86, THIGH = 0.43, SHIN = 0.4, UPPER_ARM = 0.3, FORE_ARM = 0.27;
@@ -531,15 +558,17 @@ export function makeFigure(seed: number): Figure {
 }
 
 let numberPlanes = new WeakMap<Figure, THREE.Mesh>();
-export function dressFigure(f: Figure, shirt: string, shorts: string, trim: string, number = 0) {
-  f.shirtMat.color.set(shirt);
+export function dressFigure(f: Figure, shirt: string, shorts: string, trim: string, number = 0, stripes = '') {
+  f.shirtMat.color.set(stripes ? '#ffffff' : shirt);
+  f.shirtMat.map = stripes ? stripeTex(shirt, stripes) : null;
+  f.shirtMat.needsUpdate = true;
   f.shortsMat.color.set(shorts);
   f.trimMat.color.set(trim);
   let plane = numberPlanes.get(f);
   if (number > 0) {
     const ink = luminance(shirt) > 0.55 ? '#141a33' : '#ffffff';
     f.numberTex?.dispose();
-    f.numberTex = numberBack(number, ink);
+    f.numberTex = numberBack(number, stripes ? (luminance(shirt) > 0.55 ? '#141a33' : '#ffffff') : ink, stripes ? shirt : '');
     if (!plane) {
       plane = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ transparent: true }));
       plane.position.set(0, 1.24, -0.152);

@@ -12,8 +12,8 @@ import {
 import { sfx } from './audio';
 
 export interface Kits {
-  taker: { shirt: string; shorts: string; trim: string; number: number };
-  wall: { shirt: string; shorts: string; trim: string };
+  taker: { shirt: string; shorts: string; trim: string; number: number; stripes?: string };
+  wall: { shirt: string; shorts: string; trim: string; stripes?: string };
   keeper: { shirt: string; shorts: string; trim: string };
 }
 
@@ -75,9 +75,9 @@ export class FreeKickScene {
     const n = 1 + setup.wall.length + (setup.keeper ? 1 : 0);
     const figs = figures(n);
     this.taker = figs[0];
-    dressFigure(this.taker, kits.taker.shirt, kits.taker.shorts, kits.taker.trim, kits.taker.number);
+    dressFigure(this.taker, kits.taker.shirt, kits.taker.shorts, kits.taker.trim, kits.taker.number, kits.taker.stripes);
     this.wall = figs.slice(1, 1 + setup.wall.length);
-    for (const f of this.wall) dressFigure(f, kits.wall.shirt, kits.wall.shorts, kits.wall.trim, 0);
+    for (const f of this.wall) dressFigure(f, kits.wall.shirt, kits.wall.shorts, kits.wall.trim, 0, kits.wall.stripes);
     this.keeper = setup.keeper ? figs[n - 1] : null;
     if (this.keeper) {
       dressFigure(this.keeper, kits.keeper.shirt, kits.keeper.shorts, kits.keeper.trim, 1);

@@ -59,8 +59,9 @@ export const hint = (() => {
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
-export function shirt(kit: string, trim: string, label = '') {
-  const s = h('span', { class: 'shirt', style: `background:${kit};border-top-color:${trim};color:${trim}` }, label);
+export function shirt(kit: string, trim: string, label = '', stripes = '') {
+  const bg = stripes ? `repeating-linear-gradient(90deg,${kit} 0 4px,${stripes} 4px 8px)` : kit;
+  const s = h('span', { class: 'shirt', style: `background:${bg};border-top-color:${trim};color:${trim};text-shadow:${stripes ? `0 0 3px ${kit}` : 'none'}` }, label);
   return s;
 }
 

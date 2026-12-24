@@ -21,7 +21,7 @@ Everything stays on the device and works offline.
 {
   "title": "My league",
   "clubs": [
-    { "id": "HBC", "name": "Bayside United", "code": "BAY", "kit": "#2F6BFF", "trim": "#FFD23F", "shorts": "#1B1F3B", "keeper": "#3BD16F", "rating": 0.86 },
+    { "id": "HBC", "name": "Bayside United", "code": "BAY", "kit": "#2F6BFF", "trim": "#FFD23F", "shorts": "#1B1F3B", "stripes": "#F4F6F0", "keeper": "#3BD16F", "rating": 0.86 },
     { "id": "RED", "name": "Millbrook Town", "code": "MBT" }
   ],
   "playerNames": ["Sam Okafor", "Lee Marsh", "Dani Rocha"],
@@ -40,6 +40,7 @@ Every field is optional. Anything left out keeps its current value.
 | `name` | Up to 24 characters. |
 | `code` | The scoreboard code: 2 to 4 letters or digits. |
 | `kit`, `trim`, `shorts`, `keeper` | Colours as `#RRGGBB`: the shirt, the shirt's trim and numbers, the shorts, and the keeper's shirt. If two sides' shirts look alike in a match, the away side changes. |
+| `stripes` | The colour of vertical stripes on the shirt, as `#RRGGBB`. `""` or `"none"` makes the shirt plain. Left out, the shirt stays as it is. An away side whose shirt clashes changes to a plain kit. Built-in striped sides: Redcliffe (RED), Kingsmere (KGM), Westholme (WHW) and Port Ellery (PTE). |
 | `rating` | Strength from 0.5 (weak) to 1.05 (very strong). Built-in clubs range from 0.58 to 1. |
 | `playerNames` | Names the transfer market (and a new squad) pick from, up to 2000. Without it, names are made up. |
 | `squad` | Your club's players for a **new** career: 14 to 18 players, enough for a 4-4-2 (at least 1 GK, 4 DEF, 4 MID and 2 FWD). `position` is GK, DEF, MID or FWD. `overall` is 45 to 95, and `age` is 17 to 38. A squad that can't field a team is ignored. A career already under way keeps its squad. |

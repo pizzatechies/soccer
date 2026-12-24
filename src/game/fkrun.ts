@@ -30,8 +30,8 @@ export class FreeKickRun implements Mode {
     const home = Clubs.home;
     const opp = Clubs.opponents[this.rng.int(0, Clubs.opponents.length)];
     this.kits = {
-      taker: { shirt: home.kit, shorts: home.shorts, trim: home.trim, number: 10 },
-      wall: { shirt: opp.kit, shorts: opp.shorts, trim: opp.trim },
+      taker: { shirt: home.kit, shorts: home.shorts, trim: home.trim, number: 10, stripes: home.stripes },
+      wall: { shirt: opp.kit, shorts: opp.shorts, trim: opp.trim, stripes: opp.stripes },
       keeper: { shirt: opp.keeperKit, shorts: '#1b1f3b', trim: '#ffffff' },
     };
     skinBall(BallCatalog.get(save.equipped));

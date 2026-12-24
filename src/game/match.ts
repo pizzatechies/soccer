@@ -26,9 +26,10 @@ export interface MatchResult { goalsFor: number; goalsAgainst: number; sim: Matc
 function awayKit(home: Club, away: Club) {
   const a = new THREE.Color(home.kit), b = new THREE.Color(away.kit);
   const d = Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b);
-  if (d > 0.6) return { shirt: away.kit, shorts: away.shorts, trim: away.trim };
+  if (d > 0.6) return { shirt: away.kit, shorts: away.shorts, trim: away.trim, stripes: away.stripes };
+  // Change kit: plain, in the trim colour.
   const shirt = luminance(away.trim) > 0.6 && luminance(home.kit) > 0.6 ? '#1b1f3b' : away.trim;
-  return { shirt, shorts: away.kit, trim: away.kit };
+  return { shirt, shorts: away.kit, trim: away.kit, stripes: '' };
 }
 
 // ================================================================== controls
@@ -193,8 +194,8 @@ export class MatchView implements Mode {
     for (const p of this.sim.players) {
       const f = this.figs[p.id];
       if (p.isKeeper) dressFigure(f, p.team === 0 ? home.keeperKit : away.keeperKit, '#1b1f3b', '#ffffff', p.number);
-      else if (p.team === 0) dressFigure(f, home.kit, home.shorts, home.trim, p.number);
-      else dressFigure(f, ak.shirt, ak.shorts, ak.trim, p.number);
+      else if (p.team === 0) dressFigure(f, home.kit, home.shorts, home.trim, p.number, home.stripes);
+      else dressFigure(f, ak.shirt, ak.shorts, ak.trim, p.number, ak.stripes);
     }
   }
 
@@ -358,7 +359,7 @@ export class MatchView implements Mode {
     hint(sp.kind === 'penalty' ? 'Penalty! Swipe to shoot.' : 'Free kick! Swipe to curl it over the wall.');
     banner(sp.kind === 'penalty' ? 'PENALTY' : 'FREE KICK', '', 1000);
     this.setPiece = new FreeKickScene(setup, {
-      taker: { shirt: home.kit, shorts: home.shorts, trim: home.trim, number: taker?.number ?? 10 },
+      taker: { shirt: home.kit, shorts: home.shorts, trim: home.trim, number: taker?.number ?? 10, stripes: home.stripes },
       wall: ak,
       keeper: { shirt: opp.keeperKit, shorts: '#1b1f3b', trim: '#ffffff' },
     }, (r) => this.setPieceDone(r), canvas);

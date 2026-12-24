@@ -6,6 +6,8 @@ export const POSITIONS = ['GK', 'DEF', 'MID', 'FWD'] as const;
 export interface ClubEntry {
   id: string; name?: string | null; code?: string | null; kit?: string | null; trim?: string | null;
   shorts?: string | null; keeper?: string | null; rating?: number;
+  /** Stripe colour; '' for a plain shirt. Left out keeps the current shirt; null means it was unusable. */
+  stripes?: string | null;
 }
 /** One player of a starting squad. position is GK, DEF, MID or FWD. */
 export interface SquadEntry { name: string; position: string; overall: number; age: number }
@@ -62,9 +64,14 @@ export const TeamPacks = {
           kit: TeamPacks.colour(str(e.kit)), trim: TeamPacks.colour(str(e.trim)),
           shorts: TeamPacks.colour(str(e.shorts)), keeper: TeamPacks.colour(str(e.keeper)), rating,
         };
+        if (e.stripes !== undefined) {
+          const raw = str(e.stripes)?.trim() ?? null;
+          c.stripes = raw === '' || raw?.toLowerCase() === 'none' ? '' : TeamPacks.colour(raw);
+        }
         if (str(e.code)?.trim() && !c.code) problems?.push('bad code for ' + id);
         const bad = (r: unknown, v: string | null | undefined) => !!str(r)?.trim() && !v;
-        if (bad(e.kit, c.kit) || bad(e.trim, c.trim) || bad(e.shorts, c.shorts) || bad(e.keeper, c.keeper)) problems?.push('bad colour for ' + id);
+        if (bad(e.kit, c.kit) || bad(e.trim, c.trim) || bad(e.shorts, c.shorts) || bad(e.keeper, c.keeper)
+          || (e.stripes !== undefined && c.stripes === null)) problems?.push('bad colour for ' + id);
         clean.clubs.push(c);
       }
     }
@@ -143,6 +150,7 @@ export const TeamPacks = {
         if (e.trim) c.trim = e.trim;
         if (e.shorts) c.shorts = e.shorts;
         if (e.keeper) c.keeperKit = e.keeper;
+        if (typeof e.stripes === 'string') c.stripes = e.stripes;
         if (e.rating && e.rating > 0) c.rating = e.rating;
       }
       if (pack.playerNames.length) TeamPacks.namePool = pack.playerNames;
@@ -161,7 +169,7 @@ export const TeamPacks = {
     const pack = emptyPack();
     pack.title = TeamPacks.title;
     for (const c of Clubs.league)
-      pack.clubs.push({ id: c.id, name: c.name, code: c.short, kit: c.kit, trim: c.trim, shorts: c.shorts, keeper: c.keeperKit, rating: Math.round(c.rating * 100) / 100 });
+      pack.clubs.push({ id: c.id, name: c.name, code: c.short, kit: c.kit, trim: c.trim, shorts: c.shorts, stripes: c.stripes, keeper: c.keeperKit, rating: Math.round(c.rating * 100) / 100 });
     if (TeamPacks.namePool) pack.playerNames.push(...TeamPacks.namePool);
     if (TeamPacks.squad) pack.squad.push(...TeamPacks.squad);
     return pack;

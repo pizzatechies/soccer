@@ -282,6 +282,25 @@ describe('Team packs', () => {
     expect(TeamPacks.clean('junk').clubs).toEqual([]);
   });
 
+  it('adds, removes and checks shirt stripes', () => {
+    const red = Clubs.byId('RED')!, hbc = Clubs.byId('HBC')!;
+    expect(red.stripes).toBe('#FFFFFF');
+    expect(hbc.stripes).toBe('');
+    TeamPacks.apply({ clubs: [{ id: 'HBC', stripes: 'ffd23f' }, { id: 'RED', stripes: '' }] });
+    expect([hbc.stripes, red.stripes]).toEqual(['#FFD23F', '']);
+    TeamPacks.apply({ clubs: [{ id: 'RED', stripes: 'none' }, { id: 'HBC' }] });
+    expect([red.stripes, hbc.stripes]).toEqual(['', '']);
+    const problems: string[] = [];
+    const p = TeamPacks.clean({ clubs: [{ id: 'RED', stripes: 'tartan' }, { id: 'HBC', stripes: 7 }] }, problems);
+    expect(p.clubs.map((c) => c.stripes)).toEqual([null, null]);
+    expect(problems).toEqual(['bad colour for RED', 'bad colour for HBC']);
+    TeamPacks.reset();
+    expect(red.stripes).toBe('#FFFFFF');
+    const out = TeamPacks.exportPack().clubs;
+    expect(out.find((c) => c.id === 'RED')!.stripes).toBe('#FFFFFF');
+    expect(out.find((c) => c.id === 'HBC')!.stripes).toBe('');
+  });
+
   it('uses a file squad and name pool for a new career', () => {
     const squad = [
       ...['G1', 'G2'].map((name) => ({ name, position: 'GK', overall: 70, age: 25 })),

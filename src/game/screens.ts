@@ -22,7 +22,7 @@ function lengthPicker(redraw: () => void) {
 }
 
 function clubLine(c: Club) {
-  return h('span', { class: 'row', style: 'justify-content:flex-start;gap:8px;flex-wrap:nowrap' }, shirt(c.kit, c.trim, c.short), c.name);
+  return h('span', { class: 'row', style: 'justify-content:flex-start;gap:8px;flex-wrap:nowrap' }, shirt(c.kit, c.trim, c.short, c.stripes), c.name);
 }
 
 // ================================================================== quick match
@@ -313,9 +313,14 @@ function editClub(id: string) {
   const code = h('input', { value: c.short, maxlength: 3, style: 'width:80px;text-transform:uppercase' });
   const colour = (v: string) => h('input', { type: 'color', value: v });
   const kit = colour(c.kit), trim = colour(c.trim), shorts = colour(c.shorts), keeper = colour(c.keeperKit);
+  // Stripes: a tick to turn them on, and their colour.
+  const striped = h('input', { type: 'checkbox', checked: !!c.stripes, style: 'width:24px;height:24px' }) as HTMLInputElement;
+  const stripes = colour(c.stripes || c.trim);
+  stripes.style.visibility = c.stripes ? 'visible' : 'hidden';
+  striped.addEventListener('change', () => { stripes.style.visibility = striped.checked ? 'visible' : 'hidden'; });
   const field = (label: string, input: HTMLElement) => h('label', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'dim' }, label), input);
   const saveIt = () => {
-    const entry = { id, name: name.value, code: code.value.toUpperCase(), kit: kit.value, trim: trim.value, shorts: shorts.value, keeper: keeper.value };
+    const entry = { id, name: name.value, code: code.value.toUpperCase(), kit: kit.value, trim: trim.value, shorts: shorts.value, keeper: keeper.value, stripes: striped.checked ? stripes.value : '' };
     const pack: TeamPack = loadPack() ?? { version: 1, title: null, clubs: [], playerNames: [], squad: [] };
     pack.clubs = pack.clubs.filter((e) => e.id !== id);
     pack.clubs.push(entry);
@@ -329,7 +334,7 @@ function editClub(id: string) {
   show(h('div', { class: 'screen' },
     h('h2', null, 'Edit club'),
     h('div', { class: 'panel', style: 'max-width:420px;display:flex;flex-direction:column;gap:10px' },
-      field('Name', name), field('Code', code), field('Shirt', kit), field('Trim', trim), field('Shorts', shorts), field('Keeper', keeper),
+      field('Name', name), field('Code', code), field('Shirt', kit), field('Stripes', h('span', { class: 'row', style: 'gap:8px;flex-wrap:nowrap' }, stripes, striped)), field('Trim', trim), field('Shorts', shorts), field('Keeper', keeper),
       h('p', { class: 'dim', style: 'font-size:13px;margin:0' }, `Original: ${def.name} (${def.short})`)),
     h('div', { class: 'row' },
       h('button', { onclick: saveIt }, 'Save'),
