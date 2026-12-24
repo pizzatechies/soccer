@@ -71,6 +71,20 @@ No ads. Nothing to buy. No account. Plays completely offline.
 
 **Contact email:** both stores require one. Use the studio's support address; it isn't stored in this repository because the repository is public.
 
+## What's new in 1.2.0
+
+For Google Play's release notes (500 characters at most) and the App Store's "What's New":
+
+```
+A whole new look.
+- New players: faces that blink, grin and shout after a goal, five hairstyles and beards, real kits with collars, ribbed socks and studded boots.
+- A new stadium: tiered stands with a real crowd, real turf, floodlights that cast shadows, steel goal frames and a glossy match ball.
+- Striped kits for clubs that wear them.
+- Faster on phones: matches draw far less at once.
+```
+
+Version 1.2.0: Android version code 7, iOS build 7.
+
 ## Content rating (Google Play IARC questionnaire, and the App Store age rating)
 
 - Category: Game.
