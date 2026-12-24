@@ -10,7 +10,7 @@ on:
         description: Mac image to build on (try another if one waits a long time for a machine)
         default: macos-latest
         type: choice
-        options: [macos-latest, macos-15, macos-26]
+        options: [macos-latest, macos-15, macos-26, macos-15-intel]
 
 jobs:
   ios:
