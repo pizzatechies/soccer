@@ -17,14 +17,30 @@ const goLandscape = () => {
 };
 addEventListener('pointerdown', goLandscape, { once: true });
 
-// Startup splash: "Powered by Pizza Technologies", then the menu.
+// Startup splash: "Powered by Pizza Technologies", then the menu. It counts its time from when its
+// picture is showing, so a slow start doesn't eat into it.
 const splash = document.getElementById('splash');
+const splashImg = splash?.querySelector('img');
+const splashShown = new Promise<void>((shown) => {
+  if (!splashImg || splashImg.complete) return shown();
+  splashImg.addEventListener('load', () => shown(), { once: true });
+  splashImg.addEventListener('error', () => shown(), { once: true });
+});
+// Inside the app, the phone's own launch screen shows the same logo while the app starts; it hands
+// over to this splash as soon as its picture is ready, so there's no blank moment between them.
+void (async () => {
+  const { Capacitor } = await import('@capacitor/core');
+  if (!Capacitor.isNativePlatform()) return;
+  const { SplashScreen } = await import('@capacitor/splash-screen');
+  await splashShown;
+  await SplashScreen.hide({ fadeOutDuration: 250 });
+})().catch(() => {});
 mainMenu();
 if (splash) {
-  setTimeout(() => {
+  void splashShown.then(() => setTimeout(() => {
     splash.classList.add('out');
     setTimeout(() => splash.remove(), 600);
-  }, 1800);
+  }, 1800));
 }
 
 // Inside the Android app: full screen, kept awake by play, and the back button goes to the menu.

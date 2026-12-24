@@ -17,6 +17,7 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/screen-orientation": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.3",
     "@capacitor/status-bar": "^9.0.2",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
