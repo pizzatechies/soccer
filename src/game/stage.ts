@@ -48,7 +48,7 @@ const LAMP_Y = 32;
 const floods = TOWERS.map(([x, z], i) => {
   // One diagonal pair is brighter, so two shadows read clearly and two stay faint.
   const l = new THREE.DirectionalLight(i % 2 ? '#fff4e0' : '#f2f5ff', i === 0 || i === 3 ? 2.3 : 0.65);
-  l.castShadow = true;
+  l.castShadow = i === 0 || i === 3; // the dim pair only fills in: no shadow maps to draw
   l.shadow.mapSize.set(2048, 2048);
   l.shadow.bias = -0.0006;
   l.shadow.normalBias = 0.02;
@@ -653,6 +653,30 @@ let feetMat: THREE.MeshBasicMaterial;
   });
   feetMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
 }
+// Body parts modelled in Blender (tools/blender/build_player.py): each is drawn in its joint's frame, so
+// once public/models/player.glb loads its shapes replace the built-in ones on every figure, old and new.
+const modelGeo = new Map<string, THREE.BufferGeometry>();
+const partMeshes = new Map<string, THREE.Mesh[]>();
+function part(key: string, o: THREE.Mesh) {
+  let list = partMeshes.get(key);
+  if (!list) partMeshes.set(key, (list = []));
+  list.push(o);
+  fitPart(key, o);
+  return o;
+}
+function fitPart(key: string, o: THREE.Mesh) {
+  if (key === 'Tuft') { o.visible = !modelGeo.has('Hair0'); return; }
+  const geo = modelGeo.get(key);
+  if (!geo) return;
+  o.geometry = geo;
+  o.position.set(0, 0, 0);
+}
+loading.push(new Promise((done) => new GLTFLoader().load(import.meta.env.BASE_URL + 'models/player.glb', (gltf) => {
+  gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) modelGeo.set(o.name, (o as THREE.Mesh).geometry); });
+  for (const [key, list] of partMeshes) for (const o of list) fitPart(key, o);
+  done();
+}, undefined, (e) => { console.warn('player model not loaded; keeping the built-in shapes', e); done(); })));
+
 const HIP_Y = 0.86, THIGH = 0.43, SHIN = 0.4, UPPER_ARM = 0.3, FORE_ARM = 0.27;
 export function makeFigure(seed: number): Figure {
   const r = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
@@ -673,30 +697,30 @@ export function makeFigure(seed: number): Figure {
   feet.position.y = 0.011;
   feet.renderOrder = -1;
   g.add(feet);
-  const torso = mesh(torsoGeo, shirtMat, body);
+  const torso = part('Torso', mesh(torsoGeo, shirtMat, body));
   const collar = mesh(cached('collar', () => new THREE.TorusGeometry(0.075, 0.018, 6, 16).rotateX(Math.PI / 2)), trimMat, body, 0, 1.55, 0, false);
   collar.scale.set(1, 1, 0.9);
-  mesh(shortsGeo, shortsMat, body);
+  part('Shorts', mesh(shortsGeo, shortsMat, body));
   mesh(seg(0.055, 0.05, 0.12), skin, body, 0, 1.64);
   const head = new THREE.Group();
   head.position.y = 1.62 + 0.124 * HEAD_SCALE * 0.9;
   head.scale.setScalar(HEAD_SCALE);
   body.add(head);
-  mesh(headGeo, skin, head);
+  part('Head', mesh(headGeo, skin, head));
   const hairMat = mat(hairs[Math.floor(r(2) * hairs.length)]);
   const style = Math.floor(r(4) * 4); // 0 quiff, 1 curls, 2 short, 3 shaved
-  if (style < 3) mesh(hairGeos[style === 2 ? 2 : style], hairMat, head, 0, 0.004, -0.004);
+  if (style < 3) part(`Hair${style}`, mesh(hairGeos[style], hairMat, head, 0, 0.004, -0.004));
   if (style === 0) {
     // A swept-up quiff over the forehead, like the reference art.
     for (const [x, y, z, s] of [[0, 0.135, 0.06, 1.25], [-0.045, 0.125, 0.045, 1], [0.045, 0.125, 0.045, 1], [0, 0.145, 0.005, 1.2], [-0.04, 0.13, -0.035, 1], [0.04, 0.128, -0.04, 0.95], [0, 0.125, -0.07, 1]]) {
-      const t = mesh(tuftGeo, hairMat, head, x, y, z, false);
+      const t = part('Tuft', mesh(tuftGeo, hairMat, head, x, y, z, false));
       t.scale.setScalar(s);
       t.rotation.x = -0.5;
     }
   } else if (style === 1) {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2, rr = 0.045 + (i % 2) * 0.035;
-      const t = mesh(tuftGeo, hairMat, head, Math.cos(a) * rr, 0.13 - (i % 2) * 0.02, Math.sin(a) * rr - 0.01, false);
+      const t = part('Tuft', mesh(tuftGeo, hairMat, head, Math.cos(a) * rr, 0.13 - (i % 2) * 0.02, Math.sin(a) * rr - 0.01, false));
       t.scale.setScalar(0.75);
     }
   }
@@ -721,23 +745,23 @@ export function makeFigure(seed: number): Figure {
   };
   const legs = [-1, 1].map((side) => {
     const hip = limb(body, side * 0.1, HIP_Y);
-    mesh(seg(0.1, 0.09, 0.2), shortsMat, hip);           // shorts leg
+    part('ShortsLeg', mesh(seg(0.1, 0.09, 0.2), shortsMat, hip)); // shorts leg
     mesh(seg(0.088, 0.065, THIGH), skin, hip);                      // thigh
     const knee = limb(hip, 0, -THIGH);
     mesh(seg(0.066, 0.05, SHIN), skin, knee);                       // shin
     mesh(seg(0.071, 0.056, SHIN * 0.75), trimMat, knee, 0, -SHIN * 0.2); // sock
     const foot = limb(knee, 0, -SHIN);
-    mesh(bootGeo, bootMat, foot, 0, -0.028, 0.045);
-    mesh(soleGeo, soleMat, foot, 0, -0.072, 0.045, false);
+    part('Boot', mesh(bootGeo, bootMat, foot, 0, -0.028, 0.045));
+    part('Sole', mesh(soleGeo, soleMat, foot, 0, -0.072, 0.045, false));
     return [hip, knee];
   });
   const arms = [-1, 1].map((side) => {
     const sh = limb(body, side * 0.205, 1.45);
-    mesh(seg(0.064, 0.056, 0.15), sleeveMat, sh);           // sleeve
+    part('Sleeve', mesh(seg(0.064, 0.056, 0.15), sleeveMat, sh)); // sleeve
     mesh(seg(0.052, 0.042, UPPER_ARM), skin, sh);
     const el = limb(sh, 0, -UPPER_ARM);
     mesh(seg(0.042, 0.033, FORE_ARM), skin, el);
-    mesh(handGeo, skin, el, 0, -FORE_ARM - 0.03, 0);
+    part('Hand', mesh(handGeo, skin, el, 0, -FORE_ARM - 0.03, 0));
     return [sh, el];
   });
   scene.add(g);
