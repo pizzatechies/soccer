@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { V3 } from '../core/vec';
 import { Pitch } from '../core/pitch';
 import { MatchField } from '../core/match/field';
@@ -41,7 +42,9 @@ scene.add(new THREE.HemisphereLight('#c8d6ff', '#24401f', 0.32));
  * four soft shadows in a cross, one away from each tower: two clear, two faint. The towers stand at
  * the corners.
  */
-export const TOWERS: [number, number][] = [[-55, 20], [55, 20], [-55, -LEN - 20], [55, -LEN - 20]];
+export const TOWERS: [number, number][] = [[-44.87, 9.87], [44.87, 9.87], [-44.87, -114.87], [44.87, -114.87]];
+/** Height of the floodlight banks on the roof corners (tools/blender/build_stadium.py prints them). */
+const LAMP_Y = 32;
 const floods = TOWERS.map(([x, z], i) => {
   // One diagonal pair is brighter, so two shadows read clearly and two stay faint.
   const l = new THREE.DirectionalLight(i % 2 ? '#fff4e0' : '#f2f5ff', i === 0 || i === 3 ? 2.3 : 0.65);
@@ -52,7 +55,7 @@ const floods = TOWERS.map(([x, z], i) => {
   l.shadow.radius = 1;
   l.shadow.intensity = 1;
   Object.assign(l.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 20, far: 200 });
-  l.position.set(x, 40, z);
+  l.position.set(x, LAMP_Y, z);
   scene.add(l, l.target);
   return l;
 });
@@ -61,7 +64,7 @@ export function lightAt(p: THREE.Vector3) {
   floods.forEach((l, i) => {
     const [x, z] = TOWERS[i];
     l.target.position.set(p.x, 0, p.z);
-    l.position.set(x, 40, z);
+    l.position.set(x, LAMP_Y, z);
   });
 }
 
@@ -69,8 +72,13 @@ export const mat = (c: string, o: THREE.MeshLambertMaterialParameters = {}) => n
 
 /** Swaps an image from public/ into a texture once it has loaded; the drawn stand-in shows until then. */
 const loader = new THREE.ImageLoader();
+const loading: Promise<void>[] = [];
 function photo(url: string, apply: (img: HTMLImageElement) => void) {
-  loader.load(import.meta.env.BASE_URL + url, apply, undefined, () => { /* keep the drawn texture */ });
+  loading.push(new Promise((done) => loader.load(import.meta.env.BASE_URL + url, (img) => { apply(img); done(); }, undefined, () => done() /* keep the drawn texture */)));
+}
+/** Resolves once the stadium's photos and model have loaded (or failed and kept their drawn stand-ins). */
+export function stageReady() {
+  return Promise.all(loading);
 }
 /** A repeating texture from a loaded photo. A new texture each time: WebGL can't grow an old one's storage. */
 function photoTex(img: HTMLImageElement, rx: number, ry: number, color = true) {
@@ -255,6 +263,10 @@ const dotTex = canvasTex(64, 64, (g, wd) => {
   g.fillStyle = r; g.fillRect(0, 0, wd, wd);
 });
 const flashes: THREE.BufferAttribute[] = [];
+/** The drawn stands and poles: shown until the Blender-built bowl (public/models/stadium.glb) loads. */
+const fallback = new THREE.Group();
+scene.add(fallback);
+let crowdImg: HTMLImageElement | null = null;
 function stand(len: number, x: number, z: number, rotY: number) {
   const grp = new THREE.Group();
   // Two tiers of fans raked at the same angle, the upper one set back behind a lit fascia.
@@ -308,16 +320,25 @@ function stand(len: number, x: number, z: number, rotY: number) {
   bt.repeat.set(len / 60, 1);
   const board = new THREE.Mesh(new THREE.BoxGeometry(len, 1, 0.2), mat('#ffffff', { map: bt, emissive: '#ffffff', emissiveMap: bt, emissiveIntensity: 0.6 }));
   board.position.set(0, 0.5, 3);
-  grp.add(board);
+  // The boards stay when the Blender bowl replaces the drawn stands.
+  const boardGrp = new THREE.Group();
+  boardGrp.position.set(x, 0, z);
+  boardGrp.rotation.y = rotY;
+  boardGrp.add(board);
+  scene.add(boardGrp);
   grp.position.set(x, 0, z);
   grp.rotation.y = rotY;
-  scene.add(grp);
+  fallback.add(grp);
 }
 // The photographed crowd (public/env/crowd.jpg, about 28 x 14 m of seating a tile) replaces the drawn one.
 photo('env/crowd.jpg', img => {
+  crowdImg = img;
   crowdMats.forEach((m, i) => {
     const old = crowdTexs[i];
-    crowdTexs[i] = m.map = photoTex(img, old.userData.len / 28, old.userData.h / 14);
+    const t = photoTex(img, old.userData.len / 28, old.userData.h / 14);
+    t.userData = old.userData;
+    t.flipY = !old.userData.gltf;
+    crowdTexs[i] = m.map = t;
     old.dispose();
     m.emissive.set('#3a4470');
     m.needsUpdate = true;
@@ -328,18 +349,71 @@ stand(LEN + 40, HW + 10, MIDZ, -Math.PI / 2);
 stand(2 * HW + 40, 0, 9, Math.PI);
 stand(2 * HW + 40, 0, -LEN - 9, 0);
 for (const [x, z] of TOWERS) {
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 40, 8), mat('#2a3160'));
-  pole.position.set(x, 20, z);
-  scene.add(pole);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, LAMP_Y, 8), mat('#2a3160'));
+  pole.position.set(x, LAMP_Y / 2, z);
+  fallback.add(pole);
   const lamp = new THREE.Mesh(new THREE.BoxGeometry(9, 4, 1), new THREE.MeshBasicMaterial({ color: '#fffbe0' }));
-  lamp.position.set(x * 0.97, 40, z);
+  lamp.position.set(x, LAMP_Y, z);
   lamp.lookAt(0, 0, MIDZ);
-  scene.add(lamp);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: '#fff3cf', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85, fog: false }));
-  halo.position.copy(lamp.position);
-  halo.scale.setScalar(30);
+  fallback.add(lamp);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: '#fff3cf', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7, fog: false }));
+  halo.position.set(x, LAMP_Y, z);
+  halo.scale.setScalar(24);
   scene.add(halo);
 }
+
+// The stadium bowl built in Blender (tools/blender/build_stadium.py): terraces, rows of fans, the
+// fascia, roof, trusses and floodlight banks. Its materials are named; the game supplies its own.
+loading.push(new Promise((done) => new GLTFLoader().load(import.meta.env.BASE_URL + 'models/stadium.glb', (gltf) => {
+  const bowl = gltf.scene;
+  const crowdT = crowdImg ? photoTex(crowdImg, 1, 1) : crowdTex.clone();
+  crowdT.wrapS = crowdT.wrapT = THREE.RepeatWrapping;
+  crowdT.repeat.set(1, 1);
+  crowdT.flipY = false; // glTF texture coordinates run top-down
+  crowdT.needsUpdate = true;
+  crowdT.userData = { len: 28, h: 14, gltf: true };
+  const crowdM = mat('#ffffff', { map: crowdT, emissive: crowdImg ? '#3a4470' : '#202a55', emissiveIntensity: 0.25, side: THREE.DoubleSide });
+  crowdMats.push(crowdM);
+  crowdTexs.push(crowdT);
+  const ft = boardTex.clone();
+  ft.wrapS = THREE.RepeatWrapping;
+  ft.flipY = false; // glTF texture coordinates run top-down
+  ft.needsUpdate = true;
+  boards.push(ft);
+  const named: Record<string, THREE.Material> = {
+    Concrete: mat('#5f6678'), Seats: mat('#1a2a5e'), Wall: mat('#262c48'), Roof: mat('#161c3c', { side: THREE.DoubleSide }),
+    Steel: new THREE.MeshStandardMaterial({ color: '#3e4659', metalness: 0.4, roughness: 0.6 }),
+    Lamp: new THREE.MeshBasicMaterial({ color: '#fffbe6' }),
+    Fascia: mat('#0d1230', { map: ft, emissive: '#ffffff', emissiveMap: ft, emissiveIntensity: 0.45 }),
+    Crowd: crowdM,
+  };
+  bowl.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const name = (m.material as THREE.Material).name;
+    m.material = named[name] ?? named.Concrete;
+    m.geometry.computeVertexNormals();
+    if (name === 'Crowd') {
+      // Phone and camera flashes, scattered over the rows of fans.
+      const src = m.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const n = 3500, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(Math.random() * src.count), b = Math.min(src.count - 1, a + 1), t = Math.random();
+        pos.set([src.getX(a) + (src.getX(b) - src.getX(a)) * t, src.getY(a) + 0.3 + Math.random() * 0.5, src.getZ(a) + (src.getZ(b) - src.getZ(a)) * t], i * 3);
+      }
+      const pg = new THREE.BufferGeometry();
+      pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const ca = new THREE.BufferAttribute(col, 3);
+      pg.setAttribute('color', ca);
+      flashes.push(ca);
+      m.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.9, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    }
+  });
+  scene.add(bowl);
+  fallback.visible = false;
+  done();
+}, undefined, (e) => { console.warn('stadium model not loaded; keeping the drawn stands', e); done(); })));
+
 /** Makes the crowd flash when they cheer: 0 calm .. 1 bouncing. */
 export function crowdExcitement(k: number, t: number) {
   for (const m of crowdMats) m.emissiveIntensity = 0.25 + k * 0.35 * (0.5 + 0.5 * Math.sin(t * 18));
