@@ -27,13 +27,27 @@ jobs:
       - run: npm run build && npx cap sync ios
         env:
           TEST_ADS: 1
+      # The ad kit comes from GitHub, which sometimes turns a busy shared Mac away for a while (429).
+      - uses: actions/cache@v4
+        with:
+          path: ios/packages
+          key: ios-packages-${{ hashFiles('plugins/levelplay/Package.swift', 'ios/App/CapApp-SPM/Package.swift') }}
+      - name: Fetch the packages
+        working-directory: ios/App
+        run: |
+          for wait in 30 60 120 240 0; do
+            xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -clonedSourcePackagesDirPath ../packages > "$RUNNER_TEMP/fetch.log" 2>&1 && exit 0
+            grep -E "error|failed" "$RUNNER_TEMP/fetch.log" | tail -5
+            [ "$wait" = 0 ] || sleep "$wait"
+          done
+          exit 1
       - name: Build for iPhone (unsigned)
         working-directory: ios/App
         run: |
-          set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -sdk iphoneos -configuration Release \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tail -25
+            -derivedDataPath "$RUNNER_TEMP/dd" -clonedSourcePackagesDirPath ../packages CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -40; tail -25 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/build.log"
       - name: Package the IPA
         run: |
           mkdir -p out/Payload

@@ -70,8 +70,8 @@ export function adChoice(back: () => void) {
   show(h('div', { class: 'screen' },
     h('h2', null, 'Ads keep Swerve FC free'),
     h('p', { class: 'sub' }, 'You see them between games, never while you play. Some you can choose to watch for a reward.'),
-    h('p', { class: 'sub' }, 'With personal ads, the ad companies (Unity and its partners) use this phone\'s advertising ID and what you do with ads to pick ones that fit you. '
-      + 'General ads don\'t use them for that. The game is the same either way.'),
+    h('p', { class: 'sub' }, 'With personal ads, Unity and its partners use data about you and this phone, such as its advertising ID and how you use apps, to pick ads that fit you. '
+      + 'General ads don\'t use it for that. The game is the same either way.'),
     ads.mustAsk && ads.phoneAsks && h('p', { class: 'sub' }, 'Your iPhone asks you next. You can change your answer later, in About.'),
     now,
     h('div', { class: 'row' }, buttons),

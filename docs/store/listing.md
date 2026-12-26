@@ -1,6 +1,6 @@
 # Swerve FC store listing
 
-The text and answers for Google Play and the App Store, ready to paste. The pictures are in this folder:
+The text and answers for Google Play and the App Store, ready to paste. They describe the version **with ads**; a release built before your own ad keys are in (`docs/ads.md`) shows none, but it already contains the ad kit, so the privacy answers are the same. The pictures are in this folder:
 
 | File | For |
 |---|---|
@@ -52,18 +52,18 @@ Buy and sell players, pick your starting eleven and build a squad that can win t
 YOUR TEAMS
 Rename the clubs, change their kits, or import a team file.
 
-No ads. Nothing to buy. No account. Plays completely offline.
+Free to play, with nothing to buy and no account. No internet needed. Ads show only between games, never during play, and some earn you an extra life or double coins.
 ```
 
 **App Store keywords** (100 characters at most, comma-separated):
 `football,soccer,free kick,penalty,goal,league,career,transfer,match,sports,striker,keeper,curl`
 
 **App Store promotional text** (170 at most, can be changed any time):
-`Swipe, curl and score. Free kicks, full matches and a league career, with no ads, nothing to buy and no internet needed.`
+`Swipe, curl and score. Free kicks, full matches and a league career, with nothing to buy and no internet needed.`
 
 **Category:** Sports (Google Play: Games › Sports). Secondary category on the App Store: Action.
 
-**Price:** free. **In-app purchases:** none. **Ads:** none.
+**Price:** free. **In-app purchases:** none. **Ads:** yes (Google Play: "Yes, my app contains ads").
 
 **Website / privacy policy URL:** `https://pizzatechies.github.io/soccer/privacy.html` (live once the first web release runs; see `docs/publishing.md`).
 
@@ -89,18 +89,46 @@ Version 1.2.0: Android version code 7, iOS build 7.
 
 - Category: Game.
 - Violence, blood, fear, sex, nudity, bad language, drugs, alcohol, tobacco, gambling, simulated gambling: **No** to all. Tackles are sporting challenges with no injury shown.
-- Users can interact or exchange information: **No.** The game is offline only.
+- Users can interact or exchange information: **No.** There is no chat, sharing or online play.
 - Digital purchases: **No.** Shares location: **No.** Unrestricted internet access: **No.**
+- Contains ads: **Yes.** In LevelPlay and Unity Ads, block ad categories that don't fit a game for 13 and over (gambling, dating, alcohol).
 - Expected result: PEGI 3 / ESRB Everyone / App Store 4+ (App Store: answer "None" to every content item).
 - Target audience (Google Play): **13 and over.** The game isn't made for children, so it stays out of the Families programme.
 
 ## Google Play data safety form
 
-- Does the app collect or share any of the required user data types? **No.** Progress stays on the device and the game makes no network requests.
+The game itself collects nothing; these are the ad kit's answers, from Unity's own pages for [LevelPlay](https://docs.unity.com/en-us/grow/levelplay/platform/legal-resources/google-data-safety-questionnaire) and [Unity Ads](https://docs.unity.com/en-us/grow/ads/privacy/google-data-safety). Check those pages again when you fill in the form, and when you add another network.
+
+- Collects or shares data: **Yes.** Encrypted in transit: **Yes.** Users can ask for deletion: **Yes** (through Unity's privacy policy).
+
+| Data type | Collected | Shared | Purposes |
+|---|---|---|---|
+| Location: approximate | Yes | Yes | Advertising, analytics, app functionality, fraud prevention |
+| Personal info: user IDs | Yes | Yes | App functionality |
+| Financial info: purchase history | Yes | Yes | Advertising, analytics (Unity Ads lists it; the game sells nothing) |
+| App activity: app interactions, other actions | Yes | Yes | Advertising, analytics, fraud prevention |
+| App info and performance: diagnostics | Yes | Yes | Advertising, app functionality, analytics, fraud prevention |
+| Device or other IDs | Yes | Yes | Advertising, analytics, app functionality, fraud prevention |
+
+Not processed ephemerally; required, not optional.
+
+**Advertising ID** (App content): the app uses it. Purposes: advertising or marketing, analytics, fraud prevention.
 
 ## App Store privacy ("App Privacy" in App Store Connect)
 
-- Do you or your third-party partners collect data from this app? **No** ("Data Not Collected").
+Data is collected, by the ad kit only (Unity's pages for [LevelPlay](https://docs.unity.com/en-us/grow/levelplay/platform/legal-resources/apple-privacy-questionnaire) and [Unity Ads](https://docs.unity.com/en-us/grow/ads/privacy/apple-privacy-survey)):
+
+| Data type | Linked to the user | Used for tracking | Purposes |
+|---|---|---|---|
+| Identifiers: device ID | Yes | Yes | Third-party advertising, analytics |
+| Identifiers: user ID | Yes | No | App functionality |
+| Usage data: advertising data, other usage data | Yes | No | Third-party advertising, analytics |
+| Usage data: product interaction | No | No | Third-party advertising, analytics |
+| Purchases: purchase history | Yes | No | Third-party advertising, analytics (Unity Ads lists it; the game sells nothing) |
+| Location: coarse | No | No | Third-party advertising, analytics |
+| Diagnostics: performance data | Yes | No | Third-party advertising, app functionality, analytics |
+
+The app shows Apple's tracking question before the first ad, and only after the player taps **Continue** on the game's own explanation.
 
 ## Export compliance
 

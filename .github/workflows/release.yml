@@ -105,10 +105,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build && npx cap sync ios
+      # The ad kit comes from GitHub, which sometimes turns a busy shared Mac away for a while (429).
+      - uses: actions/cache@v4
+        with:
+          path: ios/packages
+          key: ios-packages-${{ hashFiles('plugins/levelplay/Package.swift', 'ios/App/CapApp-SPM/Package.swift') }}
+      - name: Fetch the packages
+        working-directory: ios/App
+        run: |
+          for wait in 30 60 120 240 0; do
+            xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -clonedSourcePackagesDirPath ../packages > "$RUNNER_TEMP/fetch.log" 2>&1 && exit 0
+            grep -E "error|failed" "$RUNNER_TEMP/fetch.log" | tail -5
+            [ "$wait" = 0 ] || sleep "$wait"
+          done
+          exit 1
       # An App Store IPA needs Apple signing (see docs/publishing.md); this checks the project builds.
       - name: Build for the simulator
         working-directory: ios/App
-        run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Release CODE_SIGNING_ALLOWED=NO build | tail -20
+        run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Release -clonedSourcePackagesDirPath ../packages CODE_SIGNING_ALLOWED=NO build | tail -20
 
   pages:
     needs: web
