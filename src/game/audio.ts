@@ -10,9 +10,20 @@ let master: GainNode | null = null;
 /** The crowd on its own, so that it can make room for the commentator. */
 let stands: GainNode | null = null;
 let muted = false;
+/** Why the game must be silent right now, if it must: an ad is showing, or the app is in the background. */
+const hushed = new Set<'ad' | 'away'>();
+
+/** iPhones mute a web page's sound with the silent switch unless it says that sound is what it is for (iOS 17 and later). */
+function session() {
+  const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (s) s.type = muted ? 'ambient' : 'playback';
+}
+/** Inside the iPhone app, sound files come without a status (0), which counts as "not ok" although the file is there. */
+const arrived = (r: Response) => r.ok || r.status === 0;
 
 function ac() {
   if (!ctx) {
+    session();
     const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
     ctx = new C();
@@ -30,7 +41,8 @@ function ac() {
     stands.connect(master);
     void load(ctx);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  // Not only 'suspended': after a phone call an iPhone says 'interrupted'.
+  if (!hushed.size && ctx.state !== 'running') void ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -47,7 +59,7 @@ async function load(c: AudioContext) {
   const get = async (name: SoundName, file: string) => {
     try {
       const got = await fetch(`${import.meta.env.BASE_URL}sounds/${file}`);
-      if (!got.ok) return;
+      if (!arrived(got)) return;
       loaded.set(file, await c.decodeAudioData(await got.arrayBuffer()));
       if ('loop' in Sounds[name]) startLoop(c, name);
     } catch { /* no sound rather than no game */ }
@@ -121,7 +133,7 @@ async function loadSpeech() {
     for (let clip = queue.shift(); clip; clip = queue.shift()) {
       try {
         const got = await fetch(`${import.meta.env.BASE_URL}speech/${clip}.mp3`);
-        if (got.ok) speech.set(clip, await got.arrayBuffer());
+        if (arrived(got)) speech.set(clip, await got.arrayBuffer());
       } catch { /* that line is not said */ }
     }
   };
@@ -185,8 +197,14 @@ function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'si
 
 export const sfx = {
   unlock() { ac(); },
+  /** Silences everything while an ad is showing or the app is away, and brings it back once neither is true. */
+  hush(on: boolean, why: 'ad' | 'away') {
+    if (on) hushed.add(why); else hushed.delete(why);
+    if (ctx) void (hushed.size ? ctx.suspend() : ctx.resume()).catch(() => {});
+  },
   setMuted(m: boolean) {
     muted = m;
+    session();
     if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.05);
   },
   kick(power = 1) {

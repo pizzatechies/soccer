@@ -17,6 +17,8 @@ const goLandscape = () => {
   else document.documentElement.requestFullscreen().then(lock, () => {});
 };
 addEventListener('pointerdown', goLandscape, { once: true });
+// A browser lets a page make sound only after a tap, and an iPhone may stop it for a call: every tap brings it back.
+addEventListener('pointerup', () => sfx.unlock());
 
 // Startup splash: "Powered by Pizza Technologies", then the menu. It counts its time from when its
 // picture is showing, so a slow start doesn't eat into it.
@@ -59,5 +61,6 @@ void (async () => {
     if (menu.onMenu) void App.exitApp();
     else { setPaused(false); setMode(new Backdrop()); menu.mainMenu(); }
   });
-  App.addListener('pause', () => sfx.crowd(0));
+  App.addListener('pause', () => sfx.hush(true, 'away'));
+  App.addListener('resume', () => sfx.hush(false, 'away'));
 })();
