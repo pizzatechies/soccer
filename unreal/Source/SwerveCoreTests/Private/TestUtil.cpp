@@ -40,6 +40,15 @@ std::vector<WallPlayer> Wall(double Z, std::initializer_list<double> Xs) {
   return Out;
 }
 
+ShotReport PlainGoal() {
+  ShotReport R;
+  R.bIsGoal = true;
+  R.Crossing = V2(0, 1);
+  R.SpeedAtLine = 20;
+  R.CurlBend = 0.2;
+  return R;
+}
+
 GoldenKick ReplayGoldenKick(int Index) {
   Rng R(static_cast<uint32_t>(1000 + Index));
   const KickPlan Plan = Difficulty::Plan(Index % 31, R);

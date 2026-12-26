@@ -19,6 +19,9 @@ ShotSetup OpenGoal(const V3& Start);
 ShotSetup WithKeeper(const V3& Start, const KeeperSkill& Skill, uint32_t Seed);
 std::vector<WallPlayer> Wall(double Z, std::initializer_list<double> Xs);
 
+/** A goal down the middle with no bonuses. */
+ShotReport PlainGoal();
+
 /** Replays the kick with this number in shots.json from its seed, the way tools/golden.ts makes it. */
 struct GoldenKick {
   V3 Target;
