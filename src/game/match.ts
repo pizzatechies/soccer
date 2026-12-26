@@ -19,6 +19,7 @@ import { Mode, canvas, setPaused } from './app';
 import { h, show, banner, hint } from './ui';
 import { sfx } from './audio';
 import { save } from './store';
+import { Watch, kickMoments, matchMoments } from './speech';
 
 export interface MatchResult { goalsFor: number; goalsAgainst: number; sim: MatchSim; abandoned: boolean }
 
@@ -171,6 +172,7 @@ export class MatchView implements Mode {
   private excite = 0;
   private shotAt = -9;
   private overlay = false;
+  private watch = new Watch();
 
   constructor(config: Partial<MatchConfig>, seed: number, private onEnd: (r: MatchResult) => void) {
     this.sim = new MatchSim({ ...config, userControlled: true, holdPauses: true, swipeSetPieces: true }, seed);
@@ -229,6 +231,7 @@ export class MatchView implements Mode {
       const input = this.controls.read(s.userDefending);
       s.step(input);
       for (const e of s.events) this.onEvent(e);
+      for (const w of this.watch.step(s, MatchSim.dt)) this.tell([w.moment], w.ours, s.ball.position);
       if (this.handlePhase()) break;
     }
     this.controls.setCharge(s.shootCharge);
@@ -261,8 +264,16 @@ export class MatchView implements Mode {
     return false;
   }
 
+  /** Tells the commentator and the players what happened, and from where it is heard. */
+  private tell(moments: string[], ours: boolean, at: V3, club = '') {
+    const p = wxyz(at.x, 0, at.z), far = p.distanceTo(this.camPos);
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    sfx.say(moments, { ours, club, far, pan: p.sub(this.camPos).dot(right) / Math.max(1, far) });
+  }
+
   private onEvent(e: MatchEvent) {
     const s = this.sim;
+    this.tell(...matchMoments(e, s), e.pos, e.kind === 'goal' ? s.clubOf(e.team).name : '');
     switch (e.kind) {
       case 'pass': case 'clearance': case 'header': sfx.pass(); break;
       case 'shot': sfx.kick(0.8); this.shotAt = this.time; break;
@@ -369,6 +380,7 @@ export class MatchView implements Mode {
       wall: ak,
       keeper: { shirt: opp.keeperKit, shorts: '#1b1f3b', trim: '#ffffff' },
     }, (r) => this.setPieceDone(r), canvas);
+    this.setPiece.onResult = (r) => sfx.say(sp.kind === 'penalty' && r.isGoal ? ['match.goal'] : kickMoments(r, 0), { far: 12 });
   }
 
   private outcome: SetPieceOutcome = 'missed';

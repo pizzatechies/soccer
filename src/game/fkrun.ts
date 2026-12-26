@@ -12,6 +12,7 @@ import { skinBall } from './stage';
 import { save, persist } from './store';
 import { h, show, banner, hint, fmt } from './ui';
 import { sfx } from './audio';
+import { kickMoments } from './speech';
 
 const missText: Record<string, string> = {
   saved: 'SAVED', blocked: 'BLOCKED', post: 'OFF THE POST', wide: 'WIDE', over: 'OVER THE BAR', short: 'TOO SOFT', none: 'MISS',
@@ -49,7 +50,10 @@ export class FreeKickRun implements Mode {
     const plan = Difficulty.plan(this.run.goals, this.rng);
     const setup = Difficulty.toSetup(plan, this.rng);
     this.scene = new FreeKickScene(setup, this.kits, (r) => this.done(r), canvas);
+    this.scene.onResult = (r) => sfx.say(kickMoments(r, this.run.streak), { far: 12 });
     this.drawHud();
+    // One life left is worth saying once, right after the miss.
+    sfx.say([this.run.lives === 1 && this.run.kicks > 0 && this.run.streak === 0 ? 'freeKick.lastLife' : 'freeKick.ready'], { far: 14 });
     // Every third goal in a row, the crowd claps the next one in.
     if (this.run.streak > 0 && this.run.streak % 3 === 0) sfx.clap();
     if (!save.tutorialDone) hint('Swipe up from the ball to shoot. Bend the swipe to curl it. Swipe faster for power.');
@@ -74,6 +78,7 @@ export class FreeKickRun implements Mode {
       const g = this.run.registerGoal(r);
       const extra = g.bonuses.map((b) => bonusLabel[b]).join(' · ');
       banner('GOAL!', `+${fmt(g.points)}${extra ? '  ' + extra : ''}${g.lifeRestored ? '  +1 LIFE' : ''}`);
+      if (g.lifeRestored) sfx.say(['freeKick.lifeBack']);
       if (!save.tutorialDone) { save.tutorialDone = true; persist(); }
     } else {
       this.run.registerMiss();
@@ -112,6 +117,7 @@ export class FreeKickRun implements Mode {
     const rewards = Progression.apply(save, this.run, DailyChallenge.forDay(day), day);
     persist();
     sfx.whistle('end');
+    sfx.say([rewards.newBest ? 'freeKick.best' : 'freeKick.end']);
     sfx.crowd(0.25);
     setMode(new Backdrop());
     show(results(this.run, rewards, () => setMode(new FreeKickRun(this.onExit)), this.onExit));

@@ -7,6 +7,8 @@ A 3D football game for Android, iPhone and the web, by Pizza Techies. Powered by
 - **Career:** take Harbour City through league seasons, with a table, promotion and relegation, a squad to pick and a transfer market. Tap any player's or club's name to change it.
 - **Teams:** rename the clubs and change their kits, or import and export a team file ([format](docs/team-file.md)).
 
+A commentator and the players react to what happens, over real crowd recordings. The voices are computer-made (switch them off with **Voices** in the menu).
+
 It plays fully offline. Progress is saved on the device.
 
 Built with TypeScript, [three.js](https://threejs.org) and [Vite](https://vite.dev), and packaged as an app with [Capacitor](https://capacitorjs.com).

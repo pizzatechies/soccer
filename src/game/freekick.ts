@@ -67,6 +67,9 @@ export class FreeKickScene {
   private camPos = new THREE.Vector3();
   private camLook = new THREE.Vector3();
   private time = 0;
+  /** Called at once when the kick is decided, before the pause that ends the scene. */
+  onResult: ((r: ShotReport) => void) | null = null;
+  private told = false;
   /** Swipes are ignored while false (e.g. while a menu is open). */
   enabled = true;
 
@@ -246,6 +249,7 @@ export class FreeKickScene {
       if (this.runUp >= 0.45 && this.launch) {
         this.sim.kick(this.launch);
         sfx.kick(this.kickPower);
+        if (this.wall.length) sfx.say(['freeKick.wall'], { pan: 0, far: 14 });
       }
     } else if (this.runUp >= 0) this.runUp += dt;
     this.sim.advance(dt);
@@ -261,6 +265,10 @@ export class FreeKickScene {
     }
     this.placeCamera(Math.min(1, dt * 3));
     trail.draw(dt);
+    if (this.sim.resolved && !this.told) {
+      this.told = true;
+      this.onResult?.(this.sim.report);
+    }
     if (this.sim.resolved && !this.finished) {
       this.after += dt;
       const r = this.sim.report;

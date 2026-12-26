@@ -126,9 +126,9 @@ In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`
 - The main menu, the ball shop, the daily challenge card, settings (sound on or off, graphics quality) and About.
 - A splash screen: "Powered by Pizza Technologies".
 - Saving with `USaveGame`, using the same fields and repair rules as `sanitize` in `src/core/save.ts`.
-- **Sound:** ball strike, post, net, save, whistle, crowd murmur and roar, coins and clicks, plus a music bed for the menus. The trailer's synthesized sounds can be the starting point.
+- **Sound:** ball strike, post, net, save, whistle and crowd are ready as real recordings in `unreal/Audio`. Still to make: coins and clicks, and a music bed for the menus.
 - **Sounds:** import `unreal/Audio/Export` and follow `unreal/Audio/README.md` for the crowd's layers, volumes and distances.
-- **Commentary and players' voices** (asked for by the owner): the lines, the moments and the rules for who speaks when are in `unreal/Audio/`. Record them on a paid voice plan, move the players' mouths with the sound, and give commentary, voices and subtitles a switch each.
+- **Commentary and players' voices** (asked for by the owner): 216 recorded lines, the moments and the rules for who speaks when are in `unreal/Audio/`. `src/game/speech.ts` is a working example of the rules. Move the players' mouths with the sound, and give commentary, voices and subtitles a switch each.
 - **Done when:** progress survives closing the app, a hand-damaged save file loads without crashing, and a whole match has commentary without a repeated line or two lines at once.
 
 ### M7. Phones and release (about 4 to 5 days)

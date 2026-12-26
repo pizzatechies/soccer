@@ -328,7 +328,7 @@
     "match.shot"
    ],
    "lines": [
-    "Has a go!",
+    "Shoots from there!",
     "Shoots!",
     "Here is the shot!",
     "Lets fly!",
@@ -563,7 +563,7 @@
    ],
    "lines": [
     "[shouting] Champions! They have done it!",
-    "[shouting] The title is theirs! What a season!"
+    "[shouting] They have won the title! What a season!"
    ]
   },
   {
@@ -627,7 +627,7 @@
    ],
    "lines": [
     "[shouting] Shoot!",
-    "[shouting] Hit it!"
+    "[shouting] Go on, hit it!"
    ]
   },
   {
@@ -666,7 +666,7 @@
    ],
    "lines": [
     "[shouting] Yes! Yes! Yes!",
-    "[shouting] Beauty!",
+    "[shouting] What a beauty!",
     "[shouting] That is the one!"
    ]
   },
@@ -799,8 +799,8 @@
     "match.corner"
    ],
    "lines": [
-    "[shouting] Mine!",
-    "[shouting] Keeper!",
+    "[shouting] That is mine!",
+    "[shouting] Leave it to me!",
     "[shouting] I have got it!",
     "[shouting] Away! Away!"
    ]

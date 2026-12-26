@@ -312,6 +312,8 @@ function seasonEnd(c: CareerData) {
   sfx.coin();
   const headline = s.champions && s.division === 0 ? 'Champions!' : s.promoted ? 'Promoted!' : s.relegated ? 'Relegated' : `Finished ${ordinal(s.position)}`;
   if (s.champions || s.promoted) sfx.roar();
+  if (s.champions && s.division === 0) sfx.say(['career.champions']);
+  else if (s.promoted || s.relegated) sfx.say([s.promoted ? 'career.promoted' : 'career.relegated']);
   const names = (ids: string[]) => ids.map((id) => Clubs.byId(id)?.name ?? id).join(', ');
   show(h('div', { class: 'screen' },
     h('h2', { class: s.relegated ? 'bad' : 'gold' }, headline),

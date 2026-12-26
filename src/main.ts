@@ -1,11 +1,12 @@
 import './style.css';
-import { save } from './game/store';
+import { save, voices } from './game/store';
 import { sfx } from './game/audio';
 import { mainMenu } from './game/menu';
 import './game/screens';
 import './game/app';
 
 sfx.setMuted(save.muted);
+sfx.setVoices(voices);
 
 // In a mobile browser, the first tap goes full screen and turns the game sideways where the browser allows it.
 const goLandscape = () => {

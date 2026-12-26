@@ -1,8 +1,14 @@
 import { LOOP_LEAD, SoundName, Sounds, files, picker } from './sounds';
+import { Said, Talk, clips } from './speech';
 
-/** The crowd, the ball and the whistle are real recordings (public/sounds). Only the menu's beeps are made in code. */
+/**
+ * The crowd, the ball and the whistle are real recordings (public/sounds). The commentator and the players are recorded lines
+ * (public/speech). Only the menu's beeps are made in code.
+ */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** The crowd on its own, so that it can make room for the commentator. */
+let stands: GainNode | null = null;
 let muted = false;
 
 function ac() {
@@ -12,7 +18,16 @@ function ac() {
     ctx = new C();
     master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.8;
-    master.connect(ctx.destination);
+    // Catches the loudest moments, when the roar, the net and the commentator come together.
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -4;
+    limit.knee.value = 4;
+    limit.ratio.value = 12;
+    limit.attack.value = 0.002;
+    limit.release.value = 0.15;
+    master.connect(limit).connect(ctx.destination);
+    stands = ctx.createGain();
+    stands.connect(master);
     void load(ctx);
   }
   if (ctx.state === 'suspended') void ctx.resume();
@@ -40,18 +55,19 @@ async function load(c: AudioContext) {
   const all = Object.keys(Sounds) as SoundName[], isLoop = (n: SoundName) => 'loop' in Sounds[n];
   await Promise.all(all.filter(isLoop).map((n) => get(n, files(n)[0])));
   await Promise.all(all.filter((n) => !isLoop(n)).flatMap((n) => files(n).map((f) => get(n, f))));
+  await loadSpeech();
 }
 
 /** Plays one version of a recording. quieter: dB on top of its own volume. rate: 1 is as recorded. */
 function play(name: SoundName, quieter = 0, delay = 0, rate = 1) {
   const c = ac();
   const list = files(name), buffer = loaded.get(list[pick(name, list.length)]);
-  if (!c || !master || !buffer) return null;
+  if (!c || !master || !stands || !buffer) return null;
   const src = c.createBufferSource(), g = c.createGain();
   src.buffer = buffer;
   src.playbackRate.value = rate;
   g.gain.value = volume(Sounds[name].db + quieter);
-  src.connect(g).connect(master);
+  src.connect(g).connect(name.startsWith('Crowd') ? stands : master);
   src.start(c.currentTime + delay);
   return { src, g };
 }
@@ -63,14 +79,14 @@ const loops: Partial<Record<SoundName, GainNode>> = {};
 let mood = 0;
 let quietUntil = 0;
 function startLoop(c: AudioContext, name: SoundName) {
-  if (loops[name] || !master) return;
+  if (loops[name] || !stands) return;
   const src = c.createBufferSource(), g = c.createGain(), { loop } = Sounds[name] as { loop: number };
   src.buffer = loaded.get(files(name)[0])!;
   src.loop = true;
   src.loopStart = LOOP_LEAD;
   src.loopEnd = LOOP_LEAD + loop;
   g.gain.value = 0;
-  src.connect(g).connect(master);
+  src.connect(g).connect(stands);
   src.start(0, LOOP_LEAD + Math.random() * loop);
   loops[name] = g;
   mixCrowd(c);
@@ -85,6 +101,70 @@ function mixCrowd(c: AudioContext) {
 }
 
 let clap: ReturnType<typeof play> = null;
+
+/** The spoken lines stay packed until they are said: unpacked, all of them would take 80 MB. */
+const speech = new Map<string, ArrayBuffer>();
+/** The recordings are MP3s of 48 kbit/s, so a file's size gives its length. */
+const length = (clip: string) => (speech.get(clip)?.byteLength ?? 0) / 6000;
+const talk = new Talk(length);
+let voices = true;
+let speechLoading = false;
+/** The commentator's lines that are playing or about to. */
+let telling: { g: GainNode; src: AudioBufferSourceNode | null }[] = [];
+
+/** A few at a time, so that the game's other files are never kept waiting. */
+async function loadSpeech() {
+  if (speechLoading || !voices) return;
+  speechLoading = true;
+  const queue = [...clips];
+  const next = async () => {
+    for (let clip = queue.shift(); clip; clip = queue.shift()) {
+      try {
+        const got = await fetch(`${import.meta.env.BASE_URL}speech/${clip}.mp3`);
+        if (got.ok) speech.set(clip, await got.arrayBuffer());
+      } catch { /* that line is not said */ }
+    }
+  };
+  await Promise.all([next(), next(), next(), next()]);
+}
+
+/** Stops the commentator, softly. */
+function breakOff(c: AudioContext) {
+  for (const { src, g } of telling) { g.gain.setTargetAtTime(0, c.currentTime, 0.03); src?.stop(c.currentTime + 0.15); }
+  telling = [];
+  stands?.gain.cancelScheduledValues(c.currentTime);
+  stands?.gain.setTargetAtTime(1, c.currentTime, 0.2);
+}
+
+async function speak(c: AudioContext, s: Said, where: { pan: number; far: number }) {
+  const at = c.currentTime + s.delay, story = s.voice === 'commentator';
+  if (s.cut) breakOff(c);
+  const packed = speech.get(s.clip);
+  if (!packed || !master || !stands) return;
+  const src = c.createBufferSource(), g = c.createGain(), line: (typeof telling)[number] = { g, src: null };
+  if (story) {
+    telling.push(line);
+    // The crowd steps back by 4 dB while the commentator speaks.
+    const from = Math.max(c.currentTime, at - 0.1);
+    stands.gain.cancelScheduledValues(from);
+    stands.gain.setTargetAtTime(volume(-4), from, 0.06);
+    stands.gain.setTargetAtTime(1, at + length(s.clip), 0.2);
+  }
+  try { src.buffer = await c.decodeAudioData(packed.slice(0)); } catch { return; }
+  if (story) {
+    if (!telling.includes(line)) return;
+    line.src = src;
+    g.gain.value = volume(3);
+    src.connect(g).connect(master);
+    src.onended = () => { telling = telling.filter((t) => t !== line); };
+  } else {
+    const pan = c.createStereoPanner();
+    pan.pan.value = Math.max(-0.8, Math.min(0.8, where.pan));
+    g.gain.value = volume(-1) * Math.min(1, 9 / Math.max(1, where.far));
+    src.connect(g).connect(pan).connect(master);
+  }
+  src.start(Math.max(at, c.currentTime));
+}
 
 function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'sine', slide = 0, delay = 0) {
   const c = ac();
@@ -135,6 +215,18 @@ export const sfx = {
   ooh() { play('Crowd_Ooh', 0, 0.1); },
   /** The crowd claps faster and faster until the ball is kicked. */
   clap() { if (!clap) clap = play('Crowd_Clap', -3); },
+  /** Tells the commentator and the players what happened, the most special first. pan and far: where the shouting comes from. */
+  say(moments: string[], { ours = true, club = '', pan = 0, far = 9 } = {}) {
+    const c = ac();
+    if (!c || !voices || muted) return;
+    for (const s of talk.at(c.currentTime, moments, { ours, club })) void speak(c, s, { pan, far });
+  },
+  /** Turns the commentary and the players' voices on or off. */
+  setVoices(on: boolean) {
+    voices = on;
+    if (!ctx) return;
+    if (on) void loadSpeech(); else breakOff(ctx);
+  },
   coin() { tone(1320, 0.08, 0.2, 'square'); tone(1760, 0.14, 0.2, 'square', 0, 0.07); },
   click() { tone(660, 0.05, 0.12, 'triangle'); },
   bad() { tone(220, 0.25, 0.2, 'sawtooth', -80); },

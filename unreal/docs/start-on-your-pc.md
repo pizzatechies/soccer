@@ -24,8 +24,8 @@ Your upload key and its passwords stay on your PC. Never put them in this folder
 **Read first:** `../docs/superpowers/specs/2026-12-26-unreal-rebuild-design.md` (what was decided) and
 `../docs/unreal-rebuild.md` (milestones M0 to M8, with every number to carry over).
 
-**Done: M1, the rules.** `Source/SwerveCore` is all of `../src/core` in plain C++20. 139 tests pass in four builds with g++ and
-clang: the 113 tests of the web version, 9 golden-file checks against its saved results, and tests for the C++ side itself.
+**Done: M1, the rules.** `Source/SwerveCore` is all of `../src/core` in plain C++20. 142 tests pass in four builds with g++ and
+clang: the 116 tests of the web version, 9 golden-file checks against its saved results, and tests for the C++ side itself.
 Not checked yet: Unreal's build tool, the whole of it in Microsoft's compiler, and real phones. The golden files are read on
 the PC only; the `phone` build in `../tools/check.sh` stands in for the phones' compiler and maths.
 
@@ -33,6 +33,12 @@ the PC only; the `phone` build in `../tools/check.sh` stands in for the phones' 
 `Art/README.md` has the import steps and a recipe for each material, `Art/manifest.json` every file and its place, and
 `docs/preview-play.jpg` and `docs/preview-kick.jpg` show how it should come out. 59 tests check sizes, places and budgets.
 Not checked yet: the import into Unreal, the materials there, and the frame rate on a phone. Import `SM_AxisCheck` first.
+`docs/look-preview.mp4` shows it all moving: the cameras, the slow motion and the crowd's jump are worth copying (`Art/Source/film.py`).
+The players' movement in it is made of hand-set poses; here they need real animations.
+
+**Done: the sounds.** `Audio/Export` has 58 real recordings, all public domain. `Audio/sounds.json` says when each one plays and
+how loud, `Audio/README.md` how to layer the crowd. The commentator and the players are
+recorded too: 216 lines in `Audio/Speech/`, and `Audio/README.md` says who speaks when.
 
 **M0, in this order:**
 

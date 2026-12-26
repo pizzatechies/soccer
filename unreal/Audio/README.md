@@ -33,8 +33,9 @@ about 15% to a stadium reverb (a 2 second tail, 60 ms before it starts). Kicks a
 
 # Commentary and speech
 
-What the commentator, the players and the keepers say, and when. **Nothing is recorded yet**: this folder has the lines, not the
-sound. `lines.json` holds 216 lines, 6,456 characters in all, and `tests/` checks them (`python3 -m unittest` in that folder).
+What the commentator, the players and the keepers say, and when. `lines.json` holds 216 lines, 6,499 characters in all. Each one is
+recorded in `Speech/` as `<group>_<number>.wav`: mono, 24 kHz, all equally loud. `tests/` checks the lines and the recordings
+(`python3 -m unittest` in that folder). The web and phone game speaks them too (`src/game/speech.ts`).
 
 | Voice | Lines | Sounds like |
 |---|---|---|
@@ -55,8 +56,8 @@ the ones under `moments`, which the game works out from them. `quiet` lists the 
 - **Room to breathe:** at least 4 seconds between commentator lines in open play. Goals, misses and whistles may come sooner.
 - **Order on a goal:** the roar, 0.3 s later the line, then the club's name. A bonus line replaces the plain goal line.
 - **No repeats:** go through a group in a shuffled order before any line comes again.
-- **How often:** groups marked `often` speak half the time in open play, `sometimes` a third. Results, the end of a run
-  and career news always speak.
+- **How often:** groups marked `often` speak half the time in open play, `sometimes` a third. After 12 seconds of silence the next
+  chance is always taken. Results, the end of a run and career news always speak.
 - **Players** speak from where they stand, quieter with distance, never more than two at once. Only your own team calls for the ball.
 - **Not the game's dice.** Pick lines with a random stream of their own, never with `Rng`. Otherwise turning the sound off would
   change the match.
@@ -71,10 +72,23 @@ the ones under `moments`, which the game works out from them. `quiet` lists the 
 
 ## Recording
 
-One take of everything costs about 6,456 ElevenLabs credits (1 per character; `eleven_v4`, which follows the words in brackets).
+The voices come from two open models that run on any computer, for free, and whose output may be sold in a game:
 
-**Not on the free plan.** Its output can never be used commercially, even after upgrading later
-([their help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)), and the game is
-meant for the stores. Any paid plan includes a commercial licence. Read the service-specific terms before release, and keep the
-clips out of this public repository until it is clear that they allow it: until then, put them in the git-ignored
-`Content/ThirdParty/Speech/`.
+| Model | Licence | What it does |
+|---|---|---|
+| [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) | Apache 2.0 | Invents the four voices: blends of its own, in `Source/voices/` |
+| [Chatterbox](https://huggingface.co/ResembleAI/chatterbox) | MIT | Says the lines in those voices, calm or shouting |
+
+Nobody's real voice is copied. Chatterbox hides a watermark that can't be heard in what it makes, to mark it as computer speech; it is
+still there. Some stores, Steam for one, ask whether a game contains AI-made content: the answer is yes, for the voices.
+
+`Source/speech.py` does it all and says what it needs. Change a line in `lines.json`, then:
+
+```
+python Source/speech.py lines <chatterbox folder>    only records what is missing or has changed
+python Source/speech.py web                          the small MP3s for the web and phone game
+```
+
+A speech recogniser listens to every take, and up to six are made until the words are right. `speech.json` keeps what it heard, so
+the tests notice a line that was changed but not recorded again. Don't like how a line sounds? Name it to get another take:
+`python Source/speech.py lines <chatterbox folder> fk_goal_01`.

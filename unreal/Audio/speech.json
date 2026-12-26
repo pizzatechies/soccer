@@ -1,0 +1,1733 @@
+{
+ "about": "What was recorded for each line by Source/speech.py: the words, what a speech recogniser heard, how well the two match, the median pitch in Hz.",
+ "clips": {
+  "fk_ready_01": {
+   "text": "This one is within range.",
+   "heard": "This one is within range.",
+   "match": 1.0,
+   "pitch": 147,
+   "seconds": 1.37,
+   "seed": 1
+  },
+  "fk_ready_02": {
+   "text": "Everyone in the stadium knows what is coming.",
+   "heard": "Everyone in the stadium knows what is coming.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 2.35,
+   "seed": 100
+  },
+  "fk_ready_03": {
+   "text": "A deep breath. Just the wall and the keeper to beat.",
+   "heard": "A deep breath, just the wall and the keeper to beat.",
+   "match": 1.0,
+   "pitch": 155,
+   "seconds": 2.8,
+   "seed": 1
+  },
+  "fk_ready_04": {
+   "text": "Right on the edge of things now.",
+   "heard": "Right on the edge of things now.",
+   "match": 1.0,
+   "pitch": 125,
+   "seconds": 1.66,
+   "seed": 1
+  },
+  "fk_ready_05": {
+   "text": "The keeper is still sorting out the wall.",
+   "heard": "The keeper is still sorting out the wall.",
+   "match": 1.0,
+   "pitch": 136,
+   "seconds": 1.91,
+   "seed": 1
+  },
+  "fk_ready_06": {
+   "text": "You can feel the crowd leaning in.",
+   "heard": "You can feel the crowd leaning in.",
+   "match": 1.0,
+   "pitch": 147,
+   "seconds": 2.08,
+   "seed": 1
+  },
+  "fk_goal_01": {
+   "text": "[excited] It is in! What a free kick!",
+   "heard": "It is in! What a free kick!",
+   "match": 1.0,
+   "pitch": 187,
+   "seconds": 2.48,
+   "seed": 100
+  },
+  "fk_goal_02": {
+   "text": "[excited] Beautifully struck, and the net is bulging!",
+   "heard": "Beautifully struck and the net is bulging.",
+   "match": 1.0,
+   "pitch": 164,
+   "seconds": 2.94,
+   "seed": 2
+  },
+  "fk_goal_03": {
+   "text": "[excited] No stopping that one!",
+   "heard": "No stopping that one!",
+   "match": 1.0,
+   "pitch": 185,
+   "seconds": 1.47,
+   "seed": 1
+  },
+  "fk_goal_04": {
+   "text": "[excited] Over the wall, past the keeper, goal!",
+   "heard": "Over the wall, past the keeper, goal!",
+   "match": 1.0,
+   "pitch": 204,
+   "seconds": 2.61,
+   "seed": 1
+  },
+  "fk_goal_05": {
+   "text": "[excited] Oh, that is lovely!",
+   "heard": "Oh, that is lovely!",
+   "match": 1.0,
+   "pitch": 179,
+   "seconds": 1.56,
+   "seed": 1
+  },
+  "fk_goal_06": {
+   "text": "[excited] That is how you take a free kick!",
+   "heard": "That is how you take a free kick!",
+   "match": 1.0,
+   "pitch": 216,
+   "seconds": 2.14,
+   "seed": 1
+  },
+  "fk_goal_07": {
+   "text": "[excited] The keeper never got near it!",
+   "heard": "The keeper never got near it.",
+   "match": 1.0,
+   "pitch": 197,
+   "seconds": 1.6,
+   "seed": 1
+  },
+  "fk_goal_08": {
+   "text": "[excited] Pure class from the dead ball!",
+   "heard": "Pure class from the dead ball.",
+   "match": 1.0,
+   "pitch": 188,
+   "seconds": 1.81,
+   "seed": 100
+  },
+  "fk_top_corner_01": {
+   "text": "[shouting] Top corner! Absolutely perfect!",
+   "heard": "Top corner, absolutely perfect!",
+   "match": 1.0,
+   "pitch": 246,
+   "seconds": 2.83,
+   "seed": 100
+  },
+  "fk_top_corner_02": {
+   "text": "[shouting] Oh my word! Right in the top corner!",
+   "heard": "Oh my word, right in the top corner.",
+   "match": 1.0,
+   "pitch": 243,
+   "seconds": 2.78,
+   "seed": 100
+  },
+  "fk_top_corner_03": {
+   "text": "[excited] You could not place it better by hand!",
+   "heard": "Oh, you could not place it better by hand.",
+   "match": 0.97,
+   "pitch": 220,
+   "seconds": 2.47,
+   "seed": 1
+  },
+  "fk_top_corner_04": {
+   "text": "[excited] Where the spiders live! What a finish!",
+   "heard": "Where the spiders live, what a finish!",
+   "match": 1.0,
+   "pitch": 179,
+   "seconds": 2.61,
+   "seed": 1
+  },
+  "fk_curler_01": {
+   "text": "[excited] Look at the bend on that!",
+   "heard": "Look at the bend on that!",
+   "match": 1.0,
+   "pitch": 211,
+   "seconds": 1.49,
+   "seed": 101
+  },
+  "fk_curler_02": {
+   "text": "[excited] It started outside the post and came all the way back!",
+   "heard": "It started outside the post and came all the way back.",
+   "match": 1.0,
+   "pitch": 247,
+   "seconds": 2.97,
+   "seed": 1
+  },
+  "fk_curler_03": {
+   "text": "[excited] What a curler! The wall just watched it go round!",
+   "heard": "What a curler! The wall just watched it go round.",
+   "match": 1.0,
+   "pitch": 211,
+   "seconds": 3.29,
+   "seed": 100
+  },
+  "fk_post_in_01": {
+   "text": "[excited] In off the post!",
+   "heard": "In off the post",
+   "match": 1.0,
+   "pitch": 237,
+   "seconds": 1.63,
+   "seed": 1
+  },
+  "fk_post_in_02": {
+   "text": "[excited] It kissed the post on the way in!",
+   "heard": "It kissed the post on the way in!",
+   "match": 1.0,
+   "pitch": 210,
+   "seconds": 1.86,
+   "seed": 1
+  },
+  "fk_post_in_03": {
+   "text": "[excited] Off the woodwork, and in! By inches!",
+   "heard": "Off the woodwork, and in, by INCHES!",
+   "match": 1.0,
+   "pitch": 204,
+   "seconds": 3.1,
+   "seed": 1
+  },
+  "fk_target_01": {
+   "text": "[excited] Straight through the target!",
+   "heard": "straight through the target.",
+   "match": 1.0,
+   "pitch": 191,
+   "seconds": 1.39,
+   "seed": 2
+  },
+  "fk_target_02": {
+   "text": "[excited] Called it, and hit it!",
+   "heard": "Called it and hit it",
+   "match": 1.0,
+   "pitch": 203,
+   "seconds": 1.67,
+   "seed": 102
+  },
+  "fk_target_03": {
+   "text": "[excited] Bullseye!",
+   "heard": "Bullseye!",
+   "match": 1.0,
+   "pitch": 171,
+   "seconds": 0.8,
+   "seed": 103
+  },
+  "fk_rocket_01": {
+   "text": "[shouting] What a rocket!",
+   "heard": "What a rocket!",
+   "match": 1.0,
+   "pitch": 205,
+   "seconds": 1.71,
+   "seed": 100
+  },
+  "fk_rocket_02": {
+   "text": "[shouting] That nearly took the net with it!",
+   "heard": "That nearly took the net with it!",
+   "match": 1.0,
+   "pitch": 201,
+   "seconds": 2.09,
+   "seed": 100
+  },
+  "fk_saved_01": {
+   "text": "Saved! Strong hands from the keeper.",
+   "heard": "Saved strong hands from the keeper.",
+   "match": 1.0,
+   "pitch": 131,
+   "seconds": 2.51,
+   "seed": 1
+  },
+  "fk_saved_02": {
+   "text": "Oh, what a stop!",
+   "heard": "Oh, what a stop!",
+   "match": 1.0,
+   "pitch": 144,
+   "seconds": 1.38,
+   "seed": 1
+  },
+  "fk_saved_03": {
+   "text": "Good height for the keeper, that.",
+   "heard": "Good height for the keeper, that.",
+   "match": 1.0,
+   "pitch": 131,
+   "seconds": 1.5,
+   "seed": 1
+  },
+  "fk_saved_04": {
+   "text": "The keeper read it all the way.",
+   "heard": "The keeper read it all the way.",
+   "match": 1.0,
+   "pitch": 135,
+   "seconds": 1.79,
+   "seed": 1
+  },
+  "fk_saved_05": {
+   "text": "Fingertips! That was heading in.",
+   "heard": "Fingertips, that was heading in.",
+   "match": 1.0,
+   "pitch": 129,
+   "seconds": 1.82,
+   "seed": 1
+  },
+  "fk_saved_06": {
+   "text": "Beaten away. So close.",
+   "heard": "Beaten away, so close.",
+   "match": 1.0,
+   "pitch": 141,
+   "seconds": 2.06,
+   "seed": 2
+  },
+  "fk_wall_01": {
+   "text": "Straight into the wall.",
+   "heard": "straight into the wall.",
+   "match": 1.0,
+   "pitch": 139,
+   "seconds": 1.13,
+   "seed": 2
+  },
+  "fk_wall_02": {
+   "text": "The wall does its job.",
+   "heard": "The wall does its job.",
+   "match": 1.0,
+   "pitch": 138,
+   "seconds": 1.27,
+   "seed": 1
+  },
+  "fk_wall_03": {
+   "text": "That needed a little more height.",
+   "heard": "That needed a little more height.",
+   "match": 1.0,
+   "pitch": 146,
+   "seconds": 1.49,
+   "seed": 1
+  },
+  "fk_wall_04": {
+   "text": "Charged down!",
+   "heard": "Charge down.",
+   "match": 0.95,
+   "pitch": 130,
+   "seconds": 0.92,
+   "seed": 1
+  },
+  "fk_post_01": {
+   "text": "[surprised] Off the post! How has that stayed out?",
+   "heard": "Off the post. How has that stayed out?",
+   "match": 1.0,
+   "pitch": 179,
+   "seconds": 2.32,
+   "seed": 1
+  },
+  "fk_post_02": {
+   "text": "[surprised] The woodwork saves them!",
+   "heard": "The woodwork saves them!",
+   "match": 1.0,
+   "pitch": 199,
+   "seconds": 1.46,
+   "seed": 2
+  },
+  "fk_post_03": {
+   "text": "[surprised] It hit the frame! Unbelievable!",
+   "heard": "It hit the frame. Unbelievable.",
+   "match": 1.0,
+   "pitch": 180,
+   "seconds": 2.02,
+   "seed": 2
+  },
+  "fk_post_04": {
+   "text": "[surprised] The whole goal is shaking!",
+   "heard": "The whole goal is shaking!",
+   "match": 1.0,
+   "pitch": 178,
+   "seconds": 1.59,
+   "seed": 1
+  },
+  "fk_wide_01": {
+   "text": "Wide. Not by much.",
+   "heard": "Wide, not by much.",
+   "match": 1.0,
+   "pitch": 135,
+   "seconds": 1.8,
+   "seed": 1
+  },
+  "fk_wide_02": {
+   "text": "It just would not come back in.",
+   "heard": "It just would not come back in.",
+   "match": 1.0,
+   "pitch": 138,
+   "seconds": 2.02,
+   "seed": 1
+  },
+  "fk_wide_03": {
+   "text": "Dragged past the post.",
+   "heard": "Dragged past the post.",
+   "match": 1.0,
+   "pitch": 137,
+   "seconds": 1.45,
+   "seed": 1
+  },
+  "fk_wide_04": {
+   "text": "The keeper had that covered. Wide.",
+   "heard": "The keeper had that covered wide",
+   "match": 1.0,
+   "pitch": 135,
+   "seconds": 2.47,
+   "seed": 1
+  },
+  "fk_wide_05": {
+   "text": "A little too much on that one.",
+   "heard": "A little too much on that one.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 1.55,
+   "seed": 1
+  },
+  "fk_over_01": {
+   "text": "Over the bar!",
+   "heard": "Over the bar.",
+   "match": 1.0,
+   "pitch": 130,
+   "seconds": 0.96,
+   "seed": 1
+  },
+  "fk_over_02": {
+   "text": "Up, up, and into the crowd.",
+   "heard": "Up up and into the crowd.",
+   "match": 1.0,
+   "pitch": 133,
+   "seconds": 1.59,
+   "seed": 1
+  },
+  "fk_over_03": {
+   "text": "Too much power. Someone in row ten has a souvenir.",
+   "heard": "Too much power. Someone in row 10 has a souvenir.",
+   "match": 1.0,
+   "pitch": 149,
+   "seconds": 3.58,
+   "seed": 1
+  },
+  "fk_over_04": {
+   "text": "It cleared the wall. And the goal.",
+   "heard": "It cleared the wall and the goal.",
+   "match": 1.0,
+   "pitch": 151,
+   "seconds": 2.06,
+   "seed": 2
+  },
+  "fk_over_05": {
+   "text": "Leaning back, and over it goes.",
+   "heard": "Leaning back, and over it goes.",
+   "match": 1.0,
+   "pitch": 141,
+   "seconds": 2.01,
+   "seed": 1
+  },
+  "fk_short_01": {
+   "text": "Not enough on it. Easy for the keeper.",
+   "heard": "Not enough on it, easy for the keeper.",
+   "match": 1.0,
+   "pitch": 145,
+   "seconds": 2.09,
+   "seed": 1
+  },
+  "fk_short_02": {
+   "text": "That never really got going.",
+   "heard": "That never really got going.",
+   "match": 1.0,
+   "pitch": 140,
+   "seconds": 1.5,
+   "seed": 1
+  },
+  "fk_streak_01": {
+   "text": "Another one! This is becoming a habit!",
+   "heard": "Another one. This is becoming a habit.",
+   "match": 1.0,
+   "pitch": 144,
+   "seconds": 2.43,
+   "seed": 1
+  },
+  "fk_streak_02": {
+   "text": "[excited] They cannot miss tonight!",
+   "heard": "They cannot miss tonight.",
+   "match": 1.0,
+   "pitch": 195,
+   "seconds": 1.37,
+   "seed": 2
+  },
+  "fk_streak_03": {
+   "text": "[excited] Again! The keeper must be sick of this!",
+   "heard": "Again, the keeper must be sick of this!",
+   "match": 1.0,
+   "pitch": 246,
+   "seconds": 2.53,
+   "seed": 3
+  },
+  "fk_streak_04": {
+   "text": "That is some run of form.",
+   "heard": "That is some run of form.",
+   "match": 1.0,
+   "pitch": 125,
+   "seconds": 1.4,
+   "seed": 1
+  },
+  "fk_last_life_01": {
+   "text": "Everything rests on this one.",
+   "heard": "Everything rests on this one.",
+   "match": 1.0,
+   "pitch": 141,
+   "seconds": 1.41,
+   "seed": 1
+  },
+  "fk_last_life_02": {
+   "text": "One more miss and that is that.",
+   "heard": "One more miss, and that is that.",
+   "match": 1.0,
+   "pitch": 142,
+   "seconds": 2.04,
+   "seed": 1
+  },
+  "fk_last_life_03": {
+   "text": "No room for error now.",
+   "heard": "No room for error now.",
+   "match": 1.0,
+   "pitch": 155,
+   "seconds": 1.57,
+   "seed": 1
+  },
+  "fk_life_back_01": {
+   "text": "That earns another chance!",
+   "heard": "That earns another chance.",
+   "match": 1.0,
+   "pitch": 158,
+   "seconds": 1.36,
+   "seed": 1
+  },
+  "fk_life_back_02": {
+   "text": "A lifeline! Well deserved.",
+   "heard": "A lifeline, well deserved.",
+   "match": 1.0,
+   "pitch": 131,
+   "seconds": 1.87,
+   "seed": 1
+  },
+  "fk_over_run_01": {
+   "text": "And that is the end of the run. Well played.",
+   "heard": "And that is the end of the run. Well played.",
+   "match": 1.0,
+   "pitch": 140,
+   "seconds": 2.35,
+   "seed": 1
+  },
+  "fk_over_run_02": {
+   "text": "All done. Plenty to be proud of there.",
+   "heard": "All done, plenty to be proud of there.",
+   "match": 1.0,
+   "pitch": 135,
+   "seconds": 2.05,
+   "seed": 1
+  },
+  "fk_over_run_03": {
+   "text": "The run is over, but what a run.",
+   "heard": "The run is over, but what a run!",
+   "match": 1.0,
+   "pitch": 142,
+   "seconds": 2.17,
+   "seed": 1
+  },
+  "fk_best_01": {
+   "text": "[excited] A new best score! Remember this night!",
+   "heard": "A new best score. Remember this night?",
+   "match": 1.0,
+   "pitch": 204,
+   "seconds": 2.34,
+   "seed": 1
+  },
+  "fk_best_02": {
+   "text": "[excited] Never been done better here! A new record!",
+   "heard": "Never been done better here. A new record.",
+   "match": 1.0,
+   "pitch": 212,
+   "seconds": 2.39,
+   "seed": 1
+  },
+  "m_kick_off_01": {
+   "text": "We are under way!",
+   "heard": "We are underway.",
+   "match": 1.0,
+   "pitch": 147,
+   "seconds": 1.41,
+   "seed": 1
+  },
+  "m_kick_off_02": {
+   "text": "The whistle goes, and off we go.",
+   "heard": "The whistle goes, and off we go.",
+   "match": 1.0,
+   "pitch": 146,
+   "seconds": 1.97,
+   "seed": 1
+  },
+  "m_kick_off_03": {
+   "text": "Here we go, then, under the lights.",
+   "heard": "Here we go then, under the lights.",
+   "match": 1.0,
+   "pitch": 145,
+   "seconds": 1.6,
+   "seed": 1
+  },
+  "m_kick_off_04": {
+   "text": "The ball is rolling. Enjoy this one.",
+   "heard": "The ball is rolling. Enjoy this one.",
+   "match": 1.0,
+   "pitch": 144,
+   "seconds": 1.79,
+   "seed": 1
+  },
+  "m_attack_01": {
+   "text": "Here they come now.",
+   "heard": "Here they come now",
+   "match": 1.0,
+   "pitch": 144,
+   "seconds": 0.93,
+   "seed": 1
+  },
+  "m_attack_02": {
+   "text": "Space opening up here.",
+   "heard": "space opening up here",
+   "match": 1.0,
+   "pitch": 161,
+   "seconds": 1.62,
+   "seed": 1
+  },
+  "m_attack_03": {
+   "text": "This looks promising.",
+   "heard": "This looks promising.",
+   "match": 1.0,
+   "pitch": 138,
+   "seconds": 1.21,
+   "seed": 1
+  },
+  "m_attack_04": {
+   "text": "Numbers forward. This could be the moment.",
+   "heard": "Numbers forward. This could be the moment.",
+   "match": 1.0,
+   "pitch": 136,
+   "seconds": 2.61,
+   "seed": 1
+  },
+  "m_attack_05": {
+   "text": "Good movement up front.",
+   "heard": "Good movement up front.",
+   "match": 1.0,
+   "pitch": 140,
+   "seconds": 1.31,
+   "seed": 1
+  },
+  "m_attack_06": {
+   "text": "Driving at the defence now.",
+   "heard": "Driving at the defence now.",
+   "match": 1.0,
+   "pitch": 145,
+   "seconds": 1.4,
+   "seed": 1
+  },
+  "m_attack_07": {
+   "text": "They are queuing up in the middle.",
+   "heard": "They are queuing up in the middle.",
+   "match": 1.0,
+   "pitch": 149,
+   "seconds": 1.4,
+   "seed": 2
+  },
+  "m_shot_01": {
+   "text": "Shoots from there!",
+   "heard": "Shoots from there.",
+   "match": 1.0,
+   "pitch": 161,
+   "seconds": 0.99,
+   "seed": 1
+  },
+  "m_shot_02": {
+   "text": "Shoots!",
+   "heard": "Shoots.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 0.71,
+   "seed": 2
+  },
+  "m_shot_03": {
+   "text": "Here is the shot!",
+   "heard": "Here is the shot.",
+   "match": 1.0,
+   "pitch": 150,
+   "seconds": 1.0,
+   "seed": 1
+  },
+  "m_shot_04": {
+   "text": "Lets fly!",
+   "heard": "Let's fly!",
+   "match": 1.0,
+   "pitch": 143,
+   "seconds": 0.83,
+   "seed": 1
+  },
+  "m_shot_05": {
+   "text": "Goes for goal!",
+   "heard": "GOES FOR GOAL",
+   "match": 1.0,
+   "pitch": 146,
+   "seconds": 0.98,
+   "seed": 1
+  },
+  "m_save_01": {
+   "text": "What a save!",
+   "heard": "What a save!",
+   "match": 1.0,
+   "pitch": 156,
+   "seconds": 0.97,
+   "seed": 1
+  },
+  "m_save_02": {
+   "text": "Kept out! Brilliant goalkeeping.",
+   "heard": "I kept out brilliant goalkeeping.",
+   "match": 0.98,
+   "pitch": 129,
+   "seconds": 2.55,
+   "seed": 1
+  },
+  "m_save_03": {
+   "text": "Denied!",
+   "heard": "Denied",
+   "match": 1.0,
+   "pitch": 137,
+   "seconds": 0.8,
+   "seed": 3
+  },
+  "m_save_04": {
+   "text": "Big hands, big moment.",
+   "heard": "Big hands big moment",
+   "match": 1.0,
+   "pitch": 142,
+   "seconds": 1.74,
+   "seed": 1
+  },
+  "m_save_05": {
+   "text": "The keeper stands tall!",
+   "heard": "The keeper stands tall.",
+   "match": 1.0,
+   "pitch": 126,
+   "seconds": 1.39,
+   "seed": 1
+  },
+  "m_catch_01": {
+   "text": "Safe in the arms of the keeper.",
+   "heard": "safe in the arms of the keeper.",
+   "match": 1.0,
+   "pitch": 141,
+   "seconds": 1.69,
+   "seed": 1
+  },
+  "m_catch_02": {
+   "text": "Comfortable take.",
+   "heard": "Comfortable take.",
+   "match": 1.0,
+   "pitch": 142,
+   "seconds": 0.91,
+   "seed": 1
+  },
+  "m_catch_03": {
+   "text": "Gathered.",
+   "heard": "Gathered.",
+   "match": 1.0,
+   "pitch": 130,
+   "seconds": 0.59,
+   "seed": 102
+  },
+  "m_post_01": {
+   "text": "[surprised] Off the woodwork!",
+   "heard": "Off the woodwork!",
+   "match": 1.0,
+   "pitch": 193,
+   "seconds": 0.95,
+   "seed": 1
+  },
+  "m_post_02": {
+   "text": "[surprised] The frame of the goal! So close!",
+   "heard": "The frame of the goal, so close!",
+   "match": 1.0,
+   "pitch": 191,
+   "seconds": 1.76,
+   "seed": 1
+  },
+  "m_post_03": {
+   "text": "[surprised] The post says no!",
+   "heard": "The post says no!",
+   "match": 1.0,
+   "pitch": 208,
+   "seconds": 1.57,
+   "seed": 1
+  },
+  "m_goal_01": {
+   "text": "[shouting] Goal! What a moment!",
+   "heard": "Goal! What a moment!",
+   "match": 1.0,
+   "pitch": 196,
+   "seconds": 2.15,
+   "seed": 103
+  },
+  "m_goal_02": {
+   "text": "[shouting] It is in! They have scored!",
+   "heard": "It is IN they have scored!",
+   "match": 1.0,
+   "pitch": 205,
+   "seconds": 2.47,
+   "seed": 100
+  },
+  "m_goal_03": {
+   "text": "[shouting] Goal! The place has gone wild!",
+   "heard": "Goal! The place has gone wild!",
+   "match": 1.0,
+   "pitch": 229,
+   "seconds": 2.35,
+   "seed": 1
+  },
+  "m_goal_04": {
+   "text": "[excited] Finished! Calm as you like!",
+   "heard": "Finished calm as you like",
+   "match": 1.0,
+   "pitch": 196,
+   "seconds": 1.5,
+   "seed": 1
+  },
+  "m_goal_05": {
+   "text": "[excited] Tucked away! Lovely football!",
+   "heard": "Hucked away! Lovely football!",
+   "match": 0.96,
+   "pitch": 207,
+   "seconds": 2.47,
+   "seed": 4
+  },
+  "m_goal_06": {
+   "text": "[excited] Clinical! Absolutely clinical!",
+   "heard": "Clinical. Absolutely clinical.",
+   "match": 1.0,
+   "pitch": 245,
+   "seconds": 2.27,
+   "seed": 2
+  },
+  "m_goal_07": {
+   "text": "[shouting] They had to score, and they did!",
+   "heard": "They had to score, and they did!",
+   "match": 1.0,
+   "pitch": 229,
+   "seconds": 2.49,
+   "seed": 1
+  },
+  "m_goal_level_01": {
+   "text": "[excited] And we are all square!",
+   "heard": "And we are all square.",
+   "match": 1.0,
+   "pitch": 199,
+   "seconds": 1.85,
+   "seed": 100
+  },
+  "m_goal_level_02": {
+   "text": "[excited] Level! Game on!",
+   "heard": "Level, game on!",
+   "match": 1.0,
+   "pitch": 165,
+   "seconds": 1.41,
+   "seed": 2
+  },
+  "m_goal_level_03": {
+   "text": "[excited] Right back in it!",
+   "heard": "Right back in it!",
+   "match": 1.0,
+   "pitch": 185,
+   "seconds": 1.28,
+   "seed": 1
+  },
+  "m_goal_late_01": {
+   "text": "[shouting] Late, late drama!",
+   "heard": "Late Late Drama",
+   "match": 1.0,
+   "pitch": 243,
+   "seconds": 1.57,
+   "seed": 3
+  },
+  "m_goal_late_02": {
+   "text": "[shouting] Right at the end! Can you believe it?",
+   "heard": "Right at the end, can you believe it?",
+   "match": 1.0,
+   "pitch": 240,
+   "seconds": 2.68,
+   "seed": 103
+  },
+  "m_goal_late_03": {
+   "text": "[shouting] They have left it late, but what a time to score!",
+   "heard": "They have left it late, but what a time to score!",
+   "match": 1.0,
+   "pitch": 219,
+   "seconds": 3.65,
+   "seed": 3
+  },
+  "m_tackle_01": {
+   "text": "Well won.",
+   "heard": "Well won.",
+   "match": 1.0,
+   "pitch": 127,
+   "seconds": 0.86,
+   "seed": 100
+  },
+  "m_tackle_02": {
+   "text": "Great challenge.",
+   "heard": "Great challenge!",
+   "match": 1.0,
+   "pitch": 130,
+   "seconds": 1.0,
+   "seed": 1
+  },
+  "m_tackle_03": {
+   "text": "Clean as a whistle.",
+   "heard": "Clean as a whistle.",
+   "match": 1.0,
+   "pitch": 152,
+   "seconds": 0.98,
+   "seed": 1
+  },
+  "m_tackle_04": {
+   "text": "Took the ball, and nothing else.",
+   "heard": "Took the ball and nothing else.",
+   "match": 1.0,
+   "pitch": 151,
+   "seconds": 2.12,
+   "seed": 1
+  },
+  "m_clear_01": {
+   "text": "Cleared.",
+   "heard": "cleared.",
+   "match": 1.0,
+   "pitch": 138,
+   "seconds": 0.53,
+   "seed": 2
+  },
+  "m_clear_02": {
+   "text": "Anywhere will do.",
+   "heard": "Anywhere will do.",
+   "match": 1.0,
+   "pitch": 132,
+   "seconds": 1.14,
+   "seed": 1
+  },
+  "m_clear_03": {
+   "text": "Away, for now.",
+   "heard": "Away for now.",
+   "match": 1.0,
+   "pitch": 114,
+   "seconds": 1.49,
+   "seed": 1
+  },
+  "m_foul_01": {
+   "text": "That is a foul.",
+   "heard": "That is a foul.",
+   "match": 1.0,
+   "pitch": 130,
+   "seconds": 1.15,
+   "seed": 1
+  },
+  "m_foul_02": {
+   "text": "A little late, that one.",
+   "heard": "A little late, that one.",
+   "match": 1.0,
+   "pitch": 142,
+   "seconds": 1.21,
+   "seed": 1
+  },
+  "m_foul_03": {
+   "text": "No complaints. Clear foul.",
+   "heard": "No complaints. Clear foul.",
+   "match": 1.0,
+   "pitch": 123,
+   "seconds": 2.13,
+   "seed": 1
+  },
+  "m_foul_04": {
+   "text": "The referee has seen enough.",
+   "heard": "The referee has seen enough.",
+   "match": 1.0,
+   "pitch": 131,
+   "seconds": 1.49,
+   "seed": 1
+  },
+  "m_free_kick_01": {
+   "text": "Free kick, in a very interesting position.",
+   "heard": "Free kick in a very interesting position.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 2.39,
+   "seed": 1
+  },
+  "m_free_kick_02": {
+   "text": "This is a real chance from here.",
+   "heard": "This is a real chance from here.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 1.97,
+   "seed": 1
+  },
+  "m_free_kick_03": {
+   "text": "Who fancies this one?",
+   "heard": "Who fancies this one?",
+   "match": 1.0,
+   "pitch": 155,
+   "seconds": 1.19,
+   "seed": 1
+  },
+  "m_penalty_01": {
+   "text": "[excited] Penalty! The referee points to the spot!",
+   "heard": "Penalty! The referee points to the spot.",
+   "match": 1.0,
+   "pitch": 182,
+   "seconds": 2.58,
+   "seed": 100
+  },
+  "m_penalty_02": {
+   "text": "[excited] It is a penalty! Huge moment!",
+   "heard": "It is a penalty, huge moment.",
+   "match": 1.0,
+   "pitch": 206,
+   "seconds": 2.49,
+   "seed": 1
+  },
+  "m_penalty_03": {
+   "text": "[excited] No doubt about it. Penalty!",
+   "heard": "No doubt about it, penalty!",
+   "match": 1.0,
+   "pitch": 186,
+   "seconds": 1.73,
+   "seed": 2
+  },
+  "m_corner_01": {
+   "text": "Corner. The big players are coming up.",
+   "heard": "Corner. The big players are coming up.",
+   "match": 1.0,
+   "pitch": 145,
+   "seconds": 2.01,
+   "seed": 1
+  },
+  "m_corner_02": {
+   "text": "They will be happy with a corner.",
+   "heard": "They will be happy with a corner.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 1.51,
+   "seed": 1
+  },
+  "m_corner_03": {
+   "text": "Out for a corner.",
+   "heard": "Out for a corner!",
+   "match": 1.0,
+   "pitch": 162,
+   "seconds": 1.02,
+   "seed": 1
+  },
+  "m_corner_04": {
+   "text": "Crowded in the box for this one.",
+   "heard": "Crowded in the box for this one.",
+   "match": 1.0,
+   "pitch": 130,
+   "seconds": 1.67,
+   "seed": 1
+  },
+  "m_half_01": {
+   "text": "That is half time. Catch your breath.",
+   "heard": "That is half-time. Catch your breath.",
+   "match": 1.0,
+   "pitch": 127,
+   "seconds": 2.25,
+   "seed": 1
+  },
+  "m_half_02": {
+   "text": "Half time. Plenty to talk about.",
+   "heard": "Half time, plenty to talk about.",
+   "match": 1.0,
+   "pitch": 124,
+   "seconds": 2.47,
+   "seed": 1
+  },
+  "m_half_03": {
+   "text": "The whistle goes for the break.",
+   "heard": "The whistle goes for the break.",
+   "match": 1.0,
+   "pitch": 146,
+   "seconds": 1.47,
+   "seed": 1
+  },
+  "m_win_01": {
+   "text": "[excited] It is all over, and it is a win!",
+   "heard": "It is all over, and it is a win!",
+   "match": 1.0,
+   "pitch": 180,
+   "seconds": 2.8,
+   "seed": 2
+  },
+  "m_win_02": {
+   "text": "[excited] There is the whistle! Three points!",
+   "heard": "There is the whistle three points",
+   "match": 1.0,
+   "pitch": 215,
+   "seconds": 2.52,
+   "seed": 1
+  },
+  "m_win_03": {
+   "text": "[excited] What a night for the home fans!",
+   "heard": "What a night for the home fans!",
+   "match": 1.0,
+   "pitch": 193,
+   "seconds": 1.89,
+   "seed": 1
+  },
+  "m_win_04": {
+   "text": "Job done. A very good win.",
+   "heard": "Job done. A very good win.",
+   "match": 1.0,
+   "pitch": 136,
+   "seconds": 2.06,
+   "seed": 1
+  },
+  "m_draw_01": {
+   "text": "All over, and nothing between them.",
+   "heard": "all over and nothing between them.",
+   "match": 1.0,
+   "pitch": 137,
+   "seconds": 2.12,
+   "seed": 1
+  },
+  "m_draw_02": {
+   "text": "It ends level. Fair enough, I think.",
+   "heard": "It ends level. Fair enough, I think.",
+   "match": 1.0,
+   "pitch": 145,
+   "seconds": 2.54,
+   "seed": 1
+  },
+  "m_draw_03": {
+   "text": "A point each. Both will take that.",
+   "heard": "Appoint each. Both will take that.",
+   "match": 0.98,
+   "pitch": 154,
+   "seconds": 2.8,
+   "seed": 1
+  },
+  "m_loss_01": {
+   "text": "Full time. Not to be tonight.",
+   "heard": "Full time, not to be tonight.",
+   "match": 1.0,
+   "pitch": 137,
+   "seconds": 2.19,
+   "seed": 1
+  },
+  "m_loss_02": {
+   "text": "That is that. A long walk back to the dressing room.",
+   "heard": "That is that, a long walk back to the dressing room.",
+   "match": 1.0,
+   "pitch": 143,
+   "seconds": 3.4,
+   "seed": 1
+  },
+  "m_loss_03": {
+   "text": "Beaten, but not disgraced.",
+   "heard": "Beaten, but not disgraced.",
+   "match": 1.0,
+   "pitch": 124,
+   "seconds": 1.75,
+   "seed": 1
+  },
+  "c_champions_01": {
+   "text": "[shouting] Champions! They have done it!",
+   "heard": "Champions! They have done it!",
+   "match": 1.0,
+   "pitch": 229,
+   "seconds": 2.54,
+   "seed": 1
+  },
+  "c_champions_02": {
+   "text": "[shouting] They have won the title! What a season!",
+   "heard": "They have won the title! What a season!",
+   "match": 1.0,
+   "pitch": 222,
+   "seconds": 2.55,
+   "seed": 100
+  },
+  "c_promoted_01": {
+   "text": "[excited] Promoted! Next season, the top division!",
+   "heard": "Promoted, next season, the top division.",
+   "match": 1.0,
+   "pitch": 211,
+   "seconds": 2.99,
+   "seed": 1
+  },
+  "c_promoted_02": {
+   "text": "[excited] They are going up!",
+   "heard": "They are going up.",
+   "match": 1.0,
+   "pitch": 183,
+   "seconds": 1.26,
+   "seed": 100
+  },
+  "c_relegated_01": {
+   "text": "[sad] Relegated. A hard night for everyone here.",
+   "heard": "Relegated. A hard night for everyone here.",
+   "match": 1.0,
+   "pitch": 112,
+   "seconds": 2.59,
+   "seed": 100
+  },
+  "c_relegated_02": {
+   "text": "[sad] They are going down. They will be back.",
+   "heard": "They are going down they will be back",
+   "match": 1.0,
+   "pitch": 124,
+   "seconds": 2.76,
+   "seed": 1
+  },
+  "p_call_a_01": {
+   "text": "[shouting] Here! Here!",
+   "heard": "Here! Here!",
+   "match": 1.0,
+   "pitch": 384,
+   "seconds": 2.19,
+   "seed": 109
+  },
+  "p_call_a_02": {
+   "text": "[shouting] Man on!",
+   "heard": "Man on!",
+   "match": 1.0,
+   "pitch": 270,
+   "seconds": 0.82,
+   "seed": 1
+  },
+  "p_call_a_03": {
+   "text": "[shouting] Through ball!",
+   "heard": "through ball",
+   "match": 1.0,
+   "pitch": 290,
+   "seconds": 0.93,
+   "seed": 4
+  },
+  "p_call_a_04": {
+   "text": "[shouting] Time! Turn!",
+   "heard": "Time! Turn!",
+   "match": 1.0,
+   "pitch": 229,
+   "seconds": 1.14,
+   "seed": 2
+  },
+  "p_call_b_01": {
+   "text": "[shouting] Pass it!",
+   "heard": "Pass it!",
+   "match": 1.0,
+   "pitch": 188,
+   "seconds": 0.53,
+   "seed": 3
+  },
+  "p_call_b_02": {
+   "text": "[shouting] Switch it!",
+   "heard": "Switch it.",
+   "match": 1.0,
+   "pitch": 202,
+   "seconds": 0.66,
+   "seed": 101
+  },
+  "p_call_b_03": {
+   "text": "[shouting] I am free!",
+   "heard": "I am free!",
+   "match": 1.0,
+   "pitch": 222,
+   "seconds": 1.22,
+   "seed": 2
+  },
+  "p_call_b_04": {
+   "text": "[shouting] Go on, run!",
+   "heard": "Go on run",
+   "match": 1.0,
+   "pitch": 198,
+   "seconds": 1.09,
+   "seed": 2
+  },
+  "p_shoot_a_01": {
+   "text": "[shouting] Shoot!",
+   "heard": "Shoot!",
+   "match": 1.0,
+   "pitch": 328,
+   "seconds": 0.54,
+   "seed": 2
+  },
+  "p_shoot_a_02": {
+   "text": "[shouting] Go on, hit it!",
+   "heard": "Go on, hit it!",
+   "match": 1.0,
+   "pitch": 252,
+   "seconds": 1.16,
+   "seed": 1
+  },
+  "p_shoot_b_01": {
+   "text": "[shouting] Have a go!",
+   "heard": "Have a go!",
+   "match": 1.0,
+   "pitch": 194,
+   "seconds": 1.03,
+   "seed": 2
+  },
+  "p_shoot_b_02": {
+   "text": "[shouting] Go for it!",
+   "heard": "Go for it!",
+   "match": 1.0,
+   "pitch": 185,
+   "seconds": 0.84,
+   "seed": 1
+  },
+  "p_goal_a_01": {
+   "text": "[shouting] Yes! Get in!",
+   "heard": "Yes, get in!",
+   "match": 1.0,
+   "pitch": 250,
+   "seconds": 1.06,
+   "seed": 101
+  },
+  "p_goal_a_02": {
+   "text": "[shouting] What a goal!",
+   "heard": "What a goal",
+   "match": 1.0,
+   "pitch": 228,
+   "seconds": 1.01,
+   "seed": 1
+  },
+  "p_goal_a_03": {
+   "text": "[shouting] Come on!",
+   "heard": "Come on!",
+   "match": 1.0,
+   "pitch": 208,
+   "seconds": 0.53,
+   "seed": 3
+  },
+  "p_goal_b_01": {
+   "text": "[shouting] Yes! Yes! Yes!",
+   "heard": "Yes, yes, yes!",
+   "match": 1.0,
+   "pitch": 215,
+   "seconds": 1.58,
+   "seed": 2
+  },
+  "p_goal_b_02": {
+   "text": "[shouting] What a beauty!",
+   "heard": "What a beauty!",
+   "match": 1.0,
+   "pitch": 201,
+   "seconds": 1.13,
+   "seed": 2
+  },
+  "p_goal_b_03": {
+   "text": "[shouting] That is the one!",
+   "heard": "That is the one!",
+   "match": 1.0,
+   "pitch": 171,
+   "seconds": 1.55,
+   "seed": 1
+  },
+  "p_miss_a_01": {
+   "text": "Unlucky! Keep going!",
+   "heard": "Unlucky, keep going.",
+   "match": 1.0,
+   "pitch": 134,
+   "seconds": 1.47,
+   "seed": 1
+  },
+  "p_miss_a_02": {
+   "text": "Next one!",
+   "heard": "Next one.",
+   "match": 1.0,
+   "pitch": 112,
+   "seconds": 1.0,
+   "seed": 1
+  },
+  "p_miss_a_03": {
+   "text": "Ah, so close!",
+   "heard": "Ah, so close.",
+   "match": 1.0,
+   "pitch": 125,
+   "seconds": 1.19,
+   "seed": 1
+  },
+  "p_miss_b_01": {
+   "text": "Heads up! Go again!",
+   "heard": "Heads up, go again.",
+   "match": 1.0,
+   "pitch": 124,
+   "seconds": 1.38,
+   "seed": 1
+  },
+  "p_miss_b_02": {
+   "text": "Good try!",
+   "heard": "Good try.",
+   "match": 1.0,
+   "pitch": 102,
+   "seconds": 0.91,
+   "seed": 1
+  },
+  "p_miss_b_03": {
+   "text": "Argh! Nearly!",
+   "heard": "Argh! Nearly!",
+   "match": 1.0,
+   "pitch": 128,
+   "seconds": 1.48,
+   "seed": 1
+  },
+  "p_defend_a_01": {
+   "text": "[shouting] Get back!",
+   "heard": "Get back",
+   "match": 1.0,
+   "pitch": 306,
+   "seconds": 0.74,
+   "seed": 4
+  },
+  "p_defend_a_02": {
+   "text": "[shouting] Push up!",
+   "heard": "PUSH UP!",
+   "match": 1.0,
+   "pitch": 324,
+   "seconds": 0.62,
+   "seed": 1
+  },
+  "p_defend_a_03": {
+   "text": "[shouting] Well played!",
+   "heard": "Well played!",
+   "match": 1.0,
+   "pitch": 257,
+   "seconds": 1.01,
+   "seed": 1
+  },
+  "p_defend_b_01": {
+   "text": "[shouting] Stay on your feet!",
+   "heard": "Stay on your feet.",
+   "match": 1.0,
+   "pitch": 172,
+   "seconds": 1.09,
+   "seed": 1
+  },
+  "p_defend_b_02": {
+   "text": "[shouting] Mark up!",
+   "heard": "Mark up!",
+   "match": 1.0,
+   "pitch": 214,
+   "seconds": 0.73,
+   "seed": 5
+  },
+  "p_defend_b_03": {
+   "text": "[shouting] Great tackle!",
+   "heard": "Great tackle.",
+   "match": 1.0,
+   "pitch": 185,
+   "seconds": 0.85,
+   "seed": 5
+  },
+  "p_foul_a_01": {
+   "text": "[angry] Ref! Come on!",
+   "heard": "Ref come on",
+   "match": 1.0,
+   "pitch": 254,
+   "seconds": 1.01,
+   "seed": 4
+  },
+  "p_foul_a_02": {
+   "text": "[angry] I got the ball!",
+   "heard": "I got the ball.",
+   "match": 1.0,
+   "pitch": 207,
+   "seconds": 0.9,
+   "seed": 1
+  },
+  "p_foul_b_01": {
+   "text": "[angry] That is a foul!",
+   "heard": "That is a foul!",
+   "match": 1.0,
+   "pitch": 239,
+   "seconds": 2.24,
+   "seed": 1
+  },
+  "p_foul_b_02": {
+   "text": "Sorry! My fault!",
+   "heard": "Sorry, my fault.",
+   "match": 1.0,
+   "pitch": 140,
+   "seconds": 1.73,
+   "seed": 1
+  },
+  "p_wall_a_01": {
+   "text": "[shouting] Jump!",
+   "heard": "JUMP!",
+   "match": 1.0,
+   "pitch": 286,
+   "seconds": 0.44,
+   "seed": 5
+  },
+  "p_wall_a_02": {
+   "text": "[shouting] Hold the line!",
+   "heard": "Hold the line",
+   "match": 1.0,
+   "pitch": 267,
+   "seconds": 0.93,
+   "seed": 1
+  },
+  "p_wall_b_01": {
+   "text": "[shouting] Stay together!",
+   "heard": "STAY TOGETHER",
+   "match": 1.0,
+   "pitch": 230,
+   "seconds": 0.99,
+   "seed": 3
+  },
+  "p_wall_b_02": {
+   "text": "[shouting] Do not turn!",
+   "heard": "Do not turn!",
+   "match": 1.0,
+   "pitch": 235,
+   "seconds": 1.01,
+   "seed": 1
+  },
+  "k_wall_01": {
+   "text": "[shouting] Left! Left a bit! Stop!",
+   "heard": "Left. Left a bit. Stop!",
+   "match": 1.0,
+   "pitch": 224,
+   "seconds": 2.39,
+   "seed": 100
+  },
+  "k_wall_02": {
+   "text": "[shouting] Hold that! Stay there!",
+   "heard": "Hold that! Stay there!",
+   "match": 1.0,
+   "pitch": 198,
+   "seconds": 1.46,
+   "seed": 1
+  },
+  "k_wall_03": {
+   "text": "[shouting] One more step right!",
+   "heard": "One more step, right!",
+   "match": 1.0,
+   "pitch": 254,
+   "seconds": 1.66,
+   "seed": 1
+  },
+  "k_wall_04": {
+   "text": "[shouting] Watch the far post!",
+   "heard": "Watch the far post",
+   "match": 1.0,
+   "pitch": 198,
+   "seconds": 1.25,
+   "seed": 1
+  },
+  "k_mine_01": {
+   "text": "[shouting] That is mine!",
+   "heard": "That is mine!",
+   "match": 1.0,
+   "pitch": 205,
+   "seconds": 1.34,
+   "seed": 12
+  },
+  "k_mine_02": {
+   "text": "[shouting] Leave it to me!",
+   "heard": "Leave it to me!",
+   "match": 1.0,
+   "pitch": 198,
+   "seconds": 1.04,
+   "seed": 3
+  },
+  "k_mine_03": {
+   "text": "[shouting] I have got it!",
+   "heard": "I have got it!",
+   "match": 1.0,
+   "pitch": 192,
+   "seconds": 1.53,
+   "seed": 1
+  },
+  "k_mine_04": {
+   "text": "[shouting] Away! Away!",
+   "heard": "away away",
+   "match": 1.0,
+   "pitch": 238,
+   "seconds": 1.49,
+   "seed": 104
+  },
+  "k_saved_01": {
+   "text": "[shouting] Not today!",
+   "heard": "Not today.",
+   "match": 1.0,
+   "pitch": 189,
+   "seconds": 1.36,
+   "seed": 3
+  },
+  "k_saved_02": {
+   "text": "[shouting] Come on! Wake up!",
+   "heard": "Come on, wake up!",
+   "match": 1.0,
+   "pitch": 227,
+   "seconds": 1.5,
+   "seed": 1
+  },
+  "k_saved_03": {
+   "text": "[shouting] Who left that one free?",
+   "heard": "Who left that one free?",
+   "match": 1.0,
+   "pitch": 244,
+   "seconds": 1.23,
+   "seed": 2
+  },
+  "k_beaten_01": {
+   "text": "[frustrated sigh] No chance.",
+   "heard": "No chance.",
+   "match": 1.0,
+   "pitch": 105,
+   "seconds": 0.72,
+   "seed": 1
+  },
+  "k_beaten_02": {
+   "text": "[frustrated] Oh, come on!",
+   "heard": "Oh, come on!",
+   "match": 1.0,
+   "pitch": 98,
+   "seconds": 0.84,
+   "seed": 1
+  },
+  "club_harbour_city_01": {
+   "text": "[shouting] Harbour City score!",
+   "heard": "Harbor City score!",
+   "match": 0.97,
+   "pitch": 258,
+   "seconds": 1.25,
+   "seed": 2
+  },
+  "club_redcliffe_rovers_01": {
+   "text": "[shouting] Redcliffe Rovers score!",
+   "heard": "Red Cliff Rovers Score!",
+   "match": 0.97,
+   "pitch": 246,
+   "seconds": 1.67,
+   "seed": 4
+  },
+  "club_northgate_athletic_01": {
+   "text": "[shouting] Northgate Athletic score!",
+   "heard": "Northgate Athletic score",
+   "match": 1.0,
+   "pitch": 205,
+   "seconds": 1.98,
+   "seed": 1
+  },
+  "club_obsidian_fc_01": {
+   "text": "[shouting] Obsidian FC score!",
+   "heard": "Obsidian FC score!",
+   "match": 1.0,
+   "pitch": 232,
+   "seconds": 1.98,
+   "seed": 1
+  },
+  "club_kingsmere_united_01": {
+   "text": "[shouting] Kingsmere United score!",
+   "heard": "Kingsmere United score",
+   "match": 1.0,
+   "pitch": 211,
+   "seconds": 2.31,
+   "seed": 2
+  },
+  "club_ironvale_city_01": {
+   "text": "[shouting] Ironvale City score!",
+   "heard": "Iron Vale City Score!",
+   "match": 1.0,
+   "pitch": 249,
+   "seconds": 1.82,
+   "seed": 2
+  },
+  "club_highmoor_rangers_01": {
+   "text": "[shouting] Highmoor Rangers score!",
+   "heard": "Highmoor, Rangers, score!",
+   "match": 1.0,
+   "pitch": 206,
+   "seconds": 2.13,
+   "seed": 3
+  },
+  "club_saltmarsh_albion_01": {
+   "text": "[shouting] Saltmarsh Albion score!",
+   "heard": "Saltmarsh! Albion! Score!",
+   "match": 1.0,
+   "pitch": 229,
+   "seconds": 2.39,
+   "seed": 101
+  },
+  "club_westholme_wanderers_01": {
+   "text": "[shouting] Westholme Wanderers score!",
+   "heard": "West Home Wanderers score!",
+   "match": 0.98,
+   "pitch": 202,
+   "seconds": 1.79,
+   "seed": 2
+  },
+  "club_copperfield_town_01": {
+   "text": "[shouting] Copperfield Town score!",
+   "heard": "Copperfield Town score",
+   "match": 1.0,
+   "pitch": 224,
+   "seconds": 1.48,
+   "seed": 3
+  },
+  "club_ashcombe_rangers_01": {
+   "text": "[shouting] Ashcombe Rangers score!",
+   "heard": "Ashcombe Rangers score!",
+   "match": 1.0,
+   "pitch": 206,
+   "seconds": 1.81,
+   "seed": 6
+  },
+  "club_thornwick_town_01": {
+   "text": "[shouting] Thornwick Town score!",
+   "heard": "Thornwick, town score!",
+   "match": 1.0,
+   "pitch": 221,
+   "seconds": 1.8,
+   "seed": 1
+  },
+  "club_greywater_fc_01": {
+   "text": "[shouting] Greywater FC score!",
+   "heard": "Greywater, FC score!",
+   "match": 1.0,
+   "pitch": 211,
+   "seconds": 1.89,
+   "seed": 3
+  },
+  "club_port_ellery_01": {
+   "text": "[shouting] Port Ellery score!",
+   "heard": "Port Ellery score!",
+   "match": 1.0,
+   "pitch": 263,
+   "seconds": 1.47,
+   "seed": 3
+  },
+  "club_lanternhill_01": {
+   "text": "[shouting] Lanternhill score!",
+   "heard": "Lantan Hill score.",
+   "match": 0.9,
+   "pitch": 217,
+   "seconds": 1.33,
+   "seed": 104
+  },
+  "club_fernhollow_fc_01": {
+   "text": "[shouting] Fernhollow FC score!",
+   "heard": "Fern Hollow FC, score!",
+   "match": 1.0,
+   "pitch": 215,
+   "seconds": 1.94,
+   "seed": 3
+  }
+ }
+}

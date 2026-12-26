@@ -5,7 +5,7 @@ import { Progression } from '../core/progression';
 import { Shop, owns } from '../core/save';
 import { setMode, Backdrop } from './app';
 import { FreeKickRun } from './fkrun';
-import { save, persist } from './store';
+import { save, persist, voices, setVoices } from './store';
 import { h, show, fmt, toast } from './ui';
 import { sfx } from './audio';
 import { skinBall } from './stage';
@@ -48,6 +48,7 @@ export function mainMenu() {
     h('div', { class: 'row' },
       h('button', { class: 'alt', onclick: go(ballShop) }, 'Ball shop'),
       h('button', { class: 'ghost', onclick: () => { save.muted = !save.muted; sfx.setMuted(save.muted); persist(); mainMenu(); } }, save.muted ? 'Sound: off' : 'Sound: on'),
+      h('button', { class: 'ghost', onclick: () => { setVoices(!voices); sfx.setVoices(voices); mainMenu(); } }, voices ? 'Voices: on' : 'Voices: off'),
       h('button', { class: 'ghost', onclick: go(about) }, 'About'))));
 }
 
