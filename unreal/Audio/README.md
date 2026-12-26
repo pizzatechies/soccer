@@ -1,3 +1,36 @@
+# Sound
+
+Two parts: **the game's sounds**, which are ready, and **commentary and speech**, which is written but not recorded.
+
+# The game's sounds
+
+`Export/` holds 58 WAV files (48 kHz, 16-bit) for 20 sounds: the crowd, the ball, the net, the posts, the gloves, steps and the
+whistle. `sounds.json` says what each one is, how loud it is and when it plays. All are cut from real recordings, with no
+synthetic noise: the crowds were recorded in full football grounds.
+
+- **Licence:** every recording is CC0 (public domain), so we may change, ship and share it. `sources.json` lists each one with its
+  page, author and what we used it for. We checked the crowd parts for words with a speech recogniser: it heard no club names.
+- **Build them again:** `python Source/sounds.py fetch`, then `python Source/sounds.py`. Needs numpy, scipy and ffmpeg.
+- **Import:** drag `Export/` into the Content Browser. Turn on Looping for the sounds marked `loop`. Put each numbered set in a
+  Random node without repeats, and add a little change of pitch (0.95 to 1.05) to kicks, bounces and steps.
+
+## The crowd
+
+The crowd is never silent and never the same twice. It is layers, not one clip:
+
+1. `Crowd_Calm` always plays. Start it at a random place.
+2. `Crowd_Excited` fades in over it in 1.5 s and out in 4 s, by how close the ball is to a goal.
+3. `Crowd_Clap` is the slow clap that speeds up before a free kick. Start it as the player steps back, and fade it out in 0.3 s at the kick.
+4. On top come single reactions. A goal: 0.15 s after the ball crosses the line, because a crowd needs a moment. Then
+   `Crowd_Applause` as the roar dies. Near misses get `Crowd_Ooh`.
+
+The away side's goal gets `Crowd_Cheer` at half the volume, and `Crowd_Calm` drops by 6 dB for 8 seconds: the home fans go quiet.
+
+## The ball and the players
+
+These are dry, with no echo in them. Play them in the scene: full volume within 5 m, then fading to a quarter at 40 m. Send
+about 15% to a stadium reverb (a 2 second tail, 60 ms before it starts). Kicks and posts are quick, so play them on the exact frame.
+
 # Commentary and speech
 
 What the commentator, the players and the keepers say, and when. **Nothing is recorded yet**: this folder has the lines, not the

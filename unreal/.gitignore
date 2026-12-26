@@ -22,3 +22,6 @@ keystore.properties
 
 # Python caches
 __pycache__/
+
+# The recordings the sounds are made from. `python Audio/Source/sounds.py fetch` gets them.
+/Audio/Source/raw

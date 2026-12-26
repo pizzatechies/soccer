@@ -11,7 +11,7 @@ The plan is in [`docs/unreal-rebuild.md`](../docs/unreal-rebuild.md).
 | `Source/SwerveCoreTests/` | The tests, ported from `src/core/**/test/`, and the golden-file checks. |
 | `Tests/Golden/` | Results saved from the web version. The C++ rules have to reproduce them. Written by `npm run golden` in the top folder; never edited by hand. |
 | `Art/` | The look: every model and texture, the scripts that make them, and [how to import them](Art/README.md). |
-| `Audio/` | What the commentator and players say, and when. [Not recorded yet](Audio/README.md). |
+| `Audio/` | [The sounds](Audio/README.md): crowd, ball, net, posts, whistle, all from real recordings. Also what the commentator and players say, not recorded yet. |
 | `tools/` | The command-line test runners: `check.sh` for the rules, `art.sh` for the art. |
 | `docs/` | How to start the editor work, the concept picture and two previews. |
 

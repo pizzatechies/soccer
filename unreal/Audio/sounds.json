@@ -1,0 +1,25 @@
+{
+  "about": "Every sound in the game that is not a voice, and when it plays. Files are Export/<name>.wav, or <name>_01.wav and so on when there are several: pick one at random, never the same one twice in a row. Volume is in dB, for the crowd's calm loop at -9.",
+  "sounds": [
+    {"name": "Crowd_Calm", "loop": true, "stereo": true, "seconds": [25, 45], "volume": -9, "when": "always, in a match and in free kicks"},
+    {"name": "Crowd_Excited", "loop": true, "stereo": true, "seconds": [18, 30], "volume": -7, "when": "faded in over Calm as an attack gets close to goal, or a free kick is lined up"},
+    {"name": "Crowd_Clap", "stereo": true, "seconds": [9, 13], "volume": -5, "when": "before a free kick in a good spot: the whole crowd claps faster and faster. Stop it with a short fade when the ball is struck"},
+    {"name": "Crowd_Goal", "files": 4, "stereo": true, "seconds": [8, 18], "volume": 0, "when": "the home side scores, or you do; over both loops"},
+    {"name": "Crowd_Cheer", "files": 3, "stereo": true, "seconds": [3, 8], "volume": -5, "when": "a good save, a won tackle, a goal for the away side at half this volume"},
+    {"name": "Crowd_Ooh", "files": 4, "stereo": true, "seconds": [2, 5], "volume": -4, "when": "the ball goes just wide or over, or hits the post or the wall"},
+    {"name": "Crowd_Applause", "loop": true, "stereo": true, "seconds": [4, 6], "volume": -8, "when": "after a goal's roar, at half-time and full-time, and for a substitute"},
+    {"name": "Kick", "files": 5, "seconds": [0.12, 0.7], "volume": -4, "when": "a shot or a long pass; a short pass at -12"},
+    {"name": "Kick_Hard", "files": 2, "seconds": [0.15, 0.7], "volume": 0, "when": "a free kick or a shot at full power"},
+    {"name": "Bounce", "files": 4, "seconds": [0.08, 0.5], "volume": -10, "when": "the ball lands on the grass; quieter when it lands slowly"},
+    {"name": "Net", "files": 3, "seconds": [0.3, 1.4], "volume": -3, "when": "the ball hits the net"},
+    {"name": "Post", "files": 3, "seconds": [0.4, 2.0], "volume": -2, "when": "the ball hits a post or the crossbar"},
+    {"name": "Glove", "files": 5, "seconds": [0.05, 0.4], "volume": -4, "when": "the keeper catches it"},
+    {"name": "Parry", "files": 3, "seconds": [0.08, 0.5], "volume": -4, "when": "the keeper punches or pushes it away, or it hits a player in the wall"},
+    {"name": "Step", "files": 8, "seconds": [0.06, 0.4], "volume": -18, "when": "each running step near the camera"},
+    {"name": "Slide", "files": 3, "seconds": [0.3, 1.2], "volume": -10, "when": "a sliding tackle"},
+    {"name": "Fall", "files": 2, "seconds": [0.3, 1.8], "volume": -8, "when": "the keeper or a player lands on the ground"},
+    {"name": "Whistle_Short", "files": 2, "seconds": [0.15, 1.2], "volume": -8, "when": "a foul, a throw-in, and to let a free kick be taken"},
+    {"name": "Whistle_Long", "files": 2, "seconds": [0.6, 3.4], "volume": -8, "when": "kick-off and a goal"},
+    {"name": "Whistle_End", "seconds": [1.6, 4.5], "volume": -7, "when": "half-time (twice) and full-time (three times): this file is the three"}
+  ]
+}
