@@ -1,0 +1,84 @@
+{
+ "faces": [
+  {
+   "name": "01",
+   "mesh": "SK_Head_01",
+   "head": "T_Head_01_BC",
+   "eyes": "T_Eye_brownlight_BC",
+   "hair": "Swept",
+   "hairColour": "#3A2618",
+   "brow": "R",
+   "skin": "#D9AA8D"
+  },
+  {
+   "name": "02",
+   "mesh": "SK_Head_02",
+   "head": "T_Head_02_BC",
+   "eyes": "T_Eye_brown_BC",
+   "hair": "Afro",
+   "hairColour": "#0D0B0A",
+   "brow": "G",
+   "skin": "#6C4632"
+  },
+  {
+   "name": "03",
+   "mesh": "SK_Head_03",
+   "head": "T_Head_03_BC",
+   "eyes": "T_Eye_brown_BC",
+   "hair": "Crop",
+   "hairColour": "#14100E",
+   "brow": "B",
+   "skin": "#D9AA8E"
+  },
+  {
+   "name": "04",
+   "mesh": "SK_Head_04",
+   "head": "T_Head_04_BC",
+   "eyes": "T_Eye_brown_BC",
+   "hair": "Crop",
+   "hairColour": "#120E0C",
+   "brow": "G",
+   "skin": "#A87F68"
+  },
+  {
+   "name": "05",
+   "mesh": "SK_Head_05",
+   "head": "T_Head_05_BC",
+   "eyes": "T_Eye_blue_BC",
+   "hair": "Swept",
+   "hairColour": "#8A5A30",
+   "brow": "R",
+   "skin": "#E5B190"
+  },
+  {
+   "name": "06",
+   "mesh": "SK_Head_06",
+   "head": "T_Head_06_BC",
+   "eyes": "T_Eye_brown_BC",
+   "hair": "",
+   "hairColour": "#0C0A09",
+   "brow": "G",
+   "skin": "#784A33"
+  },
+  {
+   "name": "07",
+   "mesh": "SK_Head_07",
+   "head": "T_Head_07_BC",
+   "eyes": "T_Eye_brown_BC",
+   "hair": "Curls",
+   "hairColour": "#0F0C0B",
+   "brow": "R",
+   "skin": "#CA9C7F"
+  },
+  {
+   "name": "08",
+   "mesh": "SK_Head_08",
+   "head": "T_Head_08_BC",
+   "eyes": "T_Eye_green_BC",
+   "hair": "Curls",
+   "hairColour": "#1C130E",
+   "brow": "B",
+   "skin": "#BF947B"
+  }
+ ]
+}

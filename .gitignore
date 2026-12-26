@@ -67,3 +67,6 @@ android/keystore.properties
 
 # Blender script caches
 __pycache__/
+
+# Downloaded art sources (CC0, fetched again by unreal/Art/Source/mh_assets.py)
+unreal/Art/Source/.cache/

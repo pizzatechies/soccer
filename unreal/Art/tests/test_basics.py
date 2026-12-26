@@ -6,7 +6,8 @@ from glb import Glb, MESHES, TEXTURES
 # Triangles allowed per file: a phone draws the bowl, crowd, goal, ball and up to 22 players at once.
 BUDGET = {'SM_AxisCheck': 40, 'SM_Pitch': 1200, 'SM_PitchLines': 1600, 'SM_GrassPatch_LOD0': 7000, 'SM_GrassPatch_LOD1': 1200, 'SM_GrassPatch_LOD2': 400,
           'SM_GoalFrame': 1100, 'SM_GoalNet': 1700, 'SM_Ball': 1600, 'SM_Ball_LOD1': 400,
-          **{f'SM_Bowl_{i:02d}': 2000 for i in range(1, 13)}, **{f'SM_Crowd_{i:02d}': 6000 for i in range(1, 13)}, 'SM_AdBoards': 700, 'SM_FloodlightTower': 2200, 'SM_LightBeam': 100, 'SM_Flag': 160, 'SM_Sky': 800}
+          **{f'SM_Bowl_{i:02d}': 2000 for i in range(1, 13)}, **{f'SM_Crowd_{i:02d}': 6000 for i in range(1, 13)}, **{f'SK_{n}{l}': b for n in ('Player', 'Keeper') for l, b in (('', 27000), ('_LOD1', 9500), ('_LOD2', 3000), ('_LOD3', 900))},
+          **{f'SK_Head_{k:02d}{l}': b for k in range(1, 9) for l, b in (('', 22000), ('_LOD1', 8000), ('_LOD2', 2000), ('_LOD3', 350))}, 'SM_AdBoards': 700, 'SM_FloodlightTower': 2200, 'SM_LightBeam': 100, 'SM_Flag': 160, 'SM_Sky': 800}
 
 def names(folder, ext): return sorted(os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(folder, '*' + ext)))
 
