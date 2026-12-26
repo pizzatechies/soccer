@@ -2,8 +2,10 @@
 # Builds the game rules four ways at once and runs every test in each. Fails if any of them fails.
 #   release        the normal build
 #   sanitize       catches bad memory use and undefined behaviour
-#   clang-fma      another compiler, allowed to fuse multiply and add the way phone chips do
-#   unity-macros   every file merged into one, with Unreal's macros defined
+#   phone          the compiler and C++ library family of Android and iPhone (clang, libc++), set to loose maths:
+#                  allowed to reorder sums, and to fuse multiply and add. SwerveCore/Config.h has to switch both off.
+#                  (-ffp-contract=fast can't be switched off from a file; FPSemantics = Precise in Build.cs does that)
+#   unity-macros   every file merged into one, with Unreal's macros and export marks defined
 # Extra arguments go to the test runner, for example: tools/check.sh Golden
 cd "$(dirname "$0")/.." || exit 1
 out=.cmake-build
@@ -30,12 +32,21 @@ build() { # name, compiler, flags, extra cmake arguments
     && run "$name" "$([ "$name" = sanitize ] && echo 3 || echo 1)"
 }
 
-names=(release sanitize clang-fma unity-macros)
+# The tests alone can't tell: fused results usually pass by luck. So look at the compiled rules themselves.
+unfused() { # name
+  local count
+  count=$(objdump -d "$out/$1/libSwerveCore.a" | grep -cE '\bvf(n?)m(add|sub)')
+  [ "$count" = 0 ] && return 0
+  echo "error: the compiler fused $count multiply-adds in the rules; see SwerveCore/Config.h"
+  return 1
+}
+
+names=(release sanitize phone unity-macros)
 pids=()
 build release g++ "-O2" > $out/release.log 2>&1 & pids+=($!)
 build sanitize g++ "-g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all" > $out/sanitize.log 2>&1 & pids+=($!)
-build clang-fma clang++ "-O2 -march=x86-64-v3 -ffp-contract=on" > $out/clang-fma.log 2>&1 & pids+=($!)
-build unity-macros g++ "-O2 -include $PWD/tools/unreal_macros.h" -DCMAKE_UNITY_BUILD=ON > $out/unity-macros.log 2>&1 & pids+=($!)
+{ build phone clang++ "-stdlib=libc++ -O2 -march=x86-64-v3 -ffast-math -ffp-contract=on -fhonor-nans -fhonor-infinities" && unfused phone; } > $out/phone.log 2>&1 & pids+=($!)
+build unity-macros g++ "-O2 -include $PWD/tools/unreal_macros.h -DSWERVECORE_API=DLLEXPORT" -DCMAKE_UNITY_BUILD=ON > $out/unity-macros.log 2>&1 & pids+=($!)
 
 failed=0
 for i in "${!names[@]}"; do

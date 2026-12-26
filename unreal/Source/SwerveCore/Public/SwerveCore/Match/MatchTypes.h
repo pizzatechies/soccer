@@ -36,8 +36,8 @@ struct MatchConfig {
   /** Your direct free kicks in range and your penalties are taken with the swipe. */
   bool bSwipeSetPieces = true;
   /** Optional per-player skills by formation slot, on the 0..1 rating scale. */
-  std::optional<std::vector<double>> HomeSkills;
-  std::optional<std::vector<double>> AwaySkills;
+  std::optional<std::vector<double>> HomeSkills{};
+  std::optional<std::vector<double>> AwaySkills{};
 };
 
 /** One step of your controls. Move is a ground direction in world space, length 0..1. */

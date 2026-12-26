@@ -1,6 +1,9 @@
 #include "SwerveCoreTests/Json.h"
 
 #include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
 
 namespace Swerve::JsonDetail {
 
@@ -67,10 +70,14 @@ private:
     if (FirstDigit >= Text.size() || Text[FirstDigit] < '0' || Text[FirstDigit] > '9') return Fail("not a value");
     if (Text[FirstDigit] == '0' && FirstDigit + 1 < Text.size() && Text[FirstDigit + 1] >= '0' && Text[FirstDigit + 1] <= '9')
       return Fail("number starting with 0");
-    double Read = 0;
-    const auto Result = std::from_chars(Text.data() + At, Text.data() + Text.size(), Read);
-    if (Result.ec != std::errc()) return Fail("bad number");
-    At = static_cast<size_t>(Result.ptr - Text.data());
+    // Not std::from_chars: Android's C++ library doesn't have it for doubles.
+    size_t End = At;
+    while (End < Text.size() && std::strchr("0123456789+-.eE", Text[End]) != nullptr && Text[End] != '\0') End++;
+    const std::string Digits(Text.substr(At, End - At));
+    char* Stop = nullptr;
+    const double Read = std::strtod(Digits.c_str(), &Stop);
+    if (Stop == Digits.c_str() || !std::isfinite(Read)) return Fail("bad number");
+    At += static_cast<size_t>(Stop - Digits.c_str());
     Out = Value::FromNumber(Read);
     return true;
   }

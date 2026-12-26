@@ -61,13 +61,13 @@ Put it in one place (`ToUnreal` / `FromUnreal`, in the `SwerveFC` module) and us
 3. Full `ShotSimulator` reports (outcome, crossing point, speed at the line, curl bend, events) for 500 seeded kicks with walls, keepers and wind.
 4. `Difficulty.plan` and `buildWall` for goals 0 to 30, for three seeds.
 5. `RunState` scoring for scripted sequences of goals and misses; `Progression.apply`; `DailyChallenge.forDay` for a year of days.
-6. The first 10 simulated seconds of three seeded matches (positions of every player and the ball, every 0.5 s).
+6. The first 10 simulated seconds of three seeded matches (positions of every player and the ball, every 0.5 s), and 24 whole matches with a scripted player on the controls (every event, the score and the stats).
 7. A full seeded career season: fixtures, results, final tables, promotion and relegation, transfer market contents.
 
 The C++ tests load these files and compare:
 - Integer and discrete results (outcomes, events, tables, market contents) must match exactly.
 - Floating-point values must match within 1e-6. JavaScript's `Math.sin` and C++'s `sin` can differ in the last bit.
-- Long match simulations drift for the same reason, so full matches are checked with the statistical tests already in `src/core/match/test/match.test.ts` (goals per match, possession balance, no stuck states) instead of exact positions.
+- Full matches are also checked with the statistical tests already in `src/core/match/test/match.test.ts` (goals per match, possession balance, no stuck states).
 
 Also port every test in `src/core/**/test/` as an automation test. A milestone is done only when all of them pass.
 
@@ -134,7 +134,7 @@ In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`
   - High: full crowd and effects.
   - Pick the preset automatically from the device on first launch.
 - **Size:** compress textures with ASTC, strip unused engine content, and aim for under 150 MB downloaded.
-- **Android:** a signed AAB with the existing upload key, version code 5 or higher, landscape lock and immersive mode.
+- **Android:** a signed AAB with the existing upload key, version code 8 or higher (1.2.0 is 7), landscape lock and immersive mode.
 - **iPhone (on a Mac):** landscape only, full-screen, with the export-compliance flag as in the current `ios/` project.
 - **Done when:** the AAB installs over the current app on a test phone, and the game runs a 10-minute session without overheating warnings on a mid-range phone.
 

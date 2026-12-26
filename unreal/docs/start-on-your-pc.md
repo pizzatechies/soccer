@@ -24,9 +24,10 @@ Your upload key and its passwords stay on your PC. Never put them in this folder
 **Read first:** `../docs/superpowers/specs/2026-12-26-unreal-rebuild-design.md` (what was decided) and
 `../docs/unreal-rebuild.md` (milestones M0 to M8, with every number to carry over).
 
-**Done: M1, the rules.** `Source/SwerveCore` is all of `../src/core` in plain C++20. 138 tests pass in four builds with g++ and
-clang: the 113 tests of the web version, 8 golden-file checks against its saved results, and tests for the C++ side itself.
-Not checked yet: Microsoft's compiler, Unreal's build tool, and phones.
+**Done: M1, the rules.** `Source/SwerveCore` is all of `../src/core` in plain C++20. 139 tests pass in four builds with g++ and
+clang: the 113 tests of the web version, 9 golden-file checks against its saved results, and tests for the C++ side itself.
+Not checked yet: Unreal's build tool, the whole of it in Microsoft's compiler, and real phones. The golden files are read on
+the PC only; the `phone` build in `../tools/check.sh` stands in for the phones' compiler and maths.
 
 **M0, in this order:**
 
@@ -34,9 +35,11 @@ Not checked yet: Microsoft's compiler, Unreal's build tool, and phones.
    Mobile, landscape only, Vulkan and OpenGL ES 3.2. App ID `com.pizzatechies.topcorner`, version code 8 or higher.
 2. Enable the `ModelContextProtocol` and `AllToolsets` plugins, make the server start with the editor, and write `.mcp.json`
    (`ModelContextProtocol.GenerateClientConfig ClaudeCode` in the editor's console). Restart Claude once so it connects.
-3. Make `Source/SwerveCore` a runtime module and `Source/SwerveCoreTests` a developer module that never ships. Their
-   `Public/` and `Private/` folders are already laid out for Unreal's build tool. In each `Build.cs`: `PCHUsage = PCHUsageMode.NoPCHs`,
-   `CppStandard = CppStandardVersion.Cpp20`, exceptions and RTTI left off.
+3. Make `Source/SwerveCore` a runtime module and `Source/SwerveCoreTests` a module of type `Editor`, so it never goes into a
+   phone build. Their `Public/` and `Private/` folders are already laid out for Unreal's build tool. In each `Build.cs`:
+   `PCHUsage = PCHUsageMode.NoPCHs`, `CppStandard = CppStandardVersion.Cpp20`, `FPSemantics = FPSemanticsMode.Precise`,
+   exceptions and RTTI left off. `Precise` matters: Unreal's Windows builds use fast, inexact maths by default, and then
+   the PC and the phone would round differently. `SwerveCore/Config.h` asks for the same, as a backup.
 4. Put the files that need Unreal's headers (`IMPLEMENT_MODULE`, the automation test) in an `Unreal/` folder beside `Private/`
    in each module. Unreal compiles them there, and the command-line build, which only looks in `Private/`, doesn't see them.
 5. Write one automation test, `SwerveFC.Core`, in the `SwerveCoreTests` module. It calls
@@ -50,7 +53,8 @@ Not checked yet: Microsoft's compiler, Unreal's build tool, and phones.
 
 - Game rules live in `SwerveCore` only, with no Unreal types. `ToUnreal` and `FromUnreal` belong in the `SwerveFC` module.
 - If a rule has to change, change `../src/core` and `SwerveCore` together, then run `npm run golden` in the top folder.
-- **If a golden check fails with Microsoft's compiler or on a phone,** find the first value that differs. If it is the last digit
+- **If a golden check fails with Microsoft's compiler,** first check that `FPSemantics` is `Precise` in both `Build.cs`
+  files. Then find the first value that differs. If it is the last digit
   of one `JsMath` function and at most 1% of that file's cases fail, list them in `Tests/Golden/known-edge-cases.json` as
   `{"file", "index", "reason"}`. If more fail, replace that one function with fdlibm 5.3's version, keeping its notice.
   Anything else is a bug. Never loosen the tolerance.

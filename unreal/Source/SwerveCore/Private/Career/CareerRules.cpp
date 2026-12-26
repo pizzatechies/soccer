@@ -73,9 +73,9 @@ namespace Swerve::CareerRules {
 
 MatchScore PlaySimMatch(const Club& Home, const Club& Away, uint32_t Seed, const std::optional<std::vector<double>>& HomeSkills,
                         const std::optional<std::vector<double>>& AwaySkills) {
-  MatchConfig Config;
-  Config.Home = Home;
-  Config.Away = Away;
+  // Named here, not assigned after: the default clubs come from the shared list, which a team file may be changing
+  // while this match plays on another thread.
+  MatchConfig Config{.Home = Home, .Away = Away};
   Config.bUserControlled = false;
   Config.bHoldPauses = false;
   Config.bSwipeSetPieces = false;

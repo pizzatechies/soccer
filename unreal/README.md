@@ -15,13 +15,13 @@ The plan is in [`docs/unreal-rebuild.md`](../docs/unreal-rebuild.md).
 
 ## Checking the rules without Unreal
 
-On Linux, with CMake, g++ 13 and clang++ 18:
+On Linux, with CMake, g++ 13, clang++ 18 and `libc++-18-dev`:
 
 ```bash
 tools/check.sh
 ```
 
-It builds the rules four ways and runs every test in each. The first run takes one to two minutes, later ones about 15 seconds. Add part of a test's name to run only that,
+It builds the rules four ways (the last two stand in for phones and for Unreal's own build) and runs every test in each. The first run takes one to two minutes, later ones about 15 seconds. Add part of a test's name to run only that,
 for example `tools/check.sh Golden`.
 
 **If a rule changes in `src/core/`:** change it here too, run `npm run golden` in the top folder, then `tools/check.sh`.

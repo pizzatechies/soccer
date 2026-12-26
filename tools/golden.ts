@@ -15,6 +15,9 @@ import { BallState } from '../src/core/ball';
 import { CareerData, CareerRules, Transfers } from '../src/core/career/career';
 import { DailyChallenge } from '../src/core/daily';
 import { Difficulty } from '../src/core/difficulty';
+import { Clubs } from '../src/core/match/club';
+import { MatchField } from '../src/core/match/field';
+import { Kicks } from '../src/core/match/kicks';
 import { MatchSim } from '../src/core/match/sim';
 import { Pitch } from '../src/core/pitch';
 import { Progression } from '../src/core/progression';
@@ -152,6 +155,72 @@ function match() {
   });
 }
 
+/**
+ * Whole matches with a made-up thumb on the controls. Every few seconds the match is put in a situation that decides
+ * games: a corner, a free kick, a penalty, a chance, a throw-in, a shot at the keeper. Only what happened is kept, not
+ * where everyone stood, so the file stays small. The thumb is seeded, and MatchGoldenTests.cpp moves it the same way:
+ * the order of its draws matters.
+ */
+function matches() {
+  return times(24, (n) => {
+    const thumb = new Rng(5000 + n);
+    const pick = (count: number) => thumb.nextUInt() % count;
+    const home = Clubs.league[pick(16)], away = Clubs.league[pick(16)];
+    const homeSkills = n % 2 ? times(11, () => 0.4 + pick(60) / 100) : null;
+    const holdPauses = n % 3 === 0, swipeSetPieces = n % 4 !== 3;
+    const sim = new MatchSim({ home, away, halfLength: 60, holdPauses, swipeSetPieces, homeSkills }, 100 + n);
+    const log: string[] = [];
+    const balls: number[][] = [];
+    let move = V3.zero, sprint = false, press = false, charge = 0, wait = 0;
+    let step = 0;
+    for (; step < 20000 && sim.phase !== 'fullTime'; step++) {
+      if (step % 20 === 0) {
+        const x = pick(201) - 100, z = pick(201) - 70;
+        move = new V3(x, 0, z).mul(1 / Math.max(100, Math.sqrt(x * x + z * z)));
+        sprint = pick(2) === 0;
+        press = pick(3) === 0;
+      }
+      const pass = pick(70) === 0, through = pick(110) === 0, tackle = pick(30) === 0, change = pick(90) === 0;
+      if (charge > 0) charge--;
+      else if (pick(80) === 0) charge = 5 + pick(60);
+      if (sim.phase === 'swipeSetPiece' || (holdPauses && (sim.phase === 'goal' || sim.phase === 'halfTime'))) wait++;
+      else wait = 0;
+      if (wait === 40) {
+        wait = 0;
+        if (sim.phase === 'swipeSetPiece') {
+          const s = sim.pendingSetPiece;
+          balls.push([step, ...xyz(s.ballPos)]);
+          log.push(`${step} swipe ${s.kind} wall ${s.wallCount} taker ${s.taker}`);
+          sim.resolveSetPiece((['goal', 'saved', 'missed'] as const)[pick(3)]);
+        } else if (sim.phase === 'goal') sim.continueAfterGoal();
+        else sim.continueAfterHalfTime();
+      }
+      if (step % 450 === 449 && sim.phase === 'live') {
+        const situation = pick(6), team = pick(2), side = pick(2) ? 1 : -1, across = pick(37) - 18, out = 4 + pick(27);
+        const at = (x: number, y: number, z: number) => MatchField.toEnd(new V3(x, y, z), team);   // in front of the goal `team` attacks
+        const striker = sim.players[team * 11 + 9];
+        if (situation === 0) sim.debugPlaceBall(at(side * 12, 0.11, -1), MatchField.dirToEnd(new V3(0, 0, 10), team), pick(2) * 11 + 6);
+        else if (situation === 1) sim.debugPlaceBall(new V3(side * 33.5, 0.11, -10 - pick(85)), new V3(side * 9, 0, 0), team * 11 + 5);
+        else {
+          striker.pos = at(across, 0, -out);
+          if (situation === 5) sim.debugKick(striker.id, Kicks.shot(at(across, 0.11, -out), team, (pick(61) - 30) / 10, pick(24) / 10, pick(101) / 100, 0), 'shot');
+          else sim.debugGiveBall(striker.id);
+          if (situation === 2 || situation === 3) sim.debugFoul(striker.id, (1 - team) * 11 + 2);
+        }
+        log.push(`${step} situation ${situation}`);
+      }
+      sim.step({ move, sprint, pass, through, tackle, switch: change, shootHeld: charge > 0, pressHeld: press });
+      for (const e of sim.events) log.push(`${step} ${e.kind} ${e.team} ${e.player} ${sim.controlled}`);
+      if (step % 240 === 0) balls.push([step, ...xyz(sim.ball.state.p)]);
+    }
+    const s = sim.stats;
+    return {
+      n, steps: step, score: [...sim.score], shots: s.shots, onTarget: s.onTarget, fouls: s.fouls, corners: s.corners,
+      possession: s.possession, goals: s.goals.map((g) => [g.team, g.minute, g.number]), balls, log,
+    };
+  });
+}
+
 function season(seed: number) {
   const c = CareerRules.create(seed);
   const start = copy(c);
@@ -213,4 +282,5 @@ list('difficulty.json', difficulty());
 list('run.json', runs(kicks.map((k) => k.raw)));
 list('daily.json', daily());
 list('match.json', match());
+list('matches.json', matches());
 write('career.json', career, career.seasons.length);

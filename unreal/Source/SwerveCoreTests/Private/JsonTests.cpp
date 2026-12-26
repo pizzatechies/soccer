@@ -27,7 +27,7 @@ SW_TEST("Json", "reads numbers to the last digit") {
 }
 
 SW_TEST("Json", "reports broken text instead of crashing") {
-  for (const char* Bad : {"", "{", "[1,]", "{\"a\" 1}", "nul", "[1] 2", "\"\\u12\"", "\"open", "[01x]", "-",
+  for (const char* Bad : {"", "{", "[1,]", "{\"a\" 1}", "nul", "[1] 2", "\"\\u12\"", "\"open", "[01x]", "[0x10]", "[1e999]", "-",
                           "version https://git-lfs.github.com/spec/v1\n"}) {
     std::string Err;
     Ctx.Row = Bad;
