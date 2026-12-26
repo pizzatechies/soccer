@@ -1,0 +1,21 @@
+# Unreal's generated folders
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+.vs/
+*.sln
+
+# Assets we may ship but not redistribute (Epic's samples, Fab purchases). This repository is public.
+/Content/ThirdParty/
+
+# The command-line build. Not called build/: on Windows that would also hide Unreal's own Build/ folder.
+/.cmake-build/
+
+# Signing keys
+*.keystore
+*.jks
+*.p12
+keystore.properties
