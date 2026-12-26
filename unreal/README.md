@@ -3,12 +3,15 @@
 The Unreal Engine 5 version of the phone game, being built next to the web version in this repository.
 The plan is in [`docs/unreal-rebuild.md`](../docs/unreal-rebuild.md).
 
+**Next step:** the editor work, on the PC that has Unreal. Follow [`docs/start-on-your-pc.md`](docs/start-on-your-pc.md).
+
 | Folder | What is in it |
 |---|---|
 | `Source/SwerveCore/` | The game rules in plain C++, ported from `src/core/`: ball flight, keeper, matches, career. No Unreal types. |
 | `Source/SwerveCoreTests/` | The tests, ported from `src/core/**/test/`, and the golden-file checks. |
 | `Tests/Golden/` | Results saved from the web version. The C++ rules have to reproduce them. Written by `npm run golden` in the top folder; never edited by hand. |
 | `tools/` | The command-line test runner. |
+| `docs/` | How to start the editor work. |
 
 ## Checking the rules without Unreal
 
@@ -18,7 +21,7 @@ On Linux, with CMake, g++ 13 and clang++ 18:
 tools/check.sh
 ```
 
-It builds the rules four ways, runs every test in each, and takes a minute or less. Add part of a test's name to run only that,
+It builds the rules four ways and runs every test in each. The first run takes one to two minutes, later ones about 15 seconds. Add part of a test's name to run only that,
 for example `tools/check.sh Golden`.
 
 **If a rule changes in `src/core/`:** change it here too, run `npm run golden` in the top folder, then `tools/check.sh`.

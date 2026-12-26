@@ -1,0 +1,62 @@
+# Start on your PC
+
+The game rules are done and tested. Everything from here needs the Unreal Editor, so it happens on your Windows PC.
+
+## For you
+
+1. **Install Git with Git LFS.** [GitHub Desktop](https://desktop.github.com) includes both and is the easiest way.
+2. **Download the project.** In GitHub Desktop: File → Clone repository → `pizzatechies/soccer`. It takes about 200 MB.
+3. **Check that Unreal has the Claude connection.** Open Unreal, then Edit → Plugins, and search for "Model Context Protocol".
+   If it isn't there, note your version number from the Epic Games Launcher and tell Claude: the engine needs an update first.
+4. **Get the phone tools.** In the Epic Games Launcher, open your engine version's Options and tick Android. Claude will help with Android Studio.
+5. **Open Claude on the same PC.** In the Claude desktop app, go to the Code tab and open the `unreal` folder inside the project
+   you downloaded. Not the top folder: `unreal`.
+6. **Send this:**
+
+   > Read docs/start-on-your-pc.md and start M0.
+
+Have an Android phone and its USB cable ready for the end of M0. Unreal needs about 150 GB free on the PC.
+
+Your upload key and its passwords stay on your PC. Never put them in this folder's Git history or in a chat.
+
+## For the Claude session on the PC
+
+**Read first:** `../docs/superpowers/specs/2026-12-26-unreal-rebuild-design.md` (what was decided) and
+`../docs/unreal-rebuild.md` (milestones M0 to M8, with every number to carry over).
+
+**Done: M1, the rules.** `Source/SwerveCore` is all of `../src/core` in plain C++20. 138 tests pass in four builds with g++ and
+clang: the 113 tests of the web version, 8 golden-file checks against its saved results, and tests for the C++ side itself.
+Not checked yet: Microsoft's compiler, Unreal's build tool, and phones.
+
+**M0, in this order:**
+
+1. Create the C++ project `SwerveFC` in this folder: `SwerveFC.uproject`, `Config/`, and `Source/` with a `SwerveFC` game module.
+   Mobile, landscape only, Vulkan and OpenGL ES 3.2. App ID `com.pizzatechies.topcorner`, version code 8 or higher.
+2. Enable the `ModelContextProtocol` and `AllToolsets` plugins, make the server start with the editor, and write `.mcp.json`
+   (`ModelContextProtocol.GenerateClientConfig ClaudeCode` in the editor's console). Restart Claude once so it connects.
+3. Make `Source/SwerveCore` a runtime module and `Source/SwerveCoreTests` a developer module that never ships. Their
+   `Public/` and `Private/` folders are already laid out for Unreal's build tool. In each `Build.cs`: `PCHUsage = PCHUsageMode.NoPCHs`,
+   `CppStandard = CppStandardVersion.Cpp20`, exceptions and RTTI left off.
+4. Put the files that need Unreal's headers (`IMPLEMENT_MODULE`, the automation test) in an `Unreal/` folder beside `Private/`
+   in each module. Unreal compiles them there, and the command-line build, which only looks in `Private/`, doesn't see them.
+5. Write one automation test, `SwerveFC.Core`, in the `SwerveCoreTests` module. It calls
+   `Swerve::SetFixtureDir` with the full path of `FPaths::ProjectDir() / "Tests/Golden"`, runs every entry of
+   `Swerve::AllTests()` with a fresh `TestContext`, and reports its `Failures`.
+6. Put an empty level on a phone in landscape at 60 fps. That is M0 done.
+
+**Then M2, free kicks.** Write its plan first, and do the same for each milestone after it.
+
+**Rules that keep the two versions in step**
+
+- Game rules live in `SwerveCore` only, with no Unreal types. `ToUnreal` and `FromUnreal` belong in the `SwerveFC` module.
+- If a rule has to change, change `../src/core` and `SwerveCore` together, then run `npm run golden` in the top folder.
+- **If a golden check fails with Microsoft's compiler or on a phone,** find the first value that differs. If it is the last digit
+  of one `JsMath` function and at most 1% of that file's cases fail, list them in `Tests/Golden/known-edge-cases.json` as
+  `{"file", "index", "reason"}`. If more fail, replace that one function with fdlibm 5.3's version, keeping its notice.
+  Anything else is a bug. Never loosen the tolerance.
+- `MatchSim::Step` is one 1/60 s step. Run it from an accumulator and draw between steps.
+- `PlaySimMatch` plays a whole match in one call, so run it off the game thread. `SimJob` has its own copy of the clubs for that.
+- Load saves and team files into a `Value`, then through `Sanitize` or `TeamPacks::Apply`. They never trust what they are given.
+
+**This repository is public.** No keystore, passwords, real clubs or players. Assets we may ship but not share (Epic's samples,
+Fab purchases) go in `Content/ThirdParty/`, which git ignores, so back that folder up yourself.

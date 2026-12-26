@@ -25,11 +25,11 @@ The current game is the specification. Its rules live in `src/core/` (pure TypeS
 ## How the Unreal project is organised
 
 ```
-SwerveFC/
+unreal/
   Source/
     SwerveCore/      Pure C++ port of src/core: no UObjects, no engine types, testable on its own
     SwerveFC/        The game: actors, camera, input, UI glue, audio, save
-    SwerveFCTests/   Automation tests: the ported TypeScript tests plus golden-file checks
+    SwerveCoreTests/ The ported TypeScript tests plus golden-file checks, run by one automation test
   Content/
     Characters/      Player mesh, kit materials, animation blueprint
     Stadium/         Pitch, stands, crowd, floodlights, goals and nets
@@ -46,7 +46,7 @@ SwerveFC/
 Unreal (X, Y, Z) = 100 × (core z, core x, core y)
 ```
 
-Put it in one place (`SwerveCore::ToUnreal` / `FromUnreal`) and use it everywhere.
+Put it in one place (`ToUnreal` / `FromUnreal`, in the `SwerveFC` module) and use it everywhere.
 
 **Physics.** The ball never uses Chaos physics. The core simulations step themselves at fixed rates: 1/480 s for free kicks (`ShotSimulator.substep`) and 1/240 s for matches (`MatchBall.substep`). The match players step at 1/60 s (`MatchSim.dt`). Run them from a fixed-timestep accumulator in `Tick` and interpolate the drawn positions between steps.
 
@@ -54,7 +54,7 @@ Put it in one place (`SwerveCore::ToUnreal` / `FromUnreal`) and use it everywher
 
 ## Proving the port matches: golden files
 
-Before porting, add a small script to this repository (`tools/golden.ts`, run with `npx tsx`) that writes JSON fixtures from the TypeScript code:
+`tools/golden.ts` (run with `npm run golden`) writes JSON fixtures from the TypeScript code:
 
 1. The first 1,000 outputs of `Rng` for five seeds.
 2. `ShotSolver.solve` launches for a grid of ball spots, targets, powers and curls.
@@ -64,7 +64,7 @@ Before porting, add a small script to this repository (`tools/golden.ts`, run wi
 6. The first 10 simulated seconds of three seeded matches (positions of every player and the ball, every 0.5 s).
 7. A full seeded career season: fixtures, results, final tables, promotion and relegation, transfer market contents.
 
-The C++ automation tests load these files and compare:
+The C++ tests load these files and compare:
 - Integer and discrete results (outcomes, events, tables, market contents) must match exactly.
 - Floating-point values must match within 1e-6. JavaScript's `Math.sin` and C++'s `sin` can differ in the last bit.
 - Long match simulations drift for the same reason, so full matches are checked with the statistical tests already in `src/core/match/test/match.test.ts` (goals per match, possession balance, no stuck states) instead of exact positions.
@@ -82,10 +82,13 @@ Each milestone ends with something you can play on an Android phone.
 - An Android development build that opens on a phone.
 - **Done when:** an empty level runs on a phone in landscape at 60 fps.
 
-### M1. SwerveCore (about 4 to 6 days)
+### M1. SwerveCore: done
+
+In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`. Every ported test and golden check passes from the command line. Running them inside Unreal is part of M0.
+
 - Port `vec`, `rng`, `pitch`, `ball`, `swipe`, `solver`, `shot`, `keeper`, `difficulty`, `run`, `progression`, `daily`, `balls`, `save` (as data only), `match/*` and `career/*`.
 - Add the golden-file tests and the ported unit tests.
-- **Done when:** every golden and unit test passes in the Session Frontend and from the command line.
+- **Done when:** every golden and unit test passes from the command line.
 
 ### M2. Free kicks, playable (about 5 days)
 - A level with the pitch, one goal with a net, a wall, a keeper, the ball and the taker, all driven by `ShotSimulator` and `KeeperBrain`.
