@@ -178,7 +178,8 @@ CROWD = [(0.50, '#2247d8'), (0.68, '#ffc933'), (0.76, '#f0f1ee'), (0.90, '#1c214
 def m_crowd():
     n = Nodes('M_Crowd')
     v = n.split(n.vcol().outputs[0])
-    cheer = n.math('GREATER_THAN', n.math('FRACT', n.math('MULTIPLY', v[2], 7.31)), 0.62)          # in the game: a wave over time
+    cheer = n.math('GREATER_THAN', n.math('FRACT', n.math('ADD', n.math('MULTIPLY', v[2], 7.31), 0.0)), 0.62)          # in the game: a wave over time
+    cheer.node.name, cheer.node.inputs[0].links[0].from_node.inputs[0].links[0].from_node.name = 'cheer', 'wave'          # film.py moves these
     uv = n.node('ShaderNodeVectorMath'); n.t.links.new(n.uv(), uv.inputs[0])
     n.t.links.new(n.node('ShaderNodeCombineXYZ', Y=n.math('MULTIPLY', cheer, -0.5)).outputs[0], uv.inputs[1])
     t = n.tex('T_Crowd_BC', uv.outputs[0]); t.image.alpha_mode = 'CHANNEL_PACKED'

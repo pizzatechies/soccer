@@ -117,17 +117,24 @@ POSES = {
                 turns={'spine_01': ((1, 0, 0), 8)}, hips=(0, 0, 0)),
 }
 LOOKS = {}
+def dressed(face, club, number, keeper=False, boots=('#F4F6F0', '#FFC933'), lod=''):
+    """A player's two skeletons, body and head, each with its meshes in their materials."""
+    f = PEOPLE[face]; mats = dict(LOOKS.setdefault((face, bool(lod)), face_materials(f, bool(lod))))
+    mats['M_Kit'] = kit_material(next(c for c in KITS if c['id'] == club), number, keeper, boots)
+    out = [fetch(name + lod) for name in ('SK_Keeper' if keeper else 'SK_Player', f['mesh'])]
+    for _, parts in out:
+        for o in parts:
+            for i, m in enumerate(list(o.data.materials)): o.data.materials[i] = mats[next(k for k in sorted(mats, key=len, reverse=True) if m.name.startswith(k))]
+    return out
+def morph(o, shape):
+    for k, v in shape.items():
+        if o.data.shape_keys and k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value = v
 def person(face, club, number, at=(0, 0, 0), yaw=0.0, pose='stand', keeper=False, boots=('#F4F6F0', '#FFC933'), lod='', ground=True, tilt=0.0, face_shape=None):
     """yaw in degrees: 0 faces the camera's side (-y in Blender). face_shape: how far each morph goes, such as {'Talk_Open': .8}."""
-    f = PEOPLE[face]; mats = {k: m for k, m in LOOKS.setdefault((face, bool(lod)), face_materials(f, bool(lod))).items()}
-    mats['M_Kit'] = kit_material(next(c for c in KITS if c['id'] == club), number, keeper, boots)
     low = None
-    for name in ('SK_Keeper' if keeper else 'SK_Player', f['mesh']):
-        rig, parts = fetch(name + lod); bend(rig, **POSES[pose])
-        for o in parts:
-            for k, v in (face_shape or {}).items():
-                if o.data.shape_keys and k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value = v
-            for i, m in enumerate(list(o.data.materials)): o.data.materials[i] = mats[next(k for k in sorted(mats, key=len, reverse=True) if m.name.startswith(k))]
+    for rig, parts in dressed(face, club, number, keeper, boots, lod):
+        bend(rig, **POSES[pose])
+        for o in parts: morph(o, face_shape or {})
         if low is None and ground:                                                    # stand on the lowest stud
             bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get(); low = min((o.matrix_world @ v.co).z for o in parts for v in o.evaluated_get(g).data.vertices)
         rig.location = (at[0], at[1], at[2] - (low or 0)); rig.rotation_mode = 'XYZ'; rig.rotation_euler = (0, math.radians(tilt), math.radians(yaw))

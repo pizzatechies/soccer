@@ -7,8 +7,9 @@ distance) and 44 textures. The target is [`../docs/concept-free-kick.png`](../do
 |---|---|
 | [`../docs/preview-kick.jpg`](../docs/preview-kick.jpg) | The concept's low camera, for the seconds before a kick and for replays |
 | [`../docs/preview-play.jpg`](../docs/preview-play.jpg) | What you see while aiming, framed as in the web game |
+| [`../docs/look-preview.mp4`](../docs/look-preview.mp4) | A free kick from the run-up to the celebration, with the real sounds |
 
-Both are Blender renders of the exported files with the recipes below. The game will come close on a good phone, but not
+All of them are Blender renders of the exported files with the recipes below. The game will come close on a good phone, but not
 match them: soft shadows, light under the skin and thousands of standing blades cost more than a phone has.
 
 | Folder or file | What is in it |
@@ -82,6 +83,17 @@ Names are the slots in the meshes. Colours in brackets are set per club, player 
 - **Aiming camera:** `FreeKickScene.frame()` in `src/game/freekick.ts`, as `shot_play` in `Source/preview_player.py`.
 - **Before a kick, and in replays:** 50 cm above the grass, 2.8 m behind the kicker, 64° across.
 - **Grade:** a light bloom, a soft vignette, blue in the shadows. Never so dark that the wall or keeper is hard to see.
+
+## Making the video again
+
+The free kick is a real one: `npx tsx tools/film.ts` in the top folder plays it with the game's rules and saves it in
+`Source/film.json`. Then, in `Source/`, for each shot in `film.py`'s `LENGTH` (frames are 24 a second):
+
+    blender -b --factory-startup --python film.py -- <shot> <frames>/<shot> 1280 720 8
+    python film_post.py <frames>/<shot> <how many frames>      # removes the noise; can run at the same time
+    python film_cut.py <frames> ../../docs/look-preview.mp4    # once all shots are there: cuts, sound, end card
+
+Expect 10 to 20 seconds a frame without a graphics card. Frames that are already there are skipped.
 
 ## How near is "near"
 
