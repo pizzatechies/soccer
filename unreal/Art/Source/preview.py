@@ -99,7 +99,7 @@ def m_pitch():
     k, wear = turf_tint(n, n.tex('T_Pitch_M', n.uv('UV2'), extension='EXTEND').outputs[0])
     base = n.mix(0.35, n.tex('T_Grass_BC', uv).outputs[0], n.tex('T_Grass_BC', far).outputs[0])
     m = n.split(n.tex('T_Grass_M', uv).outputs[0])
-    base = n.scale(base, n.math('MULTIPLY', k, 0.86))
+    base = n.mix(1.0, n.scale(base, n.math('MULTIPLY', k, 0.86)), (0.80, 1.0, 0.62, 1), 'MULTIPLY')
     soil = n.math('MULTIPLY', wear, n.math('SUBTRACT', 0.85, m[2]))
     base = n.mix(soil, base, hexlin('#6b6236'))
     base = n.scale(base, n.math('ADD', n.math('MULTIPLY', m[0], 0.6), 0.4))
@@ -159,7 +159,7 @@ def m_ball(skin, name='M_Ball'):
 
 def m_stand(name='M_Stand', texture='T_Stand_BC'):
     n = Nodes(name)
-    n.surface(n.tex(texture, n.uv()).outputs[0], rough=0.75, spec=0.25)
+    n.surface(n.scale(n.tex(texture, n.uv()).outputs[0], 0.35 if name == "M_Aisle" else 1.0), rough=0.75, spec=0.25)
 def m_concourse():
     n = Nodes('M_Concourse')
     c = n.tex('T_Concourse_BC', n.uv()).outputs[0]
@@ -173,6 +173,28 @@ def m_flag(first='#2F6BFF', second='#FFD23F', name='M_Flag'):
     m = n.split(n.tex('T_Flag_M', n.uv()).outputs[0])
     n.surface(n.scale(n.mix(m[0], hexlin(first), hexlin(second)), m[1]), rough=0.8, spec=0.1)
     return n.m
+# What the crowd wears: share of the fans, colour. Two thirds in the home club's colours, some in white and dark.
+CROWD = [(0.50, '#2247d8'), (0.68, '#ffc933'), (0.76, '#f0f1ee'), (0.90, '#1c2140'), (1.0, '#5a6070')]
+def m_crowd():
+    n = Nodes('M_Crowd')
+    v = n.split(n.vcol().outputs[0])
+    cheer = n.math('GREATER_THAN', n.math('FRACT', n.math('MULTIPLY', v[2], 7.31)), 0.62)          # in the game: a wave over time
+    uv = n.node('ShaderNodeVectorMath'); n.t.links.new(n.uv(), uv.inputs[0])
+    n.t.links.new(n.node('ShaderNodeCombineXYZ', Y=n.math('MULTIPLY', cheer, -0.5)).outputs[0], uv.inputs[1])
+    t = n.tex('T_Crowd_BC', uv.outputs[0]); t.image.alpha_mode = 'CHANNEL_PACKED'
+    m = n.split(n.tex('T_Crowd_M', uv.outputs[0]).outputs[0])
+    ramp = n.t.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+    e = ramp.color_ramp.elements
+    while len(e) < len(CROWD): e.new(0.5)
+    start = 0.0
+    for q, (stop, colour) in zip(e, CROWD): q.position, q.color = start, (*hexlin(colour), 1); start = stop
+    n.put(ramp.inputs[0], v[0])
+    white = (1, 1, 1, 1)
+    c = n.mix(1.0, t.outputs[0], n.mix(m[0], white, n.mix(0.0, ramp.outputs[0], white)), 'MULTIPLY')
+    c = n.mix(1.0, c, n.mix(m[1], white, hexlin('#ffcf3a')), 'MULTIPLY')
+    c = n.scale(c, v[1])
+    lit = n.math('MULTIPLY', m[2], n.math('MULTIPLY', n.math('GREATER_THAN', n.math('FRACT', n.math('MULTIPLY', v[2], 13.7)), 0.45), 9.0))
+    n.glow(n.mix(1.0, c, n.scale((0.8, 0.9, 1.0, 1), lit), 'ADD'), 0.8, n.math('GREATER_THAN', t.outputs[1], 0.4))
 def m_sky():
     n = Nodes('M_Sky'); n.glow(n.tex('T_NightSky_BC', n.uv(), extension='EXTEND').outputs[0], 2.4)
 def m_beam():
@@ -193,7 +215,7 @@ MATERIALS = {'M_Pitch': m_pitch, 'M_PitchLine': m_line, 'M_GrassBlade': m_blade,
              'M_Net': m_net, 'M_Ball': lambda: m_ball(ball_skins()[0]),
              'M_Goal_White': lambda: plain('M_Goal_White', '#f4f6fa', 0.25),
              'M_Stand': m_stand, 'M_Aisle': lambda: m_stand('M_Aisle', 'T_Aisle_BC'), 'M_Concourse': m_concourse,
-             'M_AdBoard': m_board, 'M_Flag': m_flag, 'M_Sky': m_sky, 'M_LightBeam': m_beam,
+             'M_AdBoard': m_board, 'M_Crowd': m_crowd, 'M_Flag': m_flag, 'M_Sky': m_sky, 'M_LightBeam': m_beam,
              'M_Wall': lambda: plain('M_Wall', '#13206b', 0.6), 'M_Trim': lambda: plain('M_Trim', '#FFD23F', 0.5),
              'M_Steel': lambda: plain('M_Steel', '#8f99ab', 0.5, 0.4), 'M_FlagPole': lambda: plain('M_FlagPole', '#b9bfca', 0.4),
              'M_Lamp': lambda: lamp('M_Lamp', '#fff7e6', 40.0), 'M_LampWarm': lambda: lamp('M_LampWarm', '#ffc46b', 9.0),
@@ -248,8 +270,8 @@ def lights(power=(1.0, 0.8, 0.45, 0.45, 0.5, 0.5, 0.3, 0.3), fill=0.05):
     for (x, y, _), k in zip(TOWERS, power):
         l = bpy.data.lights.new('Flood', 'AREA')
         l.shape, l.size, l.size_y = 'RECTANGLE', 9.0, 6.0
-        l.energy = 150_000 * k
-        l.color = (1.0, 0.975, 0.93)
+        l.energy = 62_000 * k
+        l.color, l.spread = (1.0, 0.975, 0.93), math.radians(105)
         o = bpy.data.objects.new('Flood', l)
         scene.collection.objects.link(o)
         o.location = ue(x + (-2 if x > -52 else 2), y, LAMP_Z)
@@ -291,6 +313,23 @@ def stadium(beams=True):
         if beams:
             b = place('SM_LightBeam', (x + math.cos(math.radians(yaw)), y + math.sin(math.radians(yaw)), LAMP_Z), yaw)
             b.rotation_euler = (0, math.radians(24), -math.radians(yaw)); b.visible_shadow = b.visible_diffuse = b.visible_glossy = False
+def crowd():
+    for i in range(12): o = place(f'SM_Crowd_{i + 1:02d}'); o.visible_diffuse = o.visible_glossy = o.visible_shadow = False
+    r = random.Random(12)
+    from stadium_frame import AISLES, LOWER, UPPER, place as at, row, xy
+    for i in range(12):                                                  # flags among the fans
+        for _ in range(5):
+            T = r.choice((LOWER, LOWER, UPPER)); d, z = row(T, r.randrange(2, T['rows'] - 5)); p = at(i, r.random())
+            me = load('SM_Flag')
+            o = place('SM_Flag', (*xy(p, d + 0.3), z + 1.9), p[2] + 180 + r.uniform(-35, 35)); o.visible_shadow = False
+def shot_crowd():
+    """The concept's view of the goal and the stand behind it."""
+    ground(); goals(); stadium(); crowd(); lights()
+    near_grass(-27, -20, -9, 1, 0); near_grass(-20, -12, -12, 6, 1)
+    camera((-27.5, -5.0, 0.95), (0.0, -3.4, 5.6), 66)
+def shot_crowd_near():
+    ground(); goals(); stadium(False); crowd(); lights()
+    camera((-3, 3, 1.7), (14, 8, 4.2), 60)
 def shot_stadium():
     """The concept's view: low, behind the kicker, the goal to the right."""
     ground(); goals(); stadium(); lights()

@@ -33,8 +33,8 @@ def aisle():
     n = 256
     y, x = np.mgrid[0:n, 0:n] / n
     s = (y * 2) % 1                                    # 0 at the top of a step's riser
-    c = np.where(s[..., None] < 0.42, np.array((0.09, 0.095, 0.13)), np.array((0.24, 0.24, 0.28)))
-    c = paint(c, smooth(0.38, 0.42, s) * smooth(0.56, 0.52, s), GOLD * 0.55)
+    c = np.where(s[..., None] < 0.42, np.array((0.10, 0.105, 0.15)), np.array((0.27, 0.26, 0.27)))
+    c = paint(c, smooth(0.38, 0.42, s) * smooth(0.56, 0.52, s), GOLD * 0.5)
     c = c * (0.85 + 0.3 * fractal(n, n, 5, np.random.default_rng(5))[..., None])
     save('T_Aisle_BC', paint(c, np.maximum(smooth(0.05, 0.03, x), smooth(0.95, 0.97, x)), (0.05, 0.06, 0.12)))
 
@@ -143,4 +143,5 @@ def sky():
     save('T_NightSky_BC', c)
 
 if __name__ == '__main__':
-    for make in (stand, aisle, concourse, boards, flag, glow, sky): make()
+    import sys
+    for make in [f for f in (stand, aisle, concourse, boards, flag, glow, sky) if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]: make()

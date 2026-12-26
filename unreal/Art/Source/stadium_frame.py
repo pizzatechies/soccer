@@ -42,6 +42,10 @@ def xy(at, d):
 def outward(at):
     a = math.radians(at[2])
     return math.cos(a), math.sin(a)
+def distance(x, y):
+    """d of a point: how far outside the bowl's inner edge it lies."""
+    qx, qy = abs(x - CX) - (HALF_X - R0), abs(y) - (HALF_Y - R0)
+    return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - R0
 def length(section, d):
     a, b, _ = SECTIONS[section]
     return math.dist(a[:2], b[:2]) + math.radians(abs(b[2] - a[2])) * (R0 + d)
