@@ -2,16 +2,22 @@ import { Clubs, Club } from '../core/match/club';
 import { MatchRewards } from '../core/match/types';
 import { MatchSim } from '../core/match/sim';
 import {
-  CareerRules, CareerData, Transfers, PlayerData, FixtureData, RoundReport, SeasonSummary, TransferResult,
+  CareerRules, CareerData, Transfers, PlayerData, FixtureData, RoundReport, SeasonSummary, TransferResult, RenameResult,
   playSimMatch, points, goalDifference, opponentOf,
 } from '../core/career/career';
 import { TeamPacks, TeamPack, POSITIONS } from '../core/career/teampack';
 import { setMode, Backdrop } from './app';
+import { redrawBoards } from './stage';
 import { MatchView, MatchResult } from './match';
 import { mainMenu, screens } from './menu';
 import { save, persist, storePack, loadPack } from './store';
 import { h, show, fmt, shirt, toast, confirmBox } from './ui';
 import { sfx } from './audio';
+
+function usePack(p: TeamPack | null) {
+  storePack(p);
+  redrawBoards();
+}
 
 const lengths = [{ label: '3 min', half: 90 }, { label: '6 min', half: 180 }, { label: '10 min', half: 300 }];
 let halfLength = 180;
@@ -88,6 +94,7 @@ export function career() {
       h('p', { class: 'sub' }, `Take ${Clubs.home.name} from Division Two to the title. ${CareerRules.rounds} matches a season, two go up and two go down. Win coins, buy players, pick your eleven.`),
       h('div', { class: 'row' },
         h('button', { onclick: () => { save.career = CareerRules.create((Date.now() >>> 0) || 1); persist(); tab = 'home'; career(); } }, 'Start career'),
+        h('button', { class: 'alt', onclick: () => editClub(Clubs.home.id, career) }, 'Rename club'),
         h('button', { class: 'alt', onclick: mainMenu }, 'Back'))));
     return;
   }
@@ -195,10 +202,10 @@ function tablePanel(c: CareerData) {
       h('tbody', null, t.map((s, i) => {
         const club = Clubs.byId(s.id)!;
         const cls = [s.id === me ? 'me' : '', i < up ? 'zone-up' : '', i >= n - down ? 'zone-down' : ''].join(' ');
-        return h('tr', { class: cls }, h('td', null, i + 1), h('td', { class: 'l' }, clubLine(club)), h('td', null, s.played), h('td', null, s.won), h('td', null, s.drawn), h('td', null, s.lost),
+        return h('tr', { class: cls }, h('td', null, i + 1), h('td', { class: 'l' }, editable(club.name, () => editClub(club.id, career), clubLine(club))), h('td', null, s.played), h('td', null, s.won), h('td', null, s.drawn), h('td', null, s.lost),
           h('td', null, goalDifference(s) > 0 ? `+${goalDifference(s)}` : goalDifference(s)), h('td', null, h('b', null, points(s))));
       }))),
-    h('p', { class: 'dim', style: 'font-size:13px;margin:8px 0 0' }, c.userDivision === 1 ? 'Top two go up.' : 'Bottom two go down. Top spot wins the title.'));
+    h('p', { class: 'dim', style: 'font-size:13px;margin:8px 0 0' }, `${c.userDivision === 1 ? 'Top two go up.' : 'Bottom two go down. Top spot wins the title.'} Tap a club to change its name and colours.`));
 }
 
 const posChip = (p: number) => h('span', { class: `chip ${POSITIONS[p].toLowerCase()}` }, POSITIONS[p]);
@@ -208,17 +215,44 @@ const transferText: Record<TransferResult, string> = {
   tooFewPlayers: `You need at least ${Transfers.minSquad} players`, needPosition: 'You need him to fill the position',
 };
 
+const renameText: Record<RenameResult, string> = {
+  ok: 'Name changed', notFound: 'Player not found', noName: 'Type a name first', nameTaken: 'Another player has that name',
+};
+
+/** A name you can tap to change. */
+const editable = (what: string, open: () => void, ...label: (string | Node)[]) =>
+  h('button', { class: 'name', 'aria-label': `Rename ${what}`, onclick: () => { sfx.click(); open(); } }, ...label, h('span', { class: 'pen', 'aria-hidden': 'true' }, '✎'));
+
+function renamePlayer(c: CareerData, p: PlayerData) {
+  const input = h('input', { value: p.name, maxlength: TeamPacks.maxNameLength, 'aria-label': 'Player name', autocomplete: 'off', style: 'width:100%' }) as HTMLInputElement;
+  const saveIt = () => {
+    const r = Transfers.rename(c, p.id, input.value);
+    toast(renameText[r]);
+    if (r !== 'ok') { sfx.bad(); input.focus(); return; }
+    persist();
+    career();
+  };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveIt(); });
+  show(h('div', { class: 'screen' },
+    h('h2', null, 'Rename player'),
+    h('div', { class: 'panel', style: 'max-width:420px;display:flex;flex-direction:column;gap:10px' },
+      h('div', { class: 'row', style: 'justify-content:flex-start' }, posChip(p.position), h('span', { class: 'dim' }, `Rated ${p.overall}, aged ${p.age}`)), input),
+    h('div', { class: 'row' }, h('button', { onclick: saveIt }, 'Save'), h('button', { class: 'alt', onclick: career }, 'Cancel'))));
+  input.focus();
+  input.select();
+}
+
 function squadPanel(c: CareerData) {
   Transfers.lineup(c);
   const sorted = [...c.squad].sort((a, b) => a.position - b.position || b.overall - a.overall);
   return h('div', { class: 'panel' },
     h('h3', null, `Squad (${c.squad.length}/${Transfers.maxSquad})`),
-    h('p', { class: 'dim', style: 'font-size:13px;margin:4px 0 8px' }, 'Tap Start to put a bench player in for your weakest starter in his position.'),
+    h('p', { class: 'dim', style: 'font-size:13px;margin:4px 0 8px' }, 'Tap a name to change it. Tap Start to put a bench player in for your weakest starter in that position.'),
     h('table', null,
       h('thead', null, h('tr', null, h('th', null, 'POS'), h('th', { class: 'l' }, 'NAME'), h('th', null, 'OVR'), h('th', null, 'AGE'), h('th', null, ''), h('th', null, ''))),
       h('tbody', null, sorted.map((p) => {
         const starter = Transfers.isStarter(c, p.id);
-        return h('tr', { class: starter ? '' : 'dim' }, h('td', null, posChip(p.position)), h('td', { class: 'l' }, p.name, starter ? ' ★' : ''),
+        return h('tr', { class: starter ? '' : 'dim' }, h('td', null, posChip(p.position)), h('td', { class: 'l' }, editable(p.name, () => renamePlayer(c, p), p.name, starter ? ' ★' : '')),
           h('td', null, p.overall), h('td', null, p.age),
           h('td', null, starter ? '' : h('button', { class: 'small alt', onclick: () => { Transfers.start(c, p.id); persist(); career(); } }, 'Start')),
           h('td', null, h('button', { class: 'small ghost', onclick: () => sell(c, p) }, h('span', { class: 'coin' }, Transfers.sellPrice(p)))));
@@ -246,7 +280,7 @@ function marketPanel(c: CareerData) {
       h('thead', null, h('tr', null, h('th', null, 'POS'), h('th', { class: 'l' }, 'NAME'), h('th', { class: 'l' }, 'CLUB'), h('th', null, 'OVR'), h('th', null, 'AGE'), h('th', null, ''))),
       h('tbody', null, list.map((p) => {
         const price = Transfers.value(p);
-        return h('tr', null, h('td', null, posChip(p.position)), h('td', { class: 'l' }, p.name), h('td', { class: 'l dim' }, Clubs.byId(p.club)?.short ?? p.club),
+        return h('tr', null, h('td', null, posChip(p.position)), h('td', { class: 'l' }, editable(p.name, () => renamePlayer(c, p), p.name)), h('td', { class: 'l dim' }, Clubs.byId(p.club)?.short ?? p.club),
           h('td', null, p.overall), h('td', null, p.age),
           h('td', null, h('button', { class: 'small', disabled: save.coins < price, onclick: () => {
             const r = Transfers.buy(c, p.id, save.coins);
@@ -302,11 +336,11 @@ export function teams() {
     h('div', { class: 'row' },
       h('button', { class: 'alt', onclick: importPack }, 'Import file'),
       h('button', { class: 'alt', onclick: exportPack }, 'Export file'),
-      h('button', { class: 'ghost', onclick: () => confirmBox('Put every club back to the original?', 'Reset', () => { storePack(null); teams(); }, teams) }, 'Reset all')),
+      h('button', { class: 'ghost', onclick: () => confirmBox('Put every club back to the original?', 'Reset', () => { usePack(null); teams(); }, teams) }, 'Reset all')),
     h('button', { onclick: mainMenu }, 'Done')));
 }
 
-function editClub(id: string) {
+function editClub(id: string, back: () => void = teams) {
   const c = Clubs.byId(id)!;
   const def = TeamPacks.defaultOf(id)!;
   const name = h('input', { value: c.name, maxlength: TeamPacks.maxNameLength });
@@ -326,10 +360,10 @@ function editClub(id: string) {
     pack.clubs.push(entry);
     const problems: string[] = [];
     const clean = TeamPacks.clean(pack, problems);
-    storePack(clean);
+    usePack(clean);
     if (problems.length) toast(problems[0], 2600);
     editing = null;
-    teams();
+    back();
   };
   show(h('div', { class: 'screen' },
     h('h2', null, 'Edit club'),
@@ -338,7 +372,7 @@ function editClub(id: string) {
       h('p', { class: 'dim', style: 'font-size:13px;margin:0' }, `Original: ${def.name} (${def.short})`)),
     h('div', { class: 'row' },
       h('button', { onclick: saveIt }, 'Save'),
-      h('button', { class: 'alt', onclick: () => { editing = null; teams(); } }, 'Cancel'))));
+      h('button', { class: 'alt', onclick: () => { editing = null; back(); } }, 'Cancel'))));
 }
 
 function importPack() {
@@ -351,7 +385,7 @@ function importPack() {
       const problems: string[] = [];
       const pack = TeamPacks.clean(raw, problems);
       if (TeamPacks.isEmpty(pack)) { toast('Nothing usable in that file'); return; }
-      storePack(pack);
+      usePack(pack);
       toast(problems.length ? `Loaded, with ${problems.length} fix${problems.length === 1 ? '' : 'es'}` : 'Team file loaded');
       teams();
     } catch {

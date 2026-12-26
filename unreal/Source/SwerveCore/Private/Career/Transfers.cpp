@@ -268,6 +268,25 @@ TransferOutcome Buy(CareerData& C, int Id, int Coins) {
   return {TransferResult::Ok, Coins - Price};
 }
 
+RenameResult Rename(CareerData& C, int Id, std::string_view Raw) {
+  const auto Same = [](std::string_view A, std::string_view B) {
+    const auto Lower = [](char Letter) { return Letter >= 'A' && Letter <= 'Z' ? static_cast<char>(Letter + ('a' - 'A')) : Letter; };
+    return std::equal(A.begin(), A.end(), B.begin(), B.end(), [&](char X, char Y) { return Lower(X) == Lower(Y); });
+  };
+  PlayerData* Found = nullptr;
+  for (std::vector<PlayerData>* List : {&C.Squad, &C.Market})
+    for (PlayerData& P : *List)
+      if (!Found && P.Id == Id) Found = &P;
+  if (!Found) return RenameResult::NotFound;
+  const std::optional<std::string> Name = TeamPacks::Name(Raw);
+  if (!Name) return RenameResult::NoName;
+  for (const std::vector<PlayerData>* List : {&C.Squad, &C.Market})
+    for (const PlayerData& P : *List)
+      if (&P != Found && Same(P.Name, *Name)) return RenameResult::NameTaken;
+  Found->Name = *Name;
+  return RenameResult::Ok;
+}
+
 TransferResult CanSell(const CareerData& C, int Id) {
   const PlayerData* P = Find(C.Squad, Id);
   if (!P) return TransferResult::NotFound;

@@ -4,7 +4,7 @@ A 3D football game for Android, iPhone and the web, by Pizza Techies. Powered by
 
 - **Free Kicks:** swipe from the ball to bend it past the wall and the keeper. Every goal makes the next kick harder, and a run ends when you've used your three lives.
 - **Quick Match:** 11-a-side against one of three made-up clubs, with an on-screen stick and buttons (or a keyboard).
-- **Career:** take Harbour City through league seasons, with a table, promotion and relegation, a squad to pick and a transfer market.
+- **Career:** take Harbour City through league seasons, with a table, promotion and relegation, a squad to pick and a transfer market. Tap any player's or club's name to change it.
 - **Teams:** rename the clubs and change their kits, or import and export a team file ([format](docs/team-file.md)).
 
 It plays fully offline. Progress is saved on the device.

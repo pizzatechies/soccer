@@ -118,6 +118,7 @@ In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`
 
 ### M5. Career and Teams (about 5 days)
 - UMG screens for the career hub's tabs (Next match, Table, Squad, Transfers, History), playing or simulating a round, and the end of season with promotion and relegation.
+- Career names can be edited: tap a player in Squad or Transfers (`Transfers::Rename`, which refuses an empty name or one in use), a club in the table, or Rename club before starting.
 - The Teams editor: rename clubs, change kits, import and export the team file in the format in `docs/team-file.md`, using the platform's file picker.
 - **Done when:** a full season can be played and simulated, and an exported team file loads in both versions.
 

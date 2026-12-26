@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Clubs } from '../core/match/club';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Character, Look, Rig, loadCharacter, dressCharacter, showLevel, faceTick, setFace, clothMaterial, ribMaterial, skinMaterial } from './character';
@@ -238,7 +239,7 @@ const drawBoard = (g: CanvasRenderingContext2D, wd: number, ht: number) => {
   g.fillRect(0, 0, wd, ht);
   g.font = '800 40px "Barlow Condensed", sans-serif';
   g.textBaseline = 'middle';
-  const words = ['SWERVE FC', 'PIZZA TECHNOLOGIES', 'HARBOUR CITY', 'SWERVE FC'];
+  const words = ['SWERVE FC', 'PIZZA TECHNOLOGIES', Clubs.home.name.toUpperCase(), 'SWERVE FC'];
   let x = 20;
   for (let i = 0; i < 8; i++) {
     g.fillStyle = i % 2 ? '#FFD23F' : '#F4F6F0';
@@ -249,12 +250,14 @@ const drawBoard = (g: CanvasRenderingContext2D, wd: number, ht: number) => {
 };
 const boardTex = canvasTex(1024, 64, drawBoard);
 const boards: THREE.Texture[] = [boardTex];
-// The board's lettering uses the game font; draw it again once the font has loaded.
-document.fonts?.load('800 40px "Barlow Condensed"').then(() => {
+/** Draws the boards again, for a new club name. */
+export function redrawBoards() {
   const img = boardTex.image as HTMLCanvasElement;
   drawBoard(img.getContext('2d')!, img.width, img.height);
   for (const t of boards) t.needsUpdate = true;
-});
+}
+// The board's lettering uses the game font; draw it again once the font has loaded.
+document.fonts?.load('800 40px "Barlow Condensed"').then(redrawBoards);
 boardTex.wrapS = THREE.RepeatWrapping;
 const crowdMats: THREE.MeshLambertMaterial[] = [];
 const crowdTexs: THREE.Texture[] = [];

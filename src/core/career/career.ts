@@ -43,6 +43,7 @@ export interface SeasonSummary {
   coins: number; finalTable: Standing[]; up: string[]; down: string[];
 }
 
+export type RenameResult = 'ok' | 'notFound' | 'noName' | 'nameTaken';
 export type TransferResult = 'ok' | 'notFound' | 'noMoney' | 'squadFull' | 'tooFewPlayers' | 'needPosition';
 
 const u32 = (n: number) => n >>> 0;
@@ -101,6 +102,19 @@ export const Transfers = {
   },
 
   inUse: (c: CareerData, name: string) => c.squad.some((p) => p.name === name) || c.market.some((p) => p.name === name),
+
+  /** Gives a player in your squad or on the market a new name, cleaned up as in a team file. Two players can't share one; capitals don't count. */
+  rename(c: CareerData, id: number, raw: string): RenameResult {
+    const all = [...c.squad, ...c.market];
+    const p = all.find((x) => x.id === id);
+    if (!p) return 'notFound';
+    const name = TeamPacks.name(raw);
+    if (!name) return 'noName';
+    const same = (s: string) => s.replace(/[A-Z]/g, (l) => l.toLowerCase());
+    if (all.some((x) => x !== p && same(x.name) === same(name))) return 'nameTaken';
+    p.name = name;
+    return 'ok';
+  },
 
   newSquad(c: CareerData, rng: Rng) {
     c.squad = [];

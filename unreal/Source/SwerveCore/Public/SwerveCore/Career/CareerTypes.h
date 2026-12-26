@@ -77,6 +77,8 @@ struct SeasonSummary {
   std::vector<std::string> Up, Down;
 };
 
+enum class RenameResult : uint8_t { Ok, NotFound, NoName, NameTaken };
+
 enum class TransferResult : uint8_t { Ok, NotFound, NoMoney, SquadFull, TooFewPlayers, NeedPosition };
 SWERVECORE_API const char* ToString(TransferResult Result);
 

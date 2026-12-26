@@ -18,6 +18,9 @@ button.small{font-size:17px;min-height:40px;padding:6px 14px;border-radius:11px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 input,select{font:inherit;color:var(--ink);background:#0d1433;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+button.name{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;border-radius:8px}
+button.name:focus-visible{outline:2px solid var(--ink)}
+button.name .pen{opacity:.55;font-size:.9em}
 input[type=color]{padding:2px;width:52px}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;touch-action:pan-y;gap:14px;
   padding:calc(20px + var(--st)) max(16px,var(--sr)) calc(20px + var(--sb)) max(16px,var(--sl));

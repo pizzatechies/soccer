@@ -1,4 +1,5 @@
 import { BallCatalog } from '../core/balls';
+import { Clubs } from '../core/match/club';
 import { DailyChallenge } from '../core/daily';
 import { Progression } from '../core/progression';
 import { Shop, owns } from '../core/save';
@@ -36,8 +37,8 @@ export function mainMenu() {
       h('div', { class: 'stat' }, h('small', null, 'BEST'), fmt(save.best))),
     h('div', { class: 'grid' },
       card('Free Kicks', 'Swipe to curl it past the wall. Three misses and the run ends.', go(() => setMode(new FreeKickRun(mainMenu)))),
-      card('Quick Match', '11-a-side against Redcliffe, Northgate or Obsidian.', go(screens.quickMatch)),
-      card('Career', 'Run Harbour City through a league season, transfers and all.', go(screens.career)),
+      card('Quick Match', `11-a-side against ${Clubs.opponents.slice(0, -1).map((c) => c.name).join(', ')} or ${Clubs.opponents.at(-1)!.name}.`, go(screens.quickMatch)),
+      card('Career', `Run ${Clubs.home.name} through a league season, transfers and all.`, go(screens.career)),
       card('Teams', 'Rename clubs, change kits, import or export a team file.', go(screens.teams))),
     h('div', { class: 'panel' },
       h('div', { class: 'dim', style: 'font-size:12px;font-weight:700;letter-spacing:.05em' }, 'DAILY CHALLENGE'),

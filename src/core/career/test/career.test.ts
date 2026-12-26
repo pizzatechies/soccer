@@ -128,6 +128,37 @@ describe('Career', () => {
 });
 
 describe('Transfers', () => {
+  it('lets you rename your players and the ones on the market', () => {
+    const c = CareerRules.create(5);
+    const mine = c.squad[3], theirs = c.market[2];
+    expect(Transfers.rename(c, mine.id, '  Captain\n Fantastic ')).toBe('ok');
+    expect(mine.name).toBe('Captain Fantastic');
+    expect(Transfers.rename(c, theirs.id, 'New Star')).toBe('ok');
+    expect(Transfers.buy(c, theirs.id, 1e6).result).toBe('ok');
+    expect(c.squad.find((p) => p.id === theirs.id)!.name).toBe('New Star');
+  });
+
+  it('refuses an empty name, a name in use and a player who is gone', () => {
+    const c = CareerRules.create(5);
+    const [a, b] = c.squad, before = a.name;
+    for (const [raw, why] of [['   ', 'noName'], ['', 'noName'], [b.name, 'nameTaken'], [` ${b.name.toUpperCase()} `, 'nameTaken'], [c.market[0].name, 'nameTaken']])
+      expect(Transfers.rename(c, a.id, raw)).toBe(why);
+    expect(Transfers.rename(c, 99999, 'Nobody')).toBe('notFound');
+    expect(a.name).toBe(before);
+    expect(Transfers.rename(c, a.id, before.toUpperCase())).toBe('ok');
+  });
+
+  it('keeps a new name through saving and the next season, and at most 24 characters of it', () => {
+    let c = CareerRules.create(5);
+    const young = c.squad.reduce((x, y) => (x.age <= y.age ? x : y));
+    expect(Transfers.rename(c, young.id, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')).toBe('ok');
+    expect(young.name).toBe('ABCDEFGHIJKLMNOPQRSTUVWX');
+    c = sanitize(JSON.parse(JSON.stringify({ career: c }))).career!;
+    playSeason(c, 1, 0);
+    CareerRules.endSeason(c);
+    expect(c.squad.find((p) => p.id === young.id)!.name).toBe('ABCDEFGHIJKLMNOPQRSTUVWX');
+  });
+
   it('starts with a 16-player squad and a valid eleven', () => {
     const c = CareerRules.create(5);
     expect(c.squad.length).toBe(16);

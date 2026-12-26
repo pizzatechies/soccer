@@ -25,6 +25,44 @@ SW_TEST("Transfers", "starts with a 16-player squad and a valid eleven") {
   SW_EQ(Ids.size(), 28);
 }
 
+SW_TEST("Transfers", "lets you rename your players and the ones on the market") {
+  CareerData C = CareerRules::Create(5);
+  const int Mine = C.Squad[3].Id, Theirs = C.Market[2].Id;
+  SW_TRUE(Transfers::Rename(C, Mine, "  Captain\n Fantastic ") == RenameResult::Ok);
+  SW_EQ(Transfers::Find(C.Squad, Mine)->Name, "Captain Fantastic");
+  SW_TRUE(Transfers::Rename(C, Theirs, "New Star") == RenameResult::Ok);
+  SW_TRUE(Transfers::Buy(C, Theirs, 1000000).Result == TransferResult::Ok);
+  SW_EQ(Transfers::Find(C.Squad, Theirs)->Name, "New Star");
+}
+
+SW_TEST("Transfers", "refuses an empty name, a name in use and a player who is gone") {
+  CareerData C = CareerRules::Create(5);
+  const int Id = C.Squad[0].Id;
+  const std::string Before = C.Squad[0].Name, Other = C.Squad[1].Name;
+  const auto Upper = [](std::string S) {
+    for (char& L : S)
+      if (L >= 'a' && L <= 'z') L = static_cast<char>(L - ('a' - 'A'));
+    return S;
+  };
+  SW_TRUE(Transfers::Rename(C, Id, "   ") == RenameResult::NoName);
+  SW_TRUE(Transfers::Rename(C, Id, "") == RenameResult::NoName);
+  SW_TRUE(Transfers::Rename(C, Id, Other) == RenameResult::NameTaken);
+  SW_TRUE(Transfers::Rename(C, Id, " " + Upper(Other) + " ") == RenameResult::NameTaken);
+  SW_TRUE(Transfers::Rename(C, Id, C.Market[0].Name) == RenameResult::NameTaken);
+  SW_TRUE(Transfers::Rename(C, 99999, "Nobody") == RenameResult::NotFound);
+  SW_EQ(C.Squad[0].Name, Before);
+  SW_TRUE(Transfers::Rename(C, Id, Upper(Before)) == RenameResult::Ok);
+}
+
+SW_TEST("Transfers", "keeps a new name through saving, and at most 24 characters of it") {
+  CareerData C = CareerRules::Create(5);
+  const int Id = C.Squad[0].Id;
+  SW_TRUE(Transfers::Rename(C, Id, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") == RenameResult::Ok);
+  const std::optional<CareerData> Loaded = CareerRules::Repair(ToValue(C));
+  SW_REQUIRE(Loaded.has_value());
+  SW_EQ(Transfers::Find(Loaded->Squad, Id)->Name, "ABCDEFGHIJKLMNOPQRSTUVWX");
+}
+
 SW_TEST("Transfers", "values players steeply by rating and favours youth") {
   SW_EQ(Transfers::ValueOf(MakePlayer(60, 26)), 150);
   SW_TRUE(Transfers::ValueOf(MakePlayer(90, 26)) >= 2500);

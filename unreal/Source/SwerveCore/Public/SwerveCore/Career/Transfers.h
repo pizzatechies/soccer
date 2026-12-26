@@ -40,6 +40,9 @@ constexpr double EngineSkill(int Overall) { return 0.5 + (Overall - 50) / 90.0; 
 SWERVECORE_API int ValueOf(const PlayerData& P);
 SWERVECORE_API int SellPrice(const PlayerData& P);
 
+/** Gives a player in your squad or on the market a new name, cleaned up as in a team file. Two players can't share one; capitals don't count. */
+SWERVECORE_API RenameResult Rename(CareerData& C, int Id, std::string_view Raw);
+
 SWERVECORE_API void NewSquad(CareerData& C, Rng& Random);
 SWERVECORE_API void PickBestXI(CareerData& C);
 /** Best first. */
