@@ -110,6 +110,7 @@ void ExpectSame(TestContext& Ctx, const Value& Actual, const Value& Expected, co
 
 Value ToValue(const V2& V) { return Value::Array({Value::FromNumber(V.X), Value::FromNumber(V.Y)}); }
 Value ToValue(const V3& V) { return Value::Array({Value::FromNumber(V.X), Value::FromNumber(V.Y), Value::FromNumber(V.Z)}); }
+Value ToValue(const BallState& S) { return Value::Object().Set("p", ToValue(S.P)).Set("v", ToValue(S.V)).Set("spin", ToValue(S.Spin)); }
 
 V2 ReadV2(const Value& V) { return {*V.Items()[0].Number(), *V.Items()[1].Number()}; }
 V3 ReadV3(const Value& V) { return {*V.Items()[0].Number(), *V.Items()[1].Number(), *V.Items()[2].Number()}; }

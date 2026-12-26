@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+#include "SwerveCore/Ball.h"
 #include "SwerveCore/Value.h"
 #include "SwerveCore/Vec.h"
 #include "SwerveCoreTests/Harness.h"
@@ -25,9 +26,10 @@ bool SkipEdgeCase(TestContext& Ctx, const char* File, int Index);
  */
 void ExpectSame(TestContext& Ctx, const Value& Actual, const Value& Expected, const std::string& Path);
 
-/** Vectors as the golden files store them: [x, y] and [x, y, z]. */
+/** Vectors as the golden files store them, [x, y] and [x, y, z], and the ball as {p, v, spin}. */
 Value ToValue(const V2& V);
 Value ToValue(const V3& V);
+Value ToValue(const BallState& S);
 V2 ReadV2(const Value& V);
 V3 ReadV3(const Value& V);
 
