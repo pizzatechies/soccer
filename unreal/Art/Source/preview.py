@@ -103,7 +103,7 @@ def m_pitch():
     soil = n.math('MULTIPLY', wear, n.math('SUBTRACT', 0.85, m[2]))
     base = n.mix(soil, base, hexlin('#6b6236'))
     base = n.scale(base, n.math('ADD', n.math('MULTIPLY', m[0], 0.6), 0.4))
-    n.surface(base, rough=m[1], normal=n.normal('T_Grass_N', uv, 0.8), spec=0.06)
+    n.surface(base, rough=m[1], normal=n.normal('T_Grass_N', uv, 0.8), spec=0.015)
 
 def m_line():
     n = Nodes('M_PitchLine')
@@ -157,6 +157,34 @@ def m_ball(skin, name='M_Ball'):
               emit=hexlin(skin['secondary']) if skin['glow'] else None, power=n.math('MULTIPLY', mask, 1.6) if skin['glow'] else 0.0)
     return n.m
 
+def m_stand(name='M_Stand', texture='T_Stand_BC'):
+    n = Nodes(name)
+    n.surface(n.tex(texture, n.uv()).outputs[0], rough=0.75, spec=0.25)
+def m_concourse():
+    n = Nodes('M_Concourse')
+    c = n.tex('T_Concourse_BC', n.uv()).outputs[0]
+    n.surface(c, rough=0.8, emit=c, power=n.math('MULTIPLY', n.split(n.tex('T_Concourse_M', n.uv()).outputs[0])[0], 1.5))
+def m_board():
+    n = Nodes('M_AdBoard')
+    c = n.tex('T_Boards_BC', n.uv()).outputs[0]
+    n.surface(c, rough=0.45, emit=c, power=0.55)
+def m_flag(first='#2F6BFF', second='#FFD23F', name='M_Flag'):
+    n = Nodes(name)
+    m = n.split(n.tex('T_Flag_M', n.uv()).outputs[0])
+    n.surface(n.scale(n.mix(m[0], hexlin(first), hexlin(second)), m[1]), rough=0.8, spec=0.1)
+    return n.m
+def m_sky():
+    n = Nodes('M_Sky'); n.glow(n.tex('T_NightSky_BC', n.uv(), extension='EXTEND').outputs[0], 2.4)
+def m_beam():
+    n = Nodes('M_LightBeam')
+    fade = n.split(n.vcol().outputs[0])[0]
+    edge = n.math('POWER', n.math('SUBTRACT', 1.0, n.node('ShaderNodeLayerWeight', Blend=0.5).outputs['Facing']), 2.2)
+    add = n.t.nodes.new('ShaderNodeAddShader')
+    n.t.links.new(n.node('ShaderNodeEmission', Color=(0.62, 0.76, 1.0), Strength=n.math('MULTIPLY', n.math('MULTIPLY', fade, edge), 0.12)).outputs[0], add.inputs[0])
+    n.t.links.new(n.t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], add.inputs[1]); n.t.links.new(add.outputs[0], n.out.inputs[0])
+def lamp(name, colour, power):
+    Nodes(name).glow(hexlin(colour), power)
+
 def plain(name, colour, rough=0.5, metal=0.0, spec=0.5):
     Nodes(name).surface(hexlin(colour), rough, metal, spec=spec)
 
@@ -164,6 +192,11 @@ def plain(name, colour, rough=0.5, metal=0.0, spec=0.5):
 MATERIALS = {'M_Pitch': m_pitch, 'M_PitchLine': m_line, 'M_GrassBlade': m_blade,
              'M_Net': m_net, 'M_Ball': lambda: m_ball(ball_skins()[0]),
              'M_Goal_White': lambda: plain('M_Goal_White', '#f4f6fa', 0.25),
+             'M_Stand': m_stand, 'M_Aisle': lambda: m_stand('M_Aisle', 'T_Aisle_BC'), 'M_Concourse': m_concourse,
+             'M_AdBoard': m_board, 'M_Flag': m_flag, 'M_Sky': m_sky, 'M_LightBeam': m_beam,
+             'M_Wall': lambda: plain('M_Wall', '#13206b', 0.6), 'M_Trim': lambda: plain('M_Trim', '#FFD23F', 0.5),
+             'M_Steel': lambda: plain('M_Steel', '#8f99ab', 0.5, 0.4), 'M_FlagPole': lambda: plain('M_FlagPole', '#b9bfca', 0.4),
+             'M_Lamp': lambda: lamp('M_Lamp', '#fff7e6', 40.0), 'M_LampWarm': lambda: lamp('M_LampWarm', '#ffc46b', 9.0),
              'M_Goal_Steel': lambda: plain('M_Goal_Steel', '#c9ced6', 0.35, 0.6)}
 loaded = {}
 def load(name):
@@ -208,19 +241,19 @@ def camera(at, look, fov):
     scene.camera = ob
     return cam
 
-TOWERS = [(24.0, 58.0), (24.0, -58.0), (-129.0, 58.0), (-129.0, -58.0)]
-LAMP_Z = 47.0
-def lights(power=(1.0, 0.8, 0.55, 0.55), fill=0.035):
+def lights(power=(1.0, 0.8, 0.45, 0.45, 0.5, 0.5, 0.3, 0.3), fill=0.05):
+    """One soft light per tower. The two behind each goal are weaker, so that faces turned to the goal aren't flat."""
     from mathutils import Vector
-    for (x, y), k in zip(TOWERS, power):
+    from stadium_frame import LAMP_Z, TOWERS
+    for (x, y, _), k in zip(TOWERS, power):
         l = bpy.data.lights.new('Flood', 'AREA')
         l.shape, l.size, l.size_y = 'RECTANGLE', 9.0, 6.0
-        l.energy = 190_000 * k
+        l.energy = 150_000 * k
         l.color = (1.0, 0.975, 0.93)
         o = bpy.data.objects.new('Flood', l)
         scene.collection.objects.link(o)
-        o.location = ue(x, y, LAMP_Z)
-        d = Vector(ue(-22 if x > 0 else -80, 0, 0)) - o.location
+        o.location = ue(x + (-2 if x > -52 else 2), y, LAMP_Z)
+        d = Vector(ue(-26 if x > -52 else -79, 0, 0)) - o.location
         o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
         o.visible_camera = False
     w = bpy.data.worlds.new('Night'); scene.world = w; w.use_nodes = True
@@ -248,6 +281,25 @@ def shot_pitch_wide():
 
 def goals():
     for x, yaw in ((0, 0), (-105, 180)): place('SM_GoalFrame', (x, 0, 0), yaw); place('SM_GoalNet', (x, 0, 0), yaw)
+def stadium(beams=True):
+    from stadium_frame import LAMP_Z, TOWERS
+    for i in range(12): place(f'SM_Bowl_{i + 1:02d}')
+    place('SM_AdBoards')
+    o = place('SM_Sky'); o.visible_diffuse = o.visible_shadow = o.visible_glossy = False
+    for x, y, yaw in TOWERS:
+        o = place('SM_FloodlightTower', (x, y, 0), yaw); o.visible_shadow = o.visible_diffuse = False
+        if beams:
+            b = place('SM_LightBeam', (x + math.cos(math.radians(yaw)), y + math.sin(math.radians(yaw)), LAMP_Z), yaw)
+            b.rotation_euler = (0, math.radians(24), -math.radians(yaw)); b.visible_shadow = b.visible_diffuse = b.visible_glossy = False
+def shot_stadium():
+    """The concept's view: low, behind the kicker, the goal to the right."""
+    ground(); goals(); stadium(); lights()
+    near_grass(-27, -20, -9, 1, 0); near_grass(-20, -12, -12, 6, 1)
+    camera((-27.5, -5.0, 0.95), (0.0, -3.4, 5.6), 66)
+def shot_bowl():
+    """The whole stadium from high in one corner."""
+    ground(); goals(); stadium(False); lights()
+    camera((-139, -52, 34), (-40, 6, 2), 74)
 def shot_goal():
     ground(); goals(); lights()
     ob = place('SM_Ball', (-8.2, 1.0, 0.115)); ob.rotation_euler = (0.4, 0.9, 0.3)

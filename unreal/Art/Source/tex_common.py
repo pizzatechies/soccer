@@ -48,3 +48,8 @@ def normal_from_height(h, strength, wrap=True):
     n = np.dstack([-dx, -dy, np.ones_like(dx)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     return n * 0.5 + 0.5
+
+def font(weight, size):
+    """Barlow Condensed (Open Font Licence), from the web app's packages: run npm ci first."""
+    from PIL import ImageFont
+    return ImageFont.truetype(os.path.join(FONTS, 'barlow-condensed', 'files', f'barlow-condensed-latin-{weight}-normal.woff'), size)
