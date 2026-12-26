@@ -37,6 +37,8 @@ struct SaveData {
 };
 
 SWERVECORE_API SaveData NewSave();
+/** Brings a loaded or hand-edited save back into a valid state; unknown fields are dropped. */
+SWERVECORE_API SaveData Sanitize(const Value& Raw);
 SWERVECORE_API bool Owns(const SaveData& D, std::string_view Id);
 /** The save in the shape it is stored in, with the field names the web version uses. */
 SWERVECORE_API Value ToValue(const SaveData& D);

@@ -35,6 +35,8 @@ inline constexpr int DivisionSize = 8;
  * Team files change the clubs in place, but never add, remove or reorder them: the functions below point into this list.
  */
 SWERVECORE_API std::vector<Club>& League();
+/** The same clubs as the game ships them, whatever a team file has changed. */
+SWERVECORE_API const std::vector<Club>& BuiltIn();
 SWERVECORE_API Club& Home();
 /** Quick Match's three opponents, easy to hard. */
 SWERVECORE_API const std::vector<Club*>& Opponents();

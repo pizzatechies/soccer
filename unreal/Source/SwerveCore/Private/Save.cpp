@@ -3,8 +3,23 @@
 #include "SwerveCore/Save.h"
 
 #include <algorithm>
+#include <cmath>
 
+#include "ReadValue.h"
 #include "SwerveCore/Balls.h"
+#include "SwerveCore/Career/CareerRules.h"
+
+namespace Swerve::SaveDetail {
+
+/** A whole number from a save. Anything that isn't a number counts as the smallest allowed. */
+static int Whole(const Value& Raw, const char* Key, int Min, int Max = ReadDetail::MostCounted) {
+  const std::optional<double> N = ReadDetail::Field(Raw, Key).Number();
+  return N && std::isfinite(*N) ? ReadDetail::ToCount(*N, Min, Max) : Min;
+}
+
+static bool IsTrue(const Value& Raw, const char* Key) { return ReadDetail::Field(Raw, Key).Bool().value_or(false); }
+
+}  // namespace Swerve::SaveDetail
 
 namespace Swerve {
 
@@ -12,6 +27,34 @@ SaveData NewSave() {
   SaveData D;
   D.Owned = {BallCatalog::DefaultId};
   D.Equipped = BallCatalog::DefaultId;
+  return D;
+}
+
+SaveData Sanitize(const Value& Raw) {
+  using namespace SaveDetail;
+  SaveData D = NewSave();
+  for (const Value& Item : ReadDetail::ItemsOf(Raw.Get("owned"))) {
+    const std::optional<std::string> Id = Item.String();
+    if (Id && BallCatalog::Exists(*Id) && !Owns(D, *Id)) D.Owned.push_back(*Id);
+  }
+  const std::optional<std::string> Equipped = ReadDetail::Field(Raw, "equipped").String();
+  if (Equipped && Owns(D, *Equipped)) D.Equipped = *Equipped;
+  D.Best = Whole(Raw, "best", 0);
+  D.Coins = Whole(Raw, "coins", 0);
+  D.Level = Whole(Raw, "level", 1, ReadDetail::MostMultiplied);
+  D.Xp = Whole(Raw, "xp", 0);
+  D.TotalGoals = Whole(Raw, "totalGoals", 0);
+  D.Runs = Whole(Raw, "runs", 0);
+  D.ChallengeDay = Whole(Raw, "challengeDay", 0);
+  D.ChallengeProgress = Whole(Raw, "challengeProgress", 0);
+  D.bChallengeDone = IsTrue(Raw, "challengeDone");
+  D.bTutorialDone = IsTrue(Raw, "tutorialDone");
+  D.bMuted = IsTrue(Raw, "muted");
+  if (const Value* Career = Raw.Get("career")) D.Career = CareerRules::Repair(*Career);
+  // The largest whole number a JSON number holds exactly.
+  constexpr double Latest = 9007199254740991.0;
+  const double At = ReadDetail::Field(Raw, "updatedAt").Number().value_or(0);
+  D.UpdatedAt = At >= Latest ? static_cast<int64_t>(Latest) : At > 0 ? static_cast<int64_t>(At) : 0;
   return D;
 }
 

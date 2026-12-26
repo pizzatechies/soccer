@@ -13,9 +13,9 @@ static Club Make(const char* Name, const char* Short, const char* Level, const c
 
 namespace Swerve::Clubs {
 
-std::vector<Club>& League() {
+const std::vector<Club>& BuiltIn() {
   using ClubsDetail::Make;
-  static std::vector<Club> All{
+  static const std::vector<Club> All{
       Make("Obsidian FC", "OBS", "HARD", "#20202A", "#B57BFF", "#20202A", "#FFD23F", 1.0),
       Make("Kingsmere United", "KGM", "HARD", "#8C1C3A", "#9FD8FF", "#F4F6F0", "#3BD16F", 0.95, "#9FD8FF"),
       Make("Ironvale City", "IRV", "HARD", "#8A8F98", "#E8483B", "#2B2B33", "#FFD23F", 0.92),
@@ -34,6 +34,11 @@ std::vector<Club>& League() {
       Make("Fernhollow FC", "FRN", "EASY", "#9BE15D", "#1B1F3B", "#1B1F3B", "#B57BFF", 0.58),
   };
   return All;
+}
+
+std::vector<Club>& League() {
+  static std::vector<Club> Current = BuiltIn();
+  return Current;
 }
 
 Club& Home() { return *ById("HBC"); }

@@ -17,13 +17,14 @@ std::vector<TestCase>& AllTests() {
   return Tests;
 }
 
-int RunTests(std::string_view Filter) {
-  int Passed = 0, Failed = 0;
+int RunTests(std::string_view Filter, int Part, int Parts) {
+  int Matched = 0, Passed = 0, Failed = 0;
   size_t Skipped = 0;
   constexpr size_t Shown = 8;
   for (const TestCase& Test : AllTests()) {
     const std::string Name = std::string(Test.Suite) + ": " + Test.Name;
     if (Name.find(Filter) == std::string::npos) continue;
+    if (Matched++ % Parts != Part - 1) continue;
     TestContext Ctx;
     Test.Fn(Ctx);
     for (const std::string& Case : Ctx.SkippedCases) std::printf("  edge case, not checked: %s\n", Case.c_str());
@@ -37,7 +38,7 @@ int RunTests(std::string_view Filter) {
     for (size_t I = 0; I < Ctx.Failures.size() && I < Shown; I++) std::printf("     %s\n", Ctx.Failures[I].c_str());
     if (Ctx.Failures.size() > Shown) std::printf("     and %zu more\n", Ctx.Failures.size() - Shown);
   }
-  if (Passed + Failed == 0) {
+  if (Matched == 0) {
     std::printf("no test matches \"%s\"\n", std::string(Filter).c_str());
     return 1;
   }

@@ -10,11 +10,24 @@ out=.cmake-build
 mkdir -p $out
 args=("$@")
 
+# Runs a build's tests in several programs at once, then adds up their totals on the last line.
+run() { # name, number of programs
+  local name=$1 parts=$2 pids=() failed=0 i
+  for ((i = 1; i <= parts; i++)); do
+    "$out/$name/run_tests" --part "$i/$parts" "${args[@]}" > "$out/$name.part$i.log" 2>&1 & pids+=($!)
+  done
+  for i in "${pids[@]}"; do wait "$i" || failed=1; done
+  for ((i = 1; i <= parts; i++)); do cat "$out/$name.part$i.log"; done
+  for ((i = 1; i <= parts; i++)); do tail -1 "$out/$name.part$i.log"; done \
+    | awk '{ p += $1; f += $3; s += $5 } END { print p " passed, " f " failed, " s " skipped edge cases" }'
+  return $failed
+}
+
 build() { # name, compiler, flags, extra cmake arguments
   local name=$1 cxx=$2 flags=$3; shift 3
   cmake -S . -B "$out/$name" -DCMAKE_CXX_COMPILER="$cxx" -DCMAKE_BUILD_TYPE=None -DCMAKE_CXX_FLAGS="$flags" "$@" \
     && cmake --build "$out/$name" -j "${JOBS:-2}" \
-    && "$out/$name/run_tests" "${args[@]}"
+    && run "$name" "$([ "$name" = sanitize ] && echo 3 || echo 1)"
 }
 
 names=(release sanitize clang-fma unity-macros)

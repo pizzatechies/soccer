@@ -34,8 +34,11 @@ struct TestRegistrar {
   TestRegistrar(const char* Suite, const char* Name, void (*Fn)(TestContext&)) { AllTests().push_back({Suite, Name, Fn}); }
 };
 
-/** Runs the tests whose "suite: name" contains the filter and prints the result. Returns how many failed; 1 if none matched. */
-int RunTests(std::string_view Filter);
+/**
+ * Runs the tests whose "suite: name" contains the filter and prints the result. Returns how many failed; 1 if none matched.
+ * To share the work between programs, give each one its own part, from 1 to Parts: together they run every test once.
+ */
+int RunTests(std::string_view Filter, int Part = 1, int Parts = 1);
 
 namespace HarnessDetail {
 
