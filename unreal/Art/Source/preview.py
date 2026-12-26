@@ -99,9 +99,9 @@ def m_pitch():
     k, wear = turf_tint(n, n.tex('T_Pitch_M', n.uv('UV2'), extension='EXTEND').outputs[0])
     base = n.mix(0.35, n.tex('T_Grass_BC', uv).outputs[0], n.tex('T_Grass_BC', far).outputs[0])
     m = n.split(n.tex('T_Grass_M', uv).outputs[0])
-    base = n.scale(base, n.math('MULTIPLY', k, 1.12))
-    soil = n.math('MULTIPLY', wear, n.math('SUBTRACT', 1.25, m[2]))
-    base = n.mix(soil, base, hexlin('#7d6a3e'))
+    base = n.scale(base, n.math('MULTIPLY', k, 0.86))
+    soil = n.math('MULTIPLY', wear, n.math('SUBTRACT', 0.85, m[2]))
+    base = n.mix(soil, base, hexlin('#6b6236'))
     base = n.scale(base, n.math('ADD', n.math('MULTIPLY', m[0], 0.6), 0.4))
     n.surface(base, rough=m[1], normal=n.normal('T_Grass_N', uv, 0.8), spec=0.06)
 
@@ -122,7 +122,7 @@ def m_blade():
     mask = n.tex('T_Pitch_M', n.node('ShaderNodeCombineXYZ', X=u, Y=n.math('SUBTRACT', 1.0, w)).outputs[0], extension='EXTEND').outputs[0]
     k, wear = turf_tint(n, mask)
     c = n.mix(v[0], hexlin('#35591a'), hexlin('#5f8632'))
-    k = n.math('MULTIPLY', k, n.math('ADD', n.math('MULTIPLY', v[1], 1.15), 0.42))
+    k = n.math('MULTIPLY', k, n.math('ADD', n.math('MULTIPLY', v[1], 1.25), 0.55))
     c = n.scale(c, k)
     # Lit as the ground is, from both sides: diffuse with its normal straight up, plus light coming through.
     d = n.node('ShaderNodeBsdfDiffuse', Color=c, Normal=(0, 0, 1))
@@ -130,11 +130,40 @@ def m_blade():
     mix = n.t.nodes.new('ShaderNodeMixShader'); mix.inputs[0].default_value = 0.4
     n.t.links.new(d.outputs[0], mix.inputs[1]); n.t.links.new(t.outputs[0], mix.inputs[2]); n.t.links.new(mix.outputs[0], n.out.inputs[0])
 
+def m_net():
+    n = Nodes('M_Net')
+    m = n.split(n.tex('T_Net_M', n.uv()).outputs[0])
+    c = n.scale(hexlin('#f7f8fb'), m[1])
+    d = n.node('ShaderNodeBsdfDiffuse', Color=c); t = n.node('ShaderNodeBsdfTranslucent', Color=c)
+    mix = n.t.nodes.new('ShaderNodeMixShader'); mix.inputs[0].default_value = 0.45
+    n.t.links.new(d.outputs[0], mix.inputs[1]); n.t.links.new(t.outputs[0], mix.inputs[2])
+    n.t.links.new(n.cut(mix.outputs[0], m[0]), n.out.inputs[0])
+
+PATTERNS = ('panels', 'stripes', 'spots', 'swirl')
+def ball_skins():
+    import re
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'src', 'core', 'balls.ts'), encoding='utf8') as f: text = f.read()
+    return [dict(id=m[1], primary=m[2], secondary=m[3], pattern=m[4], glow=bool(m[5])) for m in
+            re.finditer(r"id: '(\w+)'.*?primary: '(#\w+)', secondary: '(#\w+)', pattern: '(\w+)'(, glow: true)?", text)]
+def m_ball(skin, name='M_Ball'):
+    n = Nodes(name)
+    uv = n.uv()
+    t = n.tex('T_Ball_M', uv); t.image.alpha_mode = 'CHANNEL_PACKED'
+    k = PATTERNS.index(skin['pattern'])
+    mask = t.outputs[1] if k == 3 else n.split(t.outputs[0])[k]
+    w = n.split(n.tex('T_BallWear_M', uv).outputs[0])
+    c = n.scale(n.mix(mask, hexlin(skin['primary']), hexlin(skin['secondary'])), w[0])
+    n.surface(c, rough=w[1], normal=n.normal('T_Ball_N', uv, 1.0), spec=0.5,
+              emit=hexlin(skin['secondary']) if skin['glow'] else None, power=n.math('MULTIPLY', mask, 1.6) if skin['glow'] else 0.0)
+    return n.m
+
 def plain(name, colour, rough=0.5, metal=0.0, spec=0.5):
     Nodes(name).surface(hexlin(colour), rough, metal, spec=spec)
 
 # ---------------------------------------------------------------- placing things
 MATERIALS = {'M_Pitch': m_pitch, 'M_PitchLine': m_line, 'M_GrassBlade': m_blade,
+             'M_Net': m_net, 'M_Ball': lambda: m_ball(ball_skins()[0]),
+             'M_Goal_White': lambda: plain('M_Goal_White', '#f4f6fa', 0.25),
              'M_Goal_Steel': lambda: plain('M_Goal_Steel', '#c9ced6', 0.35, 0.6)}
 loaded = {}
 def load(name):
@@ -216,6 +245,23 @@ def shot_pitch():
 def shot_pitch_wide():
     ground(); lights()
     camera((-66, -14, 17), (-22, 4, 0), 62)
+
+def goals():
+    for x, yaw in ((0, 0), (-105, 180)): place('SM_GoalFrame', (x, 0, 0), yaw); place('SM_GoalNet', (x, 0, 0), yaw)
+def shot_goal():
+    ground(); goals(); lights()
+    ob = place('SM_Ball', (-8.2, 1.0, 0.115)); ob.rotation_euler = (0.4, 0.9, 0.3)
+    near_grass(-11, -5, -4, 5)
+    camera((-10.6, 2.6, 0.75), (0.4, -0.6, 1.05), 62)
+def shot_balls():
+    ground(); goals(); lights()
+    near_grass(-17, -13, -3, 3)
+    near_grass(-13, -5, -5, 5, 1)
+    for i, skin in enumerate(ball_skins()):
+        me = load('SM_Ball').copy(); me.materials[0] = m_ball(skin, 'M_Ball_' + skin['id'])
+        ob = bpy.data.objects.new(skin['id'], me); scene.collection.objects.link(ob)
+        ob.location = ue(-14.8 + 0.34 * (i % 2), (i - 3.5) * 0.225, 0.112); ob.rotation_euler = (0.5 + i, 0.4 * i, 0.3)
+    camera((-16.55, 0.0, 0.62), (-14.6, 0.0, 0.17), 62)
 
 SHOTS = {k[5:]: v for k, v in list(globals().items()) if k.startswith('shot_')}
 
