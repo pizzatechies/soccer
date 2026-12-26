@@ -2,10 +2,11 @@
 
   python sounds.py fetch    get the recordings into Source/raw (git-ignored), and check them
   python sounds.py          build every sound
+  python sounds.py web      then make the small MP3s for the web and phone game, in public/sounds
 
 Needs numpy, scipy and ffmpeg. The recordings and their licences are listed in ../sources.json.
 """
-import hashlib, json, os, subprocess, sys, urllib.request, wave
+import hashlib, json, os, re, subprocess, sys, urllib.request, wave
 import numpy as np
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
@@ -228,9 +229,27 @@ def write(name, x):
         w.writeframes((x * 32767).round().astype('<i2').tobytes())
 
 
+def web():
+    """Small MP3s for the web and phone game: the sounds and the number of versions its own list asks for."""
+    out = os.path.join(HERE, '..', '..', '..', 'public', 'sounds')
+    listed = open(os.path.join(HERE, '..', '..', '..', 'src', 'game', 'sounds.ts'), encoding='utf8').read()
+    os.makedirs(out, exist_ok=True)
+    for name, n, extra in re.findall(r'^  (\w+): \{ files: (\d+), db: -?\d+(, loop)?', listed, re.M):
+        for one in [name] if n == '1' else [f'{name}_{i + 1:02d}' for i in range(int(n))]:
+            with wave.open(os.path.join(OUT, one + '.wav')) as w:
+                ch = w.getnchannels()
+                x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, ch)
+            if extra:  # the loop's end before it and its start after it, so that MP3's padding never falls inside the loop
+                x = np.vstack([x[-int(.15 * SR):], x, x[:int(.3 * SR)]])
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact',
+                            '-b:a', '80k' if ch == 2 else '64k', os.path.join(out, one + '.mp3')], input=x.tobytes(), check=True)
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['fetch']:
         sys.exit(fetch())
+    if sys.argv[1:] == ['web']:
+        sys.exit(web())
     os.makedirs(OUT, exist_ok=True)
     for part in (crowd, ball, players, whistle):
         for name, x in part():

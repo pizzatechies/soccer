@@ -285,11 +285,13 @@ export class FreeKickScene {
   private onEvent(e: ShotEvent) {
     switch (e.kind) {
       case 'post': case 'crossbar': sfx.post(); break;
-      case 'keeperParry': case 'keeperCatch': sfx.save(); break;
-      case 'wallBlock': sfx.pass(); break;
+      case 'keeperParry': sfx.parried(); break;
+      case 'keeperCatch': sfx.caught(); break;
+      case 'wallBlock': sfx.blocked(); break;
+      case 'bounce': sfx.bounce(e.speed); break;
       case 'goal': sfx.roar(); punchNet(0, e.position, e.speed); showTargets(this.setup.targets, this.sim.report.targetHit); break;
       case 'netHit': sfx.net(); punchNet(0, e.position, e.speed); break;
-      case 'wide': case 'over': sfx.groan(); break;
+      case 'wide': case 'over': sfx.ooh(); break;
     }
   }
 }

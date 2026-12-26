@@ -1,8 +1,8 @@
 {
-  "about": "Every sound in the game that is not a voice, and when it plays. Files are Export/<name>.wav, or <name>_01.wav and so on when there are several: pick one at random, never the same one twice in a row. Volume is in dB, for the crowd's calm loop at -9.",
+  "about": "Every sound in the game that is not a voice, and when it plays. Files are Export/<name>.wav, or <name>_01.wav and so on when there are several: pick one at random, never the same one twice in a row. Volume is in dB, against a goal's roar at 0.",
   "sounds": [
-    {"name": "Crowd_Calm", "loop": true, "stereo": true, "seconds": [25, 45], "volume": -9, "when": "always, in a match and in free kicks"},
-    {"name": "Crowd_Excited", "loop": true, "stereo": true, "seconds": [18, 30], "volume": -7, "when": "faded in over Calm as an attack gets close to goal, or a free kick is lined up"},
+    {"name": "Crowd_Calm", "loop": true, "stereo": true, "seconds": [25, 45], "volume": -6, "when": "always, in a match and in free kicks"},
+    {"name": "Crowd_Excited", "loop": true, "stereo": true, "seconds": [18, 30], "volume": -5, "when": "faded in over Calm as an attack gets close to goal, or a free kick is lined up"},
     {"name": "Crowd_Clap", "stereo": true, "seconds": [9, 13], "volume": -5, "when": "before a free kick in a good spot: the whole crowd claps faster and faster. Stop it with a short fade when the ball is struck"},
     {"name": "Crowd_Goal", "files": 4, "stereo": true, "seconds": [8, 18], "volume": 0, "when": "the home side scores, or you do; over both loops"},
     {"name": "Crowd_Cheer", "files": 3, "stereo": true, "seconds": [3, 8], "volume": -5, "when": "a good save, a won tackle, a goal for the away side at half this volume"},

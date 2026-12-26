@@ -169,6 +169,7 @@ export class MatchView implements Mode {
   private lastMinute = -1;
   private time = 0;
   private excite = 0;
+  private shotAt = -9;
   private overlay = false;
 
   constructor(config: Partial<MatchConfig>, seed: number, private onEnd: (r: MatchResult) => void) {
@@ -177,8 +178,8 @@ export class MatchView implements Mode {
     this.dress();
     showBall(true);
     showTargets([]);
-    sfx.crowd(0.55);
-    sfx.whistle();
+    sfx.crowd(0.5);
+    sfx.whistle('long');
     this.camPos.set(0, 18, -30);
     this.camLook.set(0, 0, -52);
     show(this.root);
@@ -250,7 +251,6 @@ export class MatchView implements Mode {
         if (!this.ended) {
           this.ended = true;
           this.overlay = true;
-          sfx.whistle(true);
           setTimeout(() => this.onEnd({ goalsFor: s.score[0], goalsAgainst: s.score[1], sim: s, abandoned: false }), 1800);
         }
         return true;
@@ -265,13 +265,16 @@ export class MatchView implements Mode {
     const s = this.sim;
     switch (e.kind) {
       case 'pass': case 'clearance': case 'header': sfx.pass(); break;
-      case 'shot': sfx.kick(0.8); break;
+      case 'shot': sfx.kick(0.8); this.shotAt = this.time; break;
+      case 'bounce': sfx.bounce(e.value); break;
+      case 'goalKick': if (this.time - this.shotAt < 4) sfx.ooh(); break;
       case 'whistle': case 'foul': case 'kickOff': sfx.whistle(); break;
-      case 'save': case 'catch': sfx.save(); break;
+      case 'save': sfx.parried(); break;
+      case 'catch': sfx.caught(); break;
       case 'post': sfx.post(); break;
       case 'net': sfx.net(); break;
       case 'goal': {
-        sfx.roar();
+        if (e.team === 0) sfx.roar(); else sfx.silence();
         const end = e.pos.z > F.halfwayZ ? 0 : 1;
         punchNet(end, F.toEnd(e.pos, end), 15);
         const club = s.clubOf(e.team);
@@ -280,7 +283,8 @@ export class MatchView implements Mode {
         this.drawHud();
         break;
       }
-      case 'halfTime': case 'fullTime': sfx.whistle(true); break;
+      case 'halfTime': sfx.whistle('long'); break;
+      case 'fullTime': sfx.whistle('end'); break;
       case 'corner': banner('CORNER', '', 900); break;
       case 'penalty': banner('PENALTY!', '', 1200); break;
       case 'freeKick': if (e.team === 0) banner('FREE KICK', '', 900); break;
@@ -338,6 +342,8 @@ export class MatchView implements Mode {
     lightAt(this.camLook);
     this.excite = Math.max(0, this.excite - dt * 0.4);
     crowdExcitement(this.excite, this.time);
+    // The crowd gets louder as the ball gets near a goal.
+    sfx.crowd(0.5 + 0.5 * clamp((Math.abs(bp.z - F.halfwayZ) - 18) / 24, 0, 1));
   }
 
   // ---------------------------------------------------------------- set pieces with the swipe

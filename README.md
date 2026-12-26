@@ -36,7 +36,7 @@ runs the unit tests for the game rules (ball physics, the keeper, free-kick diff
 | Folder | What's in it |
 |---|---|
 | `src/core` | The game rules, with no graphics: ball physics, shot simulator, keeper, difficulty, scoring, saves. `src/core/match` is the 11-a-side engine; `src/core/career` the league, transfers and team files. All tested. |
-| `src/game` | What you see and hear: the three.js stadium and players (`stage.ts`), free kicks, the match view and controls, menus and screens, sound made in code. |
+| `src/game` | What you see and hear: the three.js stadium and players (`stage.ts`), free kicks, the match view and controls, menus and screens, sound. The crowd, ball and whistle are real public-domain recordings in `public/sounds` ([sources](unreal/Audio/sources.json)). |
 | `android`, `ios` | The Capacitor app projects. |
 | `art` | Source art: app icon, Pizza Technologies logo and splash. |
 | `docs` | Publishing guide, store listing text, team file format. |

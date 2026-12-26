@@ -35,7 +35,7 @@ export class FreeKickRun implements Mode {
       keeper: { shirt: opp.keeperKit, shorts: '#1b1f3b', trim: '#ffffff' },
     };
     skinBall(BallCatalog.get(save.equipped));
-    sfx.crowd(0.6);
+    sfx.crowd(0.7);
     // Development only: ?goals=N starts a run further in, for screenshots and testing.
     if (import.meta.env.DEV) {
       const g = Number(new URLSearchParams(location.search).get('goals')) || 0;
@@ -50,6 +50,8 @@ export class FreeKickRun implements Mode {
     const setup = Difficulty.toSetup(plan, this.rng);
     this.scene = new FreeKickScene(setup, this.kits, (r) => this.done(r), canvas);
     this.drawHud();
+    // Every third goal in a row, the crowd claps the next one in.
+    if (this.run.streak > 0 && this.run.streak % 3 === 0) sfx.clap();
     if (!save.tutorialDone) hint('Swipe up from the ball to shoot. Bend the swipe to curl it. Swipe faster for power.');
     else if (setup.wind.x !== 0) hint(`Wind ${setup.wind.x > 0 ? '→' : '←'} ${Math.abs(setup.wind.x).toFixed(1)} m/s`);
     else hint('');
@@ -109,7 +111,7 @@ export class FreeKickRun implements Mode {
     const day = DailyChallenge.today();
     const rewards = Progression.apply(save, this.run, DailyChallenge.forDay(day), day);
     persist();
-    sfx.whistle(true);
+    sfx.whistle('end');
     sfx.crowd(0.25);
     setMode(new Backdrop());
     show(results(this.run, rewards, () => setMode(new FreeKickRun(this.onExit)), this.onExit));
