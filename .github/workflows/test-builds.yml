@@ -30,8 +30,15 @@ jobs:
       - run: npm run build && npx cap sync ios
         env:
           TEST_ADS: 1
+      # The ad kit is made with Xcode 26 and doesn't link with an older one, which some Macs here still have as their default.
+      - name: Use Xcode 26 or newer
+        run: |
+          newest=$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcodebuild -version | tee /dev/stderr | awk 'NR == 1 { exit !($2 >= 26) }'
       # The ad kit comes from GitHub, which sometimes turns a busy shared Mac away for a while (429).
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: kit
         with:
           path: ios/packages
           key: ios-packages-${{ hashFiles('plugins/levelplay/Package.swift', 'ios/App/CapApp-SPM/Package.swift') }}
@@ -49,12 +56,18 @@ jobs:
             [ "$wait" = 0 ] || sleep "$wait"
           done
           exit 1
+      # Kept even when the build after it fails.
+      - uses: actions/cache/save@v4
+        if: steps.kit.outputs.cache-hit != 'true'
+        with:
+          path: ios/packages
+          key: ${{ steps.kit.outputs.cache-primary-key }}
       - name: Build for iPhone (unsigned)
         working-directory: ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -sdk iphoneos -configuration Release \
             -derivedDataPath "$RUNNER_TEMP/dd" -clonedSourcePackagesDirPath ../packages CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -40; tail -25 "$RUNNER_TEMP/build.log"; exit 1; }
+            build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:|Undefined symbols|referenced from|^  +\"" "$RUNNER_TEMP/build.log" | sort -u | head -60; tail -25 "$RUNNER_TEMP/build.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/build.log"
       - name: Package the IPA
         run: |

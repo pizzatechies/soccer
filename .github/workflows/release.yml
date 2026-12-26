@@ -107,8 +107,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build && npx cap sync ios
+      # The ad kit is made with Xcode 26 and doesn't link with an older one, which some Macs here still have as their default.
+      - name: Use Xcode 26 or newer
+        run: |
+          newest=$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcodebuild -version | tee /dev/stderr | awk 'NR == 1 { exit !($2 >= 26) }'
       # The ad kit comes from GitHub, which sometimes turns a busy shared Mac away for a while (429).
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: kit
         with:
           path: ios/packages
           key: ios-packages-${{ hashFiles('plugins/levelplay/Package.swift', 'ios/App/CapApp-SPM/Package.swift') }}
@@ -126,6 +133,12 @@ jobs:
             [ "$wait" = 0 ] || sleep "$wait"
           done
           exit 1
+      # Kept even when the build after it fails.
+      - uses: actions/cache/save@v4
+        if: steps.kit.outputs.cache-hit != 'true'
+        with:
+          path: ios/packages
+          key: ${{ steps.kit.outputs.cache-primary-key }}
       # An App Store IPA needs Apple signing (see docs/publishing.md); this checks the project builds.
       - name: Build for the simulator
         working-directory: ios/App

@@ -85,7 +85,7 @@ GitHub Pages: in **Settings → Pages**, set **Source** to **GitHub Actions** on
 
 ## App Store (iPhone IPA)
 
-An IPA must be built and signed on a Mac with Xcode and a paid Apple Developer account.
+An IPA must be built and signed on a Mac with Xcode 26 or newer (the ad kit needs it) and a paid Apple Developer account.
 
 ```bash
 npm install && npm run build && npx cap sync ios
