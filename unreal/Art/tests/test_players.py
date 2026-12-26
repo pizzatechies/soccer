@@ -23,6 +23,26 @@ def contrast(a, b):
 def players():
     with open(os.path.join(ART, 'Export', 'players.json'), encoding='utf8') as f: return json.load(f)['faces']
 
+def teeth(name):
+    """Each tooth, or row of teeth in the lighter heads: (points, triangles, how far Talk_Open moves the points). The gums are left out."""
+    g = Glb(name)
+    for m in g.j['meshes']:
+        for q in m['primitives']:
+            if g.j['materials'][q['material']]['name'] != 'M_Teeth': continue
+            flip = lambda a: a.astype(float)[:, [0, 2, 1]] * 100
+            p, tri = flip(g.read(q['attributes']['POSITION'])), g.read(q['indices']).reshape(-1, 3).astype(int)
+            move = flip(g.read(q['targets'][m['extras']['targetNames'].index('Talk_Open')]['POSITION']))
+            _, first, same = np.unique(p.round(3), axis=0, return_index=True, return_inverse=True); same = same.ravel(); tri = same[tri]; p, move = p[first], move[first]
+            group = np.arange(len(p))
+            while True:                                                     # points joined by triangles belong together
+                new = group.copy(); low = group[tri].min(1)
+                for i in range(3): np.minimum.at(new, tri[:, i], low)
+                if (new == group).all(): break
+                group = new
+            for k in np.unique(group):
+                on = np.flatnonzero(group == k); t = np.searchsorted(on, tri[group[tri[:, 0]] == k])
+                if len(t) and np.ptp(p[on, 0]) < 1.4 or '_LOD1' in name: yield p[on], t, move[on]
+
 class Players(unittest.TestCase):
     def test_skeleton_has_the_mannequins_bones(self):
         for n in BODIES + HEADS:
@@ -124,6 +144,72 @@ class Players(unittest.TestCase):
             for l in LODS[:2]:
                 names = {t for m in Glb(f'SK_Head_{k}{l}').j['meshes'] for t in m.get('extras', {}).get('targetNames', [])}
                 self.assertEqual(names, {'Talk_Open', 'Talk_Smile', 'Blink', 'Brow_Up'}, k + l)
+
+    def test_teeth_stay_hard_when_the_mouth_opens(self):
+        """The upper row belongs to the skull, the lower row turns with the jaw, and no tooth stretches."""
+        for k in FACES:
+            for l in LODS[:2]:
+                up = down = 0
+                for p, tri, move in teeth(f'SK_Head_{k}{l}'):
+                    a, b, c = p[tri].transpose(1, 0, 2); q = p + move; d, e, g = q[tri].transpose(1, 0, 2)
+                    stretch = max(abs(np.linalg.norm(x - y, axis=1) - np.linalg.norm(z - w, axis=1)).max() for x, y, z, w in ((a, b, d, e), (b, c, e, g), (c, a, g, d)))
+                    self.assertLess(stretch, .03, k + l)
+                    if move[:, 2].mean() < -.4: down += 1
+                    else: up += 1; self.assertLess(abs(move).max(), .03, k + l)
+                self.assertEqual(up, down, k + l); self.assertGreater(up, 0, k + l)
+
+    def test_a_shout_shows_the_upper_teeth(self):
+        """Straight on, 2.5 to 6.5 mm of the upper front teeth show below the lip when the mouth is wide open."""
+        for k in FACES:
+            g = Glb(f'SK_Head_{k}'); m = g.j['meshes'][0]; q = next(q for q in m['primitives'] if g.j['materials'][q['material']]['name'] == 'M_Head'); flip = lambda a: a.astype(float)[:, [0, 2, 1]] * 100
+            p, tri = flip(g.read(q['attributes']['POSITION'])), g.read(q['indices']).reshape(-1, 3).astype(int)
+            shut, p = p, p + flip(g.read(q['targets'][m['extras']['targetNames'].index('Talk_Open')]['POSITION']))
+            up = min((t for t in teeth(f'SK_Head_{k}') if t[2][:, 2].mean() > -.4), key=lambda t: abs(t[0][:, 0].mean()))[0]; tip = up[up[:, 2].argmin()]
+            face = p[tri]; a, b, c = face[:, 0], face[:, 1], face[:, 2]; side = lambda u, v, z: (v[:, 0] - u[:, 0]) * (z - u[:, 2]) - (v[:, 2] - u[:, 2]) * (tip[0] - u[:, 0])
+            def hidden(z):
+                """Is there skin in front of the tooth at this height?"""
+                s = np.stack([side(a, b, z), side(b, c, z), side(c, a, z)]); on = ((s >= 0).all(0) | (s <= 0).all(0))
+                return bool((face[on][..., 1].max(1) > tip[1] + .05).any()) if on.any() else False
+            shows = next((z for z in np.arange(0, .8, .02) if hidden(tip[2] + z)), .8)
+            self.assertTrue(.25 <= shows <= .65, (k, round(shows * 10, 1), 'mm'))
+
+    def test_the_mouth_does_not_show_through_the_cheeks(self):
+        """Seen from the front, shut or wide open, the lining beside the lips has skin in front of it."""
+        for k in FACES:
+            for l in LODS[:2]:
+                g = Glb(f'SK_Head_{k}{l}'); m = g.j['meshes'][0]; q = next(q for q in m['primitives'] if g.j['materials'][q['material']]['name'] == 'M_Head'); flip = lambda a: a.astype(float)[:, [0, 2, 1]] * 100
+                rest, tri, uv = flip(g.read(q['attributes']['POSITION'])), g.read(q['indices']).reshape(-1, 3).astype(int), g.read(q['attributes']['TEXCOORD_0'])
+                move = flip(g.read(q['targets'][m['extras']['targetNames'].index('Talk_Open')]['POSITION'])); inside = (uv[tri][:, :, 0] > .95).all(1) & (uv[tri][:, :, 1] > .95).all(1)
+                for p in (rest, rest + move):
+                    skin, bag = p[tri[~inside]], p[tri[inside]].mean(1); skin = skin[(skin[..., 1].max(1) > 8)]; a, b, c = skin.transpose(1, 0, 2); worst = -99
+                    for x, y, z in bag[(abs(bag[:, 0]) > 2.4) & (bag[:, 1] > bag[:, 1].max() - 4)]:
+                        side = lambda u, v: (v[:, 0] - u[:, 0]) * (z - u[:, 2]) - (v[:, 2] - u[:, 2]) * (x - u[:, 0])
+                        s = np.stack([side(a, b), side(b, c), side(c, a)]); on = (s >= 0).all(0) | (s <= 0).all(0); worst = max(worst, y - (skin[on][..., 1].mean(1).max() if on.any() else -99))
+                    self.assertTrue(-99 < worst < 0, (k + l, worst))
+
+    def test_the_mouth_is_dark_red_inside(self):
+        """The lining takes its colour from one spot of the skin's picture. It must not be the skin's own colour, or a phone shows skin in there."""
+        for k in FACES:
+            for l in LODS[:2]:
+                g = Glb(f'SK_Head_{k}{l}'); q = next(a for m, _, _, a in g.parts() if m == 'M_Head'); tri = next(t for m, _, t, _ in g.parts() if m == 'M_Head'); uv = q('TEXCOORD_0')[tri]
+                spot = uv[(np.ptp(uv, axis=1).max(1) < 1e-4) & (uv[:, 0, 1] > .9)][:, 0]; self.assertGreater(len(spot), 20, k + l)
+                a = tex(f'T_Head_{k}_BC'); c = a[int(spot[0, 1] * a.shape[0]), int(spot[0, 0] * a.shape[1]), :3]
+                self.assertTrue(.12 < c[0] < .4 and max(c[1:]) < .5 * c[0], (k, c.round(2)))
+
+    def test_front_teeth_are_not_spikes(self):
+        """An incisor is nearly as wide at its biting edge as anywhere else."""
+        for k in FACES:
+            rows = [], []
+            for q in teeth(f'SK_Head_{k}'): rows[int(q[2][:, 2].mean() < -.4)].append(q)
+            front = [q for row in rows for q in sorted(row, key=lambda q: abs(q[0][:, 0].mean()))[:4]]
+            self.assertEqual(len(front), 8, k)
+            for p, tri, move in front:
+                low, high = p[:, 2].min(), p[:, 2].max(); at = high - .15 * (high - low) if move[:, 2].mean() < -.4 else low + .15 * (high - low)
+                x = []
+                for i, j in ((0, 1), (1, 2), (2, 0)):
+                    a, b = p[tri[:, i]], p[tri[:, j]]; cut = (a[:, 2] - at) * (b[:, 2] - at) < 0
+                    x += list((a[cut] + (b[cut] - a[cut]) * ((at - a[cut, 2]) / (b[cut, 2] - a[cut, 2]))[:, None])[:, 0])
+                self.assertGreater(np.ptp(x), .55 * np.ptp(p[:, 0]), k)
 
     def test_skin_pictures_carry_no_label(self):
         """The photo pack prints its web address in a corner of every sheet."""

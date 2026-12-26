@@ -5,7 +5,7 @@ The game rules are done and tested. Everything from here needs the Unreal Editor
 ## For you
 
 1. **Install Git with Git LFS.** [GitHub Desktop](https://desktop.github.com) includes both and is the easiest way.
-2. **Download the project.** In GitHub Desktop: File → Clone repository → `pizzatechies/soccer`. It takes about 200 MB.
+2. **Download the project.** In GitHub Desktop: File → Clone repository → `pizzatechies/soccer`. It takes about 300 MB.
 3. **Check that Unreal has the Claude connection.** Open Unreal, then Edit → Plugins, and search for "Model Context Protocol".
    If it isn't there, note your version number from the Epic Games Launcher and tell Claude: the engine needs an update first.
 4. **Get the phone tools.** In the Epic Games Launcher, open your engine version's Options and tick Android. Claude will help with Android Studio.
@@ -29,6 +29,11 @@ clang: the 113 tests of the web version, 9 golden-file checks against its saved 
 Not checked yet: Unreal's build tool, the whole of it in Microsoft's compiler, and real phones. The golden files are read on
 the PC only; the `phone` build in `../tools/check.sh` stands in for the phones' compiler and maths.
 
+**Done: the look.** `Art/` has every model and texture: pitch, goal, ball, stadium, crowd, players in all 16 kits and eight faces.
+`Art/README.md` has the import steps and a recipe for each material, `Art/manifest.json` every file and its place, and
+`docs/preview-play.jpg` and `docs/preview-kick.jpg` show how it should come out. 59 tests check sizes, places and budgets.
+Not checked yet: the import into Unreal, the materials there, and the frame rate on a phone. Import `SM_AxisCheck` first.
+
 **M0, in this order:**
 
 1. Create the C++ project `SwerveFC` in this folder: `SwerveFC.uproject`, `Config/`, and `Source/` with a `SwerveFC` game module.
@@ -47,7 +52,8 @@ the PC only; the `phone` build in `../tools/check.sh` stands in for the phones' 
    `Swerve::AllTests()` with a fresh `TestContext`, and reports its `Failures`.
 6. Put an empty level on a phone in landscape at 60 fps. That is M0 done.
 
-**Then M2, free kicks.** Write its plan first, and do the same for each milestone after it.
+**Then M2, free kicks.** Write its plan first, and do the same for each milestone after it. Use the real pitch, goal, ball and
+players from `Art/` from the start, with plain materials; the recipes come in M3.
 
 **Rules that keep the two versions in step**
 

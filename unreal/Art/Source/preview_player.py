@@ -22,12 +22,13 @@ def blend(n, parts):
 def skin(b, scale=.0032, weight=1):
     b.inputs['Subsurface Weight'].default_value = weight; b.inputs['Subsurface Radius'].default_value = (1, .38, .22); b.inputs['Subsurface Scale'].default_value = scale
 
-def face_materials(f):
-    k, hair = f['name'], hexlin(f['hairColour']); out = {}
+def face_materials(f, far=False):
+    """far: no light under the skin, as on the phone for players a few metres off."""
+    k, hair = f['name'] + ('_far' if far else ''), hexlin(f['hairColour']); out = {}; under = 0 if far else 1
     n = Nodes('M_Head_' + k); t = n.tex(f['head'], n.uv())
-    skin(n.surface(t.outputs[0], rough=t.outputs[1], normal=blend(n, [n.normal('T_Head_N', n.uv()), n.normal('T_Pores_N', n.uv(scale=(14, 28)), .35)]), spec=.45)); out['M_Head'] = n.m
+    skin(n.surface(t.outputs[0], rough=t.outputs[1], normal=blend(n, [n.normal('T_Head_N', n.uv()), n.normal('T_Pores_N', n.uv(scale=(14, 28)), .35)]), spec=.45), weight=under); out['M_Head'] = n.m
     n = Nodes('M_Body_' + k); t = n.tex('T_Body_BC', n.uv()); tone = tuple(2 * c for c in hexlin(f['skin']))
-    skin(n.surface(n.mix(1.0, t.outputs[0], tone, 'MULTIPLY'), rough=.52, normal=blend(n, [n.normal('T_Body_N', n.uv(), .8), n.normal('T_Pores_N', n.uv(scale=(40, 40)), .25)]), spec=.42), .0014, .6); out['M_Body'] = n.m
+    skin(n.surface(n.mix(1.0, t.outputs[0], tone, 'MULTIPLY'), rough=.52, normal=blend(n, [n.normal('T_Body_N', n.uv(), .8), n.normal('T_Pores_N', n.uv(scale=(40, 40)), .25)]), spec=.42), .0014, .6 * under); out['M_Body'] = n.m
     n = Nodes('M_Eye_' + k); n.surface(n.scale(n.tex(f['eyes'], n.uv()).outputs[0], 1.1), rough=.12, spec=.5); out['M_Eye'] = n.m
     n = Nodes('M_Cornea'); mx = n.t.nodes.new('ShaderNodeMixShader'); n.t.links.new(n.node('ShaderNodeFresnel', IOR=1.36).outputs[0], mx.inputs[0])
     n.t.links.new(n.t.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); n.t.links.new(n.node('ShaderNodeBsdfGlossy', Roughness=.03).outputs[0], mx.inputs[2]); n.t.links.new(mx.outputs[0], n.out.inputs[0]); out['M_Cornea'] = n.m
@@ -110,18 +111,22 @@ POSES = {
                             thigh_l=(.05, -.05, -1), calf_l=(.03, .09, -1), thigh_r=(-.05, -.05, -1), calf_r=(-.03, .09, -1)), turns={'spine_02': ((1, 0, 0), 5), 'head': ((1, 0, 0), -4)}, hips=(0, 0, 0)),
     'dive': dict(aims=dict(clavicle_l=(.8, 0, .6), upperarm_l=(.35, -.12, 1), lowerarm_l=(.05, -.10, 1), hand_l=(-.05, -.12, 1), upperarm_r=(-.80, -.35, .55), lowerarm_r=(-.25, -.45, .9), hand_r=(0, -.4, .9),
                            thigh_l=(.30, -.25, -1), calf_l=(.20, .30, -1), foot_l=(.1, -.5, -1), thigh_r=(-.35, -.55, -.8), calf_r=(-.30, .55, -.9), foot_r=(-.1, -.3, -1)), turns={'spine_02': ((0, 1, 0), 10), 'head': ((0, 1, 0), 6)}, hips=(0, 0, 0)),
+    'ready': dict(aims=dict(upperarm_l=(.75, -.35, -.8), lowerarm_l=(.35, -.9, -.25), upperarm_r=(-.75, -.35, -.8), lowerarm_r=(-.35, -.9, -.25), thigh_l=(.42, -.42, -1), calf_l=(.12, .40, -1), thigh_r=(-.42, -.42, -1), calf_r=(-.12, .40, -1)),
+                  turns={'spine_01': ((1, 0, 0), 16), 'head': ((1, 0, 0), -12)}, hips=(0, 0, 0)),
     'run': dict(aims=dict(upperarm_l=(.30, .65, -.8), lowerarm_l=(.10, -.85, -.35), upperarm_r=(-.30, -.55, -.8), lowerarm_r=(.05, -.90, .30), thigh_l=(.06, -.62, -.8), calf_l=(.02, .30, -1), thigh_r=(-.06, .38, -1), calf_r=(-.03, .95, -.45), foot_r=(0, .3, -1)),
                 turns={'spine_01': ((1, 0, 0), 8)}, hips=(0, 0, 0)),
 }
 LOOKS = {}
-def person(face, club, number, at=(0, 0, 0), yaw=0.0, pose='stand', keeper=False, boots=('#F4F6F0', '#FFC933'), lod='', ground=True, tilt=0.0):
-    """yaw in degrees: 0 faces the camera's side (-y in Blender)."""
-    f = PEOPLE[face]; mats = {k: m for k, m in LOOKS.setdefault(face, face_materials(f)).items()}
+def person(face, club, number, at=(0, 0, 0), yaw=0.0, pose='stand', keeper=False, boots=('#F4F6F0', '#FFC933'), lod='', ground=True, tilt=0.0, face_shape=None):
+    """yaw in degrees: 0 faces the camera's side (-y in Blender). face_shape: how far each morph goes, such as {'Talk_Open': .8}."""
+    f = PEOPLE[face]; mats = {k: m for k, m in LOOKS.setdefault((face, bool(lod)), face_materials(f, bool(lod))).items()}
     mats['M_Kit'] = kit_material(next(c for c in KITS if c['id'] == club), number, keeper, boots)
     low = None
     for name in ('SK_Keeper' if keeper else 'SK_Player', f['mesh']):
         rig, parts = fetch(name + lod); bend(rig, **POSES[pose])
         for o in parts:
+            for k, v in (face_shape or {}).items():
+                if o.data.shape_keys and k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value = v
             for i, m in enumerate(list(o.data.materials)): o.data.materials[i] = mats[next(k for k in sorted(mats, key=len, reverse=True) if m.name.startswith(k))]
         if low is None and ground:                                                    # stand on the lowest stud
             bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get(); low = min((o.matrix_world @ v.co).z for o in parts for v in o.evaluated_get(g).data.vertices)
@@ -147,17 +152,33 @@ def trail(points, width=.030):
     for i, (p, q) in enumerate(zip(points, sp.points)): q.co = (*ue(*p), 1); q.radius = .15 + .85 * i / (len(points) - 1)
     o = bpy.data.objects.new('trail', c); scene.collection.objects.link(o); n = Nodes('trail'); n.glow(hexlin('#FFC933'), 5.0); c.materials.append(n.m); o.visible_shadow = o.visible_diffuse = False
 
+def players_out(lod='_LOD1'):
+    """Everyone but the kicker: the wall, a team-mate, a marker and the keeper at full stretch."""
+    for i, (f, k) in enumerate((('01', 5), ('02', 4), ('04', 6))): person(f, 'RED', k, ue(-14.6, -3.55 + i * .62, 0), -90 - 10, 'guard', boots=('#F4F6F0', '#E8483B'), lod=lod)
+    person('08', 'HBC', 8, ue(-12.5, -12.6, 0), 60, 'run', lod='_LOD1'); person('06', 'RED', 3, ue(-11.8, -11.1, 0), -80, 'stand', lod='_LOD1')
 def shot_kick():
     """The concept's scene: low behind the kicker, wall, dive, ball on its way to the top corner."""
-    person('07', 'HBC', 10, ue(-24.1, -5.95, 0), 90 - 4, 'strike')
-    for i, (f, k) in enumerate((('01', 5), ('02', 4), ('04', 6))): person(f, 'RED', k, ue(-14.6, -3.55 + i * .62, 0), -90 - 10, 'guard', boots=('#F4F6F0', '#E8483B'), lod='_LOD1')
-    person('08', 'HBC', 8, ue(-12.5, -12.6, 0), 60, 'run', lod='_LOD1'); person('06', 'RED', 3, ue(-11.8, -11.1, 0), -80, 'stand', lod='_LOD1')
+    person('07', 'HBC', 10, ue(-24.1, -5.95, 0), 90 - 4, 'strike'); players_out()
     person('05', 'RED', 1, ue(-.8, 1.35, 1.05), -90, 'dive', keeper=True, lod='_LOD1', ground=False, tilt=62)
     t = np.linspace(0, 1, 40); a, b, c = np.array((-23.2, -5.0, .12)), np.array((-10, -2.6, 4.3)), np.array((-.5, 3.05, 2.25))
     path = [(1 - k) ** 2 * a + 2 * k * (1 - k) * b + k * k * c for k in t]; trail(path[1:]); place('SM_Ball', tuple(c)).rotation_euler = (.5, .8, .2)
     ground(); goals(); stadium(); crowd(); lights((.95, .55, .16, .10, .50, .70, .10, .06), .022)
     near_grass(-27, -20, -10, 1, 0); near_grass(-20, -11, -14, 6, 1)
     c = camera((-26.9, -5.0, .50), (0, -4.3, 5.6), 64); c.dof.use_dof = True; c.dof.focus_distance = 3.0; c.dof.aperture_fstop = 5.6
+def shot_play():
+    """What the player sees while aiming: the framing of FreeKickScene.frame() in the web game, 6 m behind the ball and 2.5 m up."""
+    ball = np.array((-22.0, -4.0, .115)); away = ball[:2] / np.linalg.norm(ball[:2]); wall = ball[:2] - away * 9.15; side = np.array((-away[1], away[0]))
+    place('SM_Ball', tuple(ball)).rotation_euler = (.4, .9, .3)
+    person('07', 'HBC', 10, ue(*(ball[:2] + away * 1.7 - side * -1.25), 0), 90 + 12, 'stand')
+    yaw = -90 + math.degrees(math.atan2(-away[1], -away[0])) * -1
+    for i, (f, k) in enumerate((('01', 5), ('02', 4), ('04', 6), ('03', 8))): person(f, 'RED', k, ue(*(wall + side * (i - 1.5) * .55), 0), yaw, 'guard', boots=('#F4F6F0', '#E8483B'), lod='_LOD1')
+    person('05', 'RED', 1, ue(-.35, .3, 0), -90, 'ready', keeper=True, lod='_LOD1')
+    ground(); goals(); stadium(); crowd(); lights((.95, .55, .16, .10, .50, .70, .10, .06), .022)
+    near_grass(-27, -17, -10, 1, 0); near_grass(-17, -8, -10, 7, 1)
+    at = ball[:2] + away * 6; D = np.linalg.norm(at); low, top = math.atan2(ball[2] - 2.5, 6), math.atan2(2.44 + .5 - 2.5, D); span = top - low
+    fov = min(max(span * 1.32, 2 * math.atan((3.66 + 2.5) / D * H / W), math.radians(20)), math.radians(75)); tilt = (top + low) / 2 + span * .02
+    d = np.array((0, ball[1] * .3)) - at; d /= np.linalg.norm(d)
+    camera((*at, 2.5), (*(at + d * 10), 2.5 + math.tan(tilt) * 10), math.degrees(2 * math.atan(math.tan(fov / 2) * W / H)))
 def shot_clubs():
     """All sixteen clubs' kits, eight to a row, every face in turn."""
     for i, c in enumerate(KITS):
@@ -170,6 +191,11 @@ def shot_faces():
     for i, k in enumerate(sorted(PEOPLE)):
         c, r_ = i % 4, i // 4; person(k, 'HBC' if r_ else 'KGM', i + 2, ((c - 1.5) * .54 + (.13 if r_ else -.13), -.75 * r_, -.30 * r_), (14, 6, -6, -14)[c], ground=False)
     studio((0, 0, 1.55), 1.0); eye((0, -5.4, 1.50), (0, 0, 1.44), 29)
+def shot_talk():
+    """The faces speaking, as the players' voices will move them."""
+    for i, (k, club, number, keeper, shape) in enumerate((('08', 'HBC', 8, False, dict(Talk_Open=.75, Brow_Up=.5)), ('05', 'HBC', 1, True, dict(Talk_Open=1, Brow_Up=.2)), ('07', 'HBC', 10, False, dict(Talk_Open=.45, Talk_Smile=1, Brow_Up=.6)))):
+        person(k, club, number, ((i - 1) * .62, 0, 0), (16, 4, -12)[i], keeper=keeper, ground=False, face_shape=shape)
+    studio((0, 0, 1.6), 1.3, (.05, .07, .13)); eye((0, -3.6, 1.60), (0, 0, 1.56), 29)
 SHOTS.update({k[5:]: v for k, v in list(globals().items()) if k.startswith('shot_')})
 if __name__ == '__main__':
     scene.cycles.transparent_max_bounces = 48

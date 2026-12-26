@@ -29,6 +29,9 @@ class Glb:
             raw = np.frombuffer(self.b, 'u1', step * (a['count'] - 1) + t.itemsize * w, at)
             idx = np.arange(a['count'])[:, None] * step + np.arange(t.itemsize * w)[None]
             out = raw[idx].copy().view(t).reshape(a['count'], w)
+        if 'sparse' in a:                                                   # only the values that differ, as for a face's small moves
+            q = a['sparse']; views = self.j['bufferViews']; at = lambda k: views[q[k]['bufferView']].get('byteOffset', 0) + q[k].get('byteOffset', 0)
+            i = np.frombuffer(self.b, TYPES[q['indices']['componentType']], q['count'], at('indices')); out[i] = np.frombuffer(self.b, t, q['count'] * w, at('values')).reshape(-1, w)
         if a.get('normalized'): out = out.astype(float) / np.iinfo(t).max
         return out
 

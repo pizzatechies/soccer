@@ -82,6 +82,17 @@ def thin(l, tris):
     if l.get('normals') is not None: r['normals'] = pick(l['normals'])
     return r
 
+def mouth(l, t):
+    """The teeth of a close-up head, thinned one by one so that each keeps its shape, and the gums."""
+    out = []
+    for k in np.unique(t.tooth):
+        on = t.tooth[l['f'][:, 0]] == k; used, f = np.unique(l['f'][on], return_inverse=True)
+        q = dict(l, v=l['v'][used], f=f.reshape(-1, 4), uv=l['uv'][on], w=l['w'][used], morphs={n: d[used] for n, d in l['morphs'].items()})
+        q = thin(q, 620 if k == 0 else 56 if abs(q['v'][:, 0].mean()) < .017 else 26)
+        if k: q['morphs'] = {'Talk_Open': t.jaw(q['v']) * (k in t.low)}                       # exactly rigid, also after thinning
+        out.append(q)
+    return out
+
 def body(keeper, bones):
     p = P.Player(keeper); d = cloth.dress(p); name = 'SK_Keeper' if keeper else 'SK_Player'
     limbs = next(q for q in p.parts if q.name == 'M_Body')
@@ -110,12 +121,15 @@ def head(face, bones):
         r['col'] = np.repeat(l.random[:, None], 3, 1) if hasattr(l, 'random') else np.ones(3)
         return r
     full = {l.name: layer(l) for l in h.layers}
-    want = [dict(M_Teeth=900, M_Eye=1100, M_Cornea=700), dict(M_Head=3000, M_Eye=260, M_Cornea=160, M_Teeth=160, M_Lash=200, M_Brow=100), dict(M_Head=680, M_Eye=60, M_Brow=48), dict(M_Head=300, M_Eye=20)]
+    t = next(l for l in h.layers if l.name == 'M_Teeth'); rows = layer(t.rows)
+    want = [dict(M_Eye=1100, M_Cornea=700), dict(M_Head=3000, M_Eye=260, M_Cornea=160, M_Lash=200, M_Brow=100), dict(M_Head=680, M_Eye=60, M_Brow=48), dict(M_Head=300, M_Eye=20)]
     for lod in range(4):
         ls = []
         for n, l in full.items():
             if n == 'M_Hair':
                 if lod < 3: ls.append(layer(h.hair((1, 2, 7)[lod])))
+            elif n == 'M_Teeth':
+                if lod < 2: ls += mouth(l, t) if lod == 0 else [rows]
             elif lod == 0 or n in want[lod]: ls.append(thin(l, want[lod].get(n, 10 ** 9)))
         if lod > 1:
             for l in ls: l['morphs'] = {}

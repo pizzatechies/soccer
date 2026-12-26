@@ -121,7 +121,8 @@ def head(f, m):
     shine = smooth(26, 8, m.a) * smooth(m.mouth + .012, m.mouth + .030, m.z)
     rough = 0.56 - 0.13 * shine - 0.16 * m.lips + 0.10 * m.beard(rng) * s + 0.14 * w + (fractal(H, W, 60, rng, 3, wrap=False) - .5) * 0.10
     c[~m.used] = c[m.used & (m.a > 90) & (m.z < -.1)].mean(0)            # the sheet's margins, and the pack's label
-    save(f'T_Head_{f["name"]}_BC', np.dstack([srgb(np.clip(c, 0, 1)), np.clip(rough, 0.2, 0.9)]))
+    out = np.dstack([srgb(np.clip(c, 0, 1)), np.clip(rough, 0.2, 0.9)]); out[1960:, 964:] = (.24, .07, .065, .45)     # head_mesh.MOUTH_SPOT: the inside of the mouth
+    save(f'T_Head_{f["name"]}_BC', out)
 
 def relief(m):
     """Pores, creases and lip lines: from the photos' own fine shading, with pores drawn where photos are too soft."""

@@ -1,0 +1,1157 @@
+{
+ "about": "Written by Source/manifest.py. Centimetres and degrees in Unreal's frame: X toward goal 0, Y right, Z up.",
+ "meshes": [
+  {
+   "name": "SK_Head_01",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_01", "SK_Head_01_LOD1", "SK_Head_01_LOD2", "SK_Head_01_LOD3"],
+   "triangles": [20967, 7815, 1921, 318],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_02",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_02", "SK_Head_02_LOD1", "SK_Head_02_LOD2", "SK_Head_02_LOD3"],
+   "triangles": [18207, 6431, 1530, 318],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_03",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_03", "SK_Head_03_LOD1", "SK_Head_03_LOD2", "SK_Head_03_LOD3"],
+   "triangles": [18776, 6720, 1607, 320],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_04",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_04", "SK_Head_04_LOD1", "SK_Head_04_LOD2", "SK_Head_04_LOD3"],
+   "triangles": [19000, 6795, 1633, 320],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_05",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_05", "SK_Head_05_LOD1", "SK_Head_05_LOD2", "SK_Head_05_LOD3"],
+   "triangles": [20383, 7517, 1842, 320],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_06",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_06", "SK_Head_06_LOD1", "SK_Head_06_LOD2", "SK_Head_06_LOD3"],
+   "triangles": [13021, 3839, 786, 318],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_07",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_07", "SK_Head_07_LOD1", "SK_Head_07_LOD2", "SK_Head_07_LOD3"],
+   "triangles": [19231, 6941, 1675, 319],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Head_08",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Head_08", "SK_Head_08_LOD1", "SK_Head_08_LOD2", "SK_Head_08_LOD3"],
+   "triangles": [19411, 7005, 1690, 320],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Brow", "M_Cornea", "M_Eye", "M_Hair", "M_Head", "M_Lash", "M_Teeth"],
+   "place": [],
+   "note": "Follows the body with Leader Pose. Morphs: Talk_Open, Talk_Smile, Blink, Brow_Up (LOD0 and LOD1)."
+  },
+  {
+   "name": "SK_Keeper",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Keeper", "SK_Keeper_LOD1", "SK_Keeper_LOD2", "SK_Keeper_LOD3"],
+   "triangles": [23972, 8443, 2894, 842],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Body", "M_Kit"],
+   "place": [],
+   "note": "Long sleeves and gloves."
+  },
+  {
+   "name": "SK_Player",
+   "kind": "SkeletalMesh",
+   "files": ["SK_Player", "SK_Player_LOD1", "SK_Player_LOD2", "SK_Player_LOD3"],
+   "triangles": [25812, 8212, 2896, 846],
+   "screenSizes": [1.0, 0.3, 0.12, 0.045],
+   "materials": ["M_Body", "M_Kit"],
+   "place": [],
+   "note": "Skeleton for every body and head. Bone names are the mannequin's."
+  },
+  {
+   "name": "SM_AdBoards",
+   "kind": "StaticMesh",
+   "files": ["SM_AdBoards"],
+   "triangles": [516],
+   "screenSizes": [1.0],
+   "materials": ["M_AdBoard", "M_Steel", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_AxisCheck",
+   "kind": "StaticMesh",
+   "files": ["SM_AxisCheck"],
+   "triangles": [12],
+   "screenSizes": [1.0],
+   "materials": ["M_Goal_Steel"],
+   "place": [],
+   "note": "Only to check the import: 100 cm along X, 200 along Y, 300 up. Not part of the game."
+  },
+  {
+   "name": "SM_Ball",
+   "kind": "StaticMesh",
+   "files": ["SM_Ball", "SM_Ball_LOD1"],
+   "triangles": [1452, 300],
+   "screenSizes": [1.0, 0.06],
+   "materials": ["M_Ball"],
+   "place": [],
+   "note": "Placed by the rules every frame."
+  },
+  {
+   "name": "SM_Bowl_01",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_01"],
+   "triangles": [824],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_02",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_02"],
+   "triangles": [1528],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_03",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_03"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_04",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_04"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_05",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_05"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_06",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_06"],
+   "triangles": [1528],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_07",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_07"],
+   "triangles": [824],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_08",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_08"],
+   "triangles": [1528],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_09",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_09"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_10",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_10"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_11",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_11"],
+   "triangles": [418],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Bowl_12",
+   "kind": "StaticMesh",
+   "files": ["SM_Bowl_12"],
+   "triangles": [1528],
+   "screenSizes": [1.0],
+   "materials": ["M_Aisle", "M_Concourse", "M_LampWarm", "M_Stand", "M_Steel", "M_Trim", "M_Wall"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_01",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_01"],
+   "triangles": [5408],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_02",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_02"],
+   "triangles": [4384],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_03",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_03"],
+   "triangles": [2934],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_04",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_04"],
+   "triangles": [2918],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_05",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_05"],
+   "triangles": [2960],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_06",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_06"],
+   "triangles": [4380],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_07",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_07"],
+   "triangles": [5362],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_08",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_08"],
+   "triangles": [4382],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_09",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_09"],
+   "triangles": [2966],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_10",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_10"],
+   "triangles": [2964],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_11",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_11"],
+   "triangles": [2964],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Crowd_12",
+   "kind": "StaticMesh",
+   "files": ["SM_Crowd_12"],
+   "triangles": [4388],
+   "screenSizes": [1.0],
+   "materials": ["M_Crowd"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Flag",
+   "kind": "StaticMesh",
+   "files": ["SM_Flag"],
+   "triangles": [74],
+   "screenSizes": [1.0],
+   "materials": ["M_Flag", "M_FlagPole"],
+   "place": [],
+   "note": "Five to a section, on random places of the stands."
+  },
+  {
+   "name": "SM_FloodlightTower",
+   "kind": "StaticMesh",
+   "files": ["SM_FloodlightTower"],
+   "triangles": [1716],
+   "screenSizes": [1.0],
+   "materials": ["M_Lamp", "M_LampWarm", "M_Steel"],
+   "place": [
+    {
+     "at": [3200.0, 6400.0, 0],
+     "yaw": -130.4
+    },
+    {
+     "at": [3200.0, -6400.0, 0],
+     "yaw": 130.4
+    },
+    {
+     "at": [4700.0, 2500.0, 0],
+     "yaw": -159.1
+    },
+    {
+     "at": [4700.0, -2500.0, 0],
+     "yaw": 159.1
+    },
+    {
+     "at": [-13700.0, 6400.0, 0],
+     "yaw": -49.6
+    },
+    {
+     "at": [-13700.0, -6400.0, 0],
+     "yaw": 49.6
+    },
+    {
+     "at": [-15200.0, 2500.0, 0],
+     "yaw": -20.9
+    },
+    {
+     "at": [-15200.0, -2500.0, 0],
+     "yaw": 20.9
+    }
+   ]
+  },
+  {
+   "name": "SM_GoalFrame",
+   "kind": "StaticMesh",
+   "files": ["SM_GoalFrame"],
+   "triangles": [576],
+   "screenSizes": [1.0],
+   "materials": ["M_Goal_Steel", "M_Goal_White"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    },
+    {
+     "at": [-10500, 0, 0],
+     "yaw": 180
+    }
+   ]
+  },
+  {
+   "name": "SM_GoalNet",
+   "kind": "StaticMesh",
+   "files": ["SM_GoalNet"],
+   "triangles": [1400],
+   "screenSizes": [1.0],
+   "materials": ["M_Net"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    },
+    {
+     "at": [-10500, 0, 0],
+     "yaw": 180
+    }
+   ]
+  },
+  {
+   "name": "SM_GrassPatch",
+   "kind": "StaticMesh",
+   "files": ["SM_GrassPatch_LOD0", "SM_GrassPatch_LOD1", "SM_GrassPatch_LOD2"],
+   "triangles": [6900, 1100, 360],
+   "screenSizes": [1.0, 0.35, 0.12],
+   "materials": ["M_GrassBlade"],
+   "place": [],
+   "note": "A square metre of blades. Instances near the camera only, turned by 0, 90, 180 or 270 degrees."
+  },
+  {
+   "name": "SM_LightBeam",
+   "kind": "StaticMesh",
+   "files": ["SM_LightBeam"],
+   "triangles": [72],
+   "screenSizes": [1.0],
+   "materials": ["M_LightBeam"],
+   "place": [
+    {
+     "at": [3135.2, 6323.9, 3400.0],
+     "yaw": -130.4,
+     "pitch": -24
+    },
+    {
+     "at": [3135.2, -6323.9, 3400.0],
+     "yaw": 130.4,
+     "pitch": -24
+    },
+    {
+     "at": [4606.6, 2464.3, 3400.0],
+     "yaw": -159.1,
+     "pitch": -24
+    },
+    {
+     "at": [4606.6, -2464.3, 3400.0],
+     "yaw": 159.1,
+     "pitch": -24
+    },
+    {
+     "at": [-13635.2, 6323.9, 3400.0],
+     "yaw": -49.6,
+     "pitch": -24
+    },
+    {
+     "at": [-13635.2, -6323.9, 3400.0],
+     "yaw": 49.6,
+     "pitch": -24
+    },
+    {
+     "at": [-15106.6, 2464.3, 3400.0],
+     "yaw": -20.9,
+     "pitch": -24
+    },
+    {
+     "at": [-15106.6, -2464.3, 3400.0],
+     "yaw": 20.9,
+     "pitch": -24
+    }
+   ],
+   "note": "High preset only."
+  },
+  {
+   "name": "SM_Pitch",
+   "kind": "StaticMesh",
+   "files": ["SM_Pitch"],
+   "triangles": [768],
+   "screenSizes": [1.0],
+   "materials": ["M_Pitch"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_PitchLines",
+   "kind": "StaticMesh",
+   "files": ["SM_PitchLines"],
+   "triangles": [484],
+   "screenSizes": [1.0],
+   "materials": ["M_PitchLine"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "name": "SM_Sky",
+   "kind": "StaticMesh",
+   "files": ["SM_Sky"],
+   "triangles": [612],
+   "screenSizes": [1.0],
+   "materials": ["M_Sky"],
+   "place": [
+    {
+     "at": [0, 0, 0],
+     "yaw": 0
+    }
+   ],
+   "note": "No shadow, not lit."
+  }
+ ],
+ "textures": [
+  {
+   "name": "T_Aisle_BC",
+   "size": [256, 256],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Badges_BC",
+   "size": [1024, 1024],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_BallWear_M",
+   "size": [2048, 1024],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Ball_M",
+   "size": [2048, 1024],
+   "alpha": true,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Ball_N",
+   "size": [2048, 1024],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Boards_BC",
+   "size": [2048, 1024],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Body_BC",
+   "size": [1024, 1024],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Body_N",
+   "size": [1024, 1024],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_BrowLash_M",
+   "size": [512, 512],
+   "alpha": true,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Concourse_BC",
+   "size": [1024, 256],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Concourse_M",
+   "size": [1024, 256],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Crowd_BC",
+   "size": [2048, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Crowd_M",
+   "size": [2048, 2048],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Eye_blue_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Eye_brown_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Eye_brownlight_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Eye_green_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Flag_M",
+   "size": [256, 256],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Glow_M",
+   "size": [256, 256],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Grass_BC",
+   "size": [2048, 2048],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Grass_M",
+   "size": [2048, 2048],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Grass_N",
+   "size": [2048, 2048],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Hair_M",
+   "size": [1024, 1024],
+   "alpha": true,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Head_01_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_02_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_03_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_04_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_05_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_06_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_07_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_08_BC",
+   "size": [1024, 2048],
+   "alpha": true,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Head_N",
+   "size": [1024, 2048],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Kit_M",
+   "size": [2048, 2048],
+   "alpha": true,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Kit_N",
+   "size": [2048, 2048],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Knit_N",
+   "size": [256, 256],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Line_M",
+   "size": [2048, 128],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Net_M",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_NightSky_BC",
+   "size": [2048, 1024],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Numbers_M",
+   "size": [1024, 512],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Pitch_M",
+   "size": [2048, 1024],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Pores_N",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Normalmap"
+  },
+  {
+   "name": "T_Print_M",
+   "size": [1024, 1024],
+   "alpha": false,
+   "sRGB": false,
+   "compression": "Masks"
+  },
+  {
+   "name": "T_Stand_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  },
+  {
+   "name": "T_Teeth_BC",
+   "size": [512, 512],
+   "alpha": false,
+   "sRGB": true,
+   "compression": "Default"
+  }
+ ],
+ "materials": [
+  {
+   "name": "M_Kit",
+   "blend": "Opaque",
+   "textures": ["T_Kit_M", "T_Kit_N", "T_Knit_N", "T_Numbers_M", "T_Print_M", "T_Badges_BC"],
+   "twoSided": true,
+   "data": "kits.json"
+  },
+  {
+   "name": "M_Head",
+   "blend": "Opaque",
+   "textures": ["T_Head_01_BC", "T_Head_02_BC", "T_Head_03_BC", "T_Head_04_BC", "T_Head_05_BC", "T_Head_06_BC", "T_Head_07_BC", "T_Head_08_BC", "T_Head_N", "T_Pores_N"],
+   "data": "players.json",
+   "shading": "Subsurface Profile"
+  },
+  {
+   "name": "M_Body",
+   "blend": "Opaque",
+   "textures": ["T_Body_BC", "T_Body_N", "T_Pores_N"],
+   "data": "players.json",
+   "shading": "Subsurface Profile"
+  },
+  {
+   "name": "M_Eye",
+   "blend": "Opaque",
+   "textures": ["T_Eye_blue_BC", "T_Eye_brown_BC", "T_Eye_brownlight_BC", "T_Eye_green_BC"],
+   "data": "players.json"
+  },
+  {
+   "name": "M_Cornea",
+   "blend": "Translucent",
+   "textures": []
+  },
+  {
+   "name": "M_Teeth",
+   "blend": "Opaque",
+   "textures": ["T_Teeth_BC"]
+  },
+  {
+   "name": "M_Lash",
+   "blend": "Masked",
+   "textures": ["T_BrowLash_M"],
+   "twoSided": true
+  },
+  {
+   "name": "M_Brow",
+   "blend": "Masked",
+   "textures": ["T_BrowLash_M"],
+   "twoSided": true,
+   "data": "players.json"
+  },
+  {
+   "name": "M_Hair",
+   "blend": "Masked",
+   "textures": ["T_Hair_M"],
+   "twoSided": true,
+   "data": "players.json"
+  },
+  {
+   "name": "M_Pitch",
+   "blend": "Opaque",
+   "textures": ["T_Grass_BC", "T_Grass_M", "T_Grass_N", "T_Pitch_M"]
+  },
+  {
+   "name": "M_PitchLine",
+   "blend": "Masked",
+   "textures": ["T_Line_M"]
+  },
+  {
+   "name": "M_GrassBlade",
+   "blend": "Opaque",
+   "textures": ["T_Pitch_M"],
+   "twoSided": true
+  },
+  {
+   "name": "M_Goal_White",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Goal_Steel",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Net",
+   "blend": "Masked",
+   "textures": ["T_Net_M"],
+   "twoSided": true
+  },
+  {
+   "name": "M_Ball",
+   "blend": "Opaque",
+   "textures": ["T_Ball_M", "T_BallWear_M", "T_Ball_N"],
+   "data": "../../src/core/balls.ts"
+  },
+  {
+   "name": "M_Stand",
+   "blend": "Opaque",
+   "textures": ["T_Stand_BC"]
+  },
+  {
+   "name": "M_Aisle",
+   "blend": "Opaque",
+   "textures": ["T_Aisle_BC"]
+  },
+  {
+   "name": "M_Concourse",
+   "blend": "Opaque",
+   "textures": ["T_Concourse_BC", "T_Concourse_M"]
+  },
+  {
+   "name": "M_AdBoard",
+   "blend": "Opaque",
+   "textures": ["T_Boards_BC"]
+  },
+  {
+   "name": "M_Crowd",
+   "blend": "Masked",
+   "textures": ["T_Crowd_BC", "T_Crowd_M"],
+   "shading": "Unlit",
+   "data": "kits.json"
+  },
+  {
+   "name": "M_Flag",
+   "blend": "Opaque",
+   "textures": ["T_Flag_M"],
+   "twoSided": true,
+   "data": "kits.json"
+  },
+  {
+   "name": "M_FlagPole",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Wall",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Trim",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Steel",
+   "blend": "Opaque",
+   "textures": []
+  },
+  {
+   "name": "M_Lamp",
+   "blend": "Opaque",
+   "textures": [],
+   "shading": "Unlit"
+  },
+  {
+   "name": "M_LampWarm",
+   "blend": "Opaque",
+   "textures": [],
+   "shading": "Unlit"
+  },
+  {
+   "name": "M_Sky",
+   "blend": "Opaque",
+   "textures": ["T_NightSky_BC"],
+   "shading": "Unlit"
+  },
+  {
+   "name": "M_LightBeam",
+   "blend": "Additive",
+   "textures": [],
+   "twoSided": true,
+   "shading": "Unlit"
+  }
+ ],
+ "spare": {
+  "T_Glow_M": "A sprite for effects: the halo of a lamp (R), the same with faint rays (G). For the floodlights on Medium and Low, and for camera flashes."
+ },
+ "data": ["kits.json", "players.json"]
+}
