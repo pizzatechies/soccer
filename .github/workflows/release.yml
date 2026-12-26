@@ -112,9 +112,14 @@ jobs:
           key: ios-packages-${{ hashFiles('plugins/levelplay/Package.swift', 'ios/App/CapApp-SPM/Package.swift') }}
       - name: Fetch the packages
         working-directory: ios/App
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          for wait in 30 60 120 240 0; do
-            xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -clonedSourcePackagesDirPath ../packages > "$RUNNER_TEMP/fetch.log" 2>&1 && exit 0
+          # Signed in with this run's own read token, GitHub allows more downloads. Every other try goes without it.
+          for wait in 10 30 60 120 240 0; do
+            if [ -f ~/.netrc ]; then rm ~/.netrc
+            else (umask 077; echo "machine raw.githubusercontent.com login x-access-token password $GITHUB_TOKEN" > ~/.netrc); fi
+            xcodebuild -resolvePackageDependencies -packageAuthorizationProvider netrc -project App.xcodeproj -scheme App -clonedSourcePackagesDirPath ../packages > "$RUNNER_TEMP/fetch.log" 2>&1 && { rm -f ~/.netrc; exit 0; }
             grep -E "error|failed" "$RUNNER_TEMP/fetch.log" | tail -5
             [ "$wait" = 0 ] || sleep "$wait"
           done
