@@ -66,7 +66,8 @@ the decisions taken on top of it and how the work is split between the cloud and
 
 | Question | Decision |
 |---|---|
-| Where the Unreal project lives | A new private repository, `pizzatechies/swervefc-unreal`, with Git LFS for `.uasset` and `.umap` files. The owner creates it from the form Claude offers. |
+| Where the Unreal project lives | The `unreal/` folder of this repository (the owner's choice, in place of a separate private repository), with Git LFS for `.uasset` and `.umap` files inside that folder only. |
+| Third-party assets | This repository is public, so assets we may ship but not redistribute (Epic's samples, Fab purchases) stay out of it: they live in `unreal/Content/ThirdParty/`, which git ignores, on the owner's PC. Making the repository private would lift this. |
 | App identity | Keep `com.pizzatechies.topcorner` and the existing upload key. First Unreal version code: 8 or higher. |
 | Engine version | The version on the owner's PC, if it has the Model Context Protocol plugin; stay on it until launch. |
 | Look | Stylised realism, per the art direction in `docs/unreal-rebuild.md`. |
@@ -76,7 +77,7 @@ the decisions taken on top of it and how the work is split between the cloud and
 
 ### In the cloud: the rules (M1)
 
-- **Code:** `Source/SwerveCore/` in the new repository. It is plain C++20 using only the standard
+- **Code:** `unreal/Source/SwerveCore/`. It is plain C++20 using only the standard
   library: no Unreal types, no exceptions, no RTTI, no shadowed names. It is a line-by-line port of
   `src/core/` (about 3,700 lines of TypeScript): vec, rng, pitch, ball, swipe, solver, shot, keeper,
   difficulty, run, progression, daily, balls, save (as data), `match/*` and `career/*`.
@@ -86,9 +87,9 @@ the decisions taken on top of it and how the work is split between the cloud and
 - **Tests that run in both places.** Tests are plain functions in a small registry, with no test
   library. A command-line runner runs them in the cloud; in Unreal one automation test runs the same
   list. Every test in `src/core/**/test/` is ported.
-- **Golden files.** `tools/golden.ts` goes in this repository and writes JSON fixtures from the
-  TypeScript code (the list in `docs/unreal-rebuild.md`). The fixtures are copied into the new
-  repository, and a small JSON reader in the test code (not in the game code) loads them. Discrete
+- **Golden files.** `tools/golden.ts` writes JSON fixtures from the
+  TypeScript code (the list in `docs/unreal-rebuild.md`). The fixtures go in
+  `unreal/Tests/Golden/`, and a small JSON reader in the test code (not in the game code) loads them. Discrete
   results must match exactly and decimals within 1e-6; whole matches are checked statistically.
   If a discrete result differs and the cause is traced to a last-digit difference in a maths function
   (JavaScript's `Math.sin` and C++'s `sin` can differ) right at a threshold, that case is listed as a
@@ -98,7 +99,7 @@ the decisions taken on top of it and how the work is split between the cloud and
 
 ### On the PC: the editor stages (M0, M2 to M8)
 
-- The owner opens the Claude desktop app on the Windows PC, in a clone of the new repository.
+- The owner opens the Claude desktop app on the Windows PC, in the `unreal/` folder of a clone of this repository.
 - **M0** creates the Unreal C++ project `SwerveFC` in that folder; enables the
   `ModelContextProtocol` and `AllToolsets` plugins, with the server starting with the editor; writes
   `.mcp.json`; adds `SwerveCore` as a module; runs its tests as an automation test; and puts an
@@ -112,8 +113,7 @@ the decisions taken on top of it and how the work is split between the cloud and
 
 ### The hand-off
 
-- The new repository gets `docs/unreal-rebuild.md` (copied from here) and a short
-  `docs/start-on-your-pc.md`. That file tells the owner how to clone the repository and open Claude
+- This repository gets a short `unreal/docs/start-on-your-pc.md`. That file tells the owner how to clone the repository and open Claude
   there, and tells the PC session what is done, what M0 is, and where the plan is.
 - Each editor stage gets its own written plan when it starts, made by the session on the PC.
 

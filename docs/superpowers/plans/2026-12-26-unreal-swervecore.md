@@ -4,11 +4,11 @@
 
 **Goal:** Port Swerve FC's game rules (`src/core/`) to a plain C++20 module that Unreal can build, proven to match the TypeScript game by its own tests and golden files, plus the hand-off notes for the owner's PC.
 
-**Architecture:** A script in the soccer repo writes JSON fixtures from the TypeScript code. The new private repo `pizzatechies/swervefc-unreal` holds `Source/SwerveCore` (the port, one file per TypeScript file) and `Source/SwerveCoreTests` (ported tests, a JSON reader and fixture checks, in a small registry that a command-line runner uses here and an Unreal automation test will use on the PC). Every task ports a layer and passes that layer's tests and fixtures before the next one starts.
+**Architecture:** `tools/golden.ts` writes JSON fixtures from the TypeScript code. The `unreal/` folder of the same repo holds `Source/SwerveCore` (the port, one file per TypeScript file) and `Source/SwerveCoreTests` (ported tests, a JSON reader and fixture checks, in a small registry that a command-line runner uses here and an Unreal automation test will use on the PC). Every task ports a layer and passes that layer's tests and fixtures before the next one starts.
 
 **Tech Stack:** TypeScript + tsx (fixtures); C++20, CMake 3.28, g++ 13.3 and clang++ 18 (port); Git LFS.
 
-**Spec:** `docs/superpowers/specs/2026-12-26-unreal-rebuild-design.md` (soccer repo). Behaviour source of truth: `src/core/**` in the soccer repo at the commit this plan is on. Fixture list: "Proving the port matches" in `docs/unreal-rebuild.md`.
+**Spec:** `docs/superpowers/specs/2026-12-26-unreal-rebuild-design.md`. Behaviour source of truth: `src/core/**` at the commit this plan is on. Fixture list: "Proving the port matches" in `docs/unreal-rebuild.md`.
 
 ## Global Constraints
 
@@ -17,9 +17,9 @@
 - No test library. The JSON **parser** lives in `Source/SwerveCoreTests/` only, never in `Source/SwerveCore/`.
 - Discrete results match exactly; decimals within `1e-6`; whole matches are checked statistically. A discrete mismatch traced to a last-digit maths difference at a threshold is listed as a known edge case; any other mismatch is a bug to fix.
 - Every test in `src/core/**/test/` is ported (113 `it` / `it.each` blocks: keeper 6, difficulty 6, misc 27, solver 5, shot 12, career 25, match 32).
-- The three.js game's behaviour does not change: `src/` in the soccer repo is not edited.
-- No real club or player names. No secrets in either repo. No model names in commits or files.
-- Soccer repo: branch `claude/tender-euler-2hl1g6`. New repo: the branch the session is told to use for it (its default branch if none is given).
+- The three.js game's behaviour does not change: `src/` is not edited.
+- The repository is public: no real club or player names, no secrets, no third-party assets we can't redistribute. No model names in commits or files.
+- Everything goes in `pizzatechies/soccer` on branch `claude/tender-euler-2hl1g6`, the Unreal project in `unreal/`.
 
 ## Review Focus
 
@@ -45,31 +45,31 @@
 
 ## Fixture comparison and edge cases
 
-- Fixtures live in the new repo at `Tests/Golden/*.json`, copied from the generator's output unedited.
+- Fixtures live in `unreal/Tests/Golden/*.json`, written there by the generator and never edited by hand.
 - `Tests/Golden/known-edge-cases.json` starts as `[]`. Each entry is `{ "file": "shots.json", "index": 17, "reason": "..." }`; that case is skipped and printed by name.
 - Measured here: glibc and the browser engine differ in the last digit in about 3% of `sin`/`cos`, 10% of `exp` and 18% of `atan2` calls. So when a case fails: find the first value that differs. If it is a last digit from one `JsMath` function and 1% or less of that fixture's cases fail for that reason, list them. If more fail, replace that one `JsMath` function with fdlibm 5.3's version (keep its notice) so every platform agrees. Anything else is a porting bug.
 
 ---
 
-### Task 1: Golden file generator (soccer repo)
+### Task 1: Golden file generator
 
 **Files:**
 - Create: `tools/golden.ts`
 - Modify: `package.json` (dev dependency `tsx`, script `"golden": "tsx tools/golden.ts"`), `package-lock.json`
 
 **Interfaces:**
-- Produces: `npm run golden -- <outDir>` writes the eight files below. Vectors are `[x, y, z]`, `crossing` is `[x, y]` or `null`, enums are their TypeScript strings, field names are the TypeScript names.
+- Produces: `npm run golden -- <outDir>` writes the eight files below (default folder `unreal/Tests/Golden`). Vectors are `[x, y, z]`, `crossing` is `[x, y]` or `null`, enums are their TypeScript strings, field names are the TypeScript names.
 
 | File | Contents |
 |---|---|
 | `rng.json` | For seeds 0, 1, 42, 123456789, 4294967295: `{seed, uints, ints, floats, gauss}`. Each list comes from its own fresh `Rng(seed)`: 1,000 `nextUInt()`, then 100 each of `int(0, 7)`, `range(-1, 1)`, `gaussian()`. |
 | `solver.json` | Every combination of ball spots (0,R,-20), (-8,R,-22), (10,R,-26), (0,R,-11); aims x ∈ {-3.4,-1.8,0,1.8,3.4}, y ∈ {0.3,1.2,2.2}, z = 0; power ∈ {0,0.5,1}; curl ∈ {-1,-0.4,0,0.4,1}: `{ball, target, power, curl, launch: {p, v, spin}}`, speed from `speedFor(power)`. 900 entries. |
-| `shots.json` | For i in 0..499: one `rng = new Rng(1000 + i)`; `goals = i % 31`; `plan = Difficulty.plan(goals, rng)`; `setup = Difficulty.toSetup(plan, rng)`; `target = (rng.range(-3.8, 3.8), rng.range(0.1, 2.7), 0)`; `power = rng.nextFloat()`; `curl = rng.range(-1, 1)`; solve, `kick`, `runToEnd()`. Record `{seed, goals, target, power, curl, report, events, time}`. |
+| `shots.json` | For i in 0..499: one `rng = new Rng(1000 + i)`; `goals = i % 31`; `plan = Difficulty.plan(goals, rng)`; `setup = Difficulty.toSetup(plan, rng)`; `side = rng.chance(0.5) ? 1 : -1`; `target = (side * rng.range(1.4, 3.9), rng.range(0.1, 2.7), 0)` (aimed away from the keeper, or there are too few goals); `power = rng.nextFloat()`; `curl = rng.range(-1, 1)`; solve, `kick`, `runToEnd()`. Record `{seed, goals, target, power, curl, report, events, time}`. |
 | `difficulty.json` | For seeds 1, 2, 3, one `Rng` per seed: `plan(goals, rng)` for goals 0 to 30 in order, each with `wall = buildWall(plan.ballPos, plan.wallCount)`. |
-| `run.json` | The 500 reports from `shots.json`, in order, in 25 runs of 20 kicks. Each run: a new `RunState`; goal → `registerGoal`, otherwise `registerMiss`; record the `GoalResult` (or `null`) and the whole run state after each kick. After run k: `dayKey = 20270101 + k`, `Progression.apply` on one `SaveData` that starts as `newSave()` and carries through; record the rewards and the save after it. |
+| `run.json` | 25 runs of 20 kicks, each a new `RunState`. Even runs take the 500 reports of `shots.json` in order (run k starts at report 20k): goal → `registerGoal`, otherwise `registerMiss`. Odd runs miss kicks 0 and 13 and otherwise take the goals of `shots.json` in turn, carrying on where the last odd run stopped, so streaks, multipliers and the earned life come up. Record `{shot, result, state}` per kick: the report's index (-1 for a miss), the `GoalResult` (or `null`) and the whole run state. After run k: `dayKey = 20270101 + k`, `Progression.apply` on one `SaveData` that starts as `newSave()` and carries through; record the rewards and the save after it. |
 | `daily.json` | `forDay` for every date of 2027: `{dayKey, kind, goal, reward, text}`. 365 entries. |
 | `match.json` | Seeds 1, 7, 2024 with `{userControlled: false}`: every 30th step of the first 600 (plus step 0): `phase, clock, score, owner, ball {p, v}`, and each player's `pos` and `vel`. Also every event of those 600 steps: `{step, kind, team, player}`. |
-| `career.json` | Seeds 12345 and 98765: `create(seed)`, then for rounds 0 to 13: record the user fixture; on rounds 3 and 8 `Transfers.buy(c, c.market[0].id, 1000000)`; on round 5 `Transfers.sell` the last squad player who isn't a starter; `recordUser(c, (round * 3) % 4, (round * 5) % 3)`; `finishRound(c)`; `ensureMarket(c)`; record the transfer results, round results, both tables and the market. Then `endSeason(c)` and record the summary and the whole career data after it. |
+| `career.json` | `{seasons, repairCases}`; the repair cases are described in Task 8. Seasons are seeds 12345 and 98765: `create(seed)`, then for rounds 0 to 13: record the user fixture; on rounds 3 and 8 `Transfers.buy(c, c.market[0].id, 1000000)`; on round 5 `Transfers.sell` the last squad player who isn't a starter; `recordUser(c, (round * 3) % 4, (round * 5) % 3)`; `finishRound(c)`; `ensureMarket(c)`; record the transfer results, round results, both tables and the market. Then `endSeason(c)` and record the summary and the whole career data after it. |
 
 - [ ] **Step 1:** Add `tsx` and the script, and write `tools/golden.ts` to the table above, importing only from `src/core`. End by printing each file's name and entry count.
 - [ ] **Step 2:** Run it twice into two folders in the scratchpad. Run: `npm run golden -- <a> && npm run golden -- <b> && diff -r <a> <b>`. Expected: no differences; entry counts, in table order: 5, 900, 500, 93, 25, 365, 3, 2.
@@ -79,13 +79,13 @@
 
 ---
 
-### Task 2: New repository, build, test harness, maths and random numbers
+### Task 2: Unreal folder, build, test harness, maths and random numbers
 
-**Files (new repo, as are all paths from here on):**
+**Files (under `unreal/`, as are all paths from here on unless they say otherwise):**
 - Create: `.gitattributes`, `.gitignore`, `README.md`, `CMakeLists.txt`, `tools/run_tests.cpp`, `tools/check.sh`, `tools/unreal_macros.h`
 - Create: `Source/SwerveCore/Public/SwerveCore/{Config,JsMath,Value,Vec,Rng,Pitch}.h`, `Source/SwerveCore/Private/{JsMath,Value,Vec,Rng}.cpp`
 - Create: `Source/SwerveCoreTests/Public/SwerveCoreTests/{Harness,Json,Fixtures}.h`, `Source/SwerveCoreTests/Private/{Harness,Json,Fixtures,JsonTests,JsMathTests,RngTests}.cpp`
-- Create: `Tests/Golden/*.json` (from Task 1), `Tests/Golden/known-edge-cases.json`
+- Create: `Tests/Golden/known-edge-cases.json` (the fixtures are there from Task 1)
 
 **Interfaces:**
 - Produces, `Config.h`: `#pragma clang fp contract(off)` / `#pragma fp_contract(off)` for clang / MSVC, and an empty `SWERVECORE_API` if it isn't defined.
@@ -95,9 +95,9 @@
 - Produces, `Harness.h`: `struct TestContext { std::vector<std::string> Failures; }` (each test gets one, named `Ctx`); `struct TestCase { const char* Suite; const char* Name; void (*Fn)(TestContext&); }`; `std::vector<TestCase>& AllTests()`; `int RunTests(std::string_view Filter)` (prints each failure with file and line, then `N passed, M failed, K skipped edge cases`; returns the number failed, and 1 if the filter matched nothing); macros `SW_TEST`, `SW_TRUE`, `SW_EQ`, `SW_NEAR`, `SW_REQUIRE` (returns from the test).
 - Produces, `Json.h`: `std::optional<Value> ParseJson(std::string_view Text, std::string* Error)`, numbers read with `std::from_chars`. `Fixtures.h`: `void SetFixtureDir(std::string)`, `const std::string& FixtureDir()`, `std::string MakeTempDirWith(const char* File, std::string_view Text)`, `const Value* LoadFixture(TestContext&, const char* File)` (on a missing or unreadable file, records a failure naming it and returns nullptr), `bool IsEdgeCase(const char* File, int Index)`, `void ExpectSame(TestContext&, const Value& Actual, const Value& Expected, const std::string& Path)` (deep compare: whole numbers, strings, bools exact; others within 1e-6; the path names the field).
 
-- [ ] **Step 1:** Clone the new repo. `.gitattributes`: Git LFS for `*.uasset *.umap *.fbx *.glb *.blend *.png *.tga *.exr *.wav *.ogg *.mp4`. `.gitignore`: Unreal's `Binaries/ DerivedDataCache/ Intermediate/ Saved/`, `.vs/`, `*.sln`, `build/`, and `*.keystore *.jks *.p12 keystore.properties`. `README.md`: what the repo is, the folder layout, and `tools/check.sh`.
+- [ ] **Step 1:** `unreal/.gitattributes`: Git LFS for `*.uasset *.umap *.fbx *.glb *.blend *.png *.tga *.exr *.wav *.ogg *.mp4` (this folder only). `unreal/.gitignore`: Unreal's `/Binaries/ /DerivedDataCache/ /Intermediate/ /Saved/`, `/Content/ThirdParty/`, `/.cmake-build/` (not `build/`: on Windows that would also hide Unreal's `Build/`), and `*.keystore *.jks *.p12 keystore.properties`. `unreal/README.md`: what the folder is, the folder layout, and `tools/check.sh`.
 - [ ] **Step 2:** `CMakeLists.txt`: library `SwerveCore` (globbed from its folders), executable `run_tests` built straight from the test sources plus `tools/run_tests.cpp` (not a static library, which would drop the self-registering tests), with `SW_FIXTURE_DIR` defined as the absolute `Tests/Golden` path and overridable by `run_tests --fixtures <dir>`; `run_tests <filter>` runs matching tests.
-- [ ] **Step 3:** `tools/check.sh` configures, builds and runs all tests in four builds and stops at the first failure: `release` (g++ `-O2`), `sanitize` (g++ `-g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all`), `clang-fma` (clang++ `-O2 -march=x86-64-v3 -ffp-contract=on`), `unity-macros` (`CMAKE_UNITY_BUILD=ON`, every file compiled with `-include tools/unreal_macros.h`, which defines `check(x)`, `verify(x)`, `ensure(x)`, `TEXT(x)` and `PI` the way Unreal does).
+- [ ] **Step 3:** `tools/check.sh` configures, builds and runs all tests in four builds at the same time, prints each one's result and fails if any fails: `release` (g++ `-O2`), `sanitize` (g++ `-g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all`), `clang-fma` (clang++ `-O2 -march=x86-64-v3 -ffp-contract=on`), `unity-macros` (`CMAKE_UNITY_BUILD=ON`, every file compiled with `-include tools/unreal_macros.h`, which defines `check(x)`, `verify(x)`, `ensure(x)`, `TEXT(x)` and `PI` the way Unreal does).
 - [ ] **Step 4:** Write the failing harness and JSON tests:
 
 ```cpp
@@ -132,7 +132,7 @@ SW_TEST("JsMath", "round and hypot follow JavaScript") {
 }
 ```
 
-- [ ] **Step 5:** Run `cmake -B build/release && cmake --build build/release`. Expected: FAIL, headers not found.
+- [ ] **Step 5:** Run `cmake -B .cmake-build/release && cmake --build .cmake-build/release`. Expected: FAIL, headers not found.
 - [ ] **Step 6:** Implement the harness, `Value`, `Json`, `Fixtures`, `JsMath` and `run_tests.cpp`. `Hypot` must be the browser engine's algorithm (checked: 200,000 of 200,000 match): `m` = largest absolute value (0 → return 0); then for each value in order `n = |v| / m; y = n*n - comp; t = sum + y; comp = (t - sum) - y; sum = t;` and return `sqrt(sum) * m`.
 - [ ] **Step 7:** Port `vec`, `rng` and `pitch`; port the `Rng` tests from `misc.test.ts`. Write `SW_TEST("Golden", "rng")`: every list in `rng.json` equals the port's exactly for `uints` and `ints`, and with `SW_EQ` (not 1e-6) for `floats`; `gauss` within 1e-6.
 - [ ] **Step 8:** Run `tools/check.sh`. Expected: all four builds pass, 0 failed.
@@ -253,23 +253,23 @@ SW_TEST("Career", "a career with junk squad and market entries is repaired") {
 }
 ```
 
-  For it, change `career.json` in Task 1's generator to `{"seasons": [...], "repairCases": [...]}`, each case `{input, result}` with `result` the TypeScript `CareerRules.repair` output or `null`. The inputs, all made from `CareerRules.create(12345)`: (1) `5` and `null` added to the squad and the market, one squad player's `overall` set to `"83"` and another's `name` removed; (2) `{}`; (3) only one division; (4) one club id changed to `"XXX"`; (5) `titles: "3"` and `starters` missing. Copy each input before repairing it, since `repair` changes its argument. Regenerate and copy the fixtures.
+  Each `repairCases` entry in `career.json` is `{input, result}`, `result` being the TypeScript `CareerRules.repair` output or `null`. The inputs, all made from `CareerRules.create(12345)`: (1) `5` and `null` added to the squad and the market, one squad player's `overall` set to `"83"` and another's `name` removed; (2) `{}`; (3) only one division; (4) one club id changed to `"XXX"`; (5) `titles: "3"` and `starters` missing. The generator repairs a copy of each, since `repair` changes its argument.
 - [ ] **Step 3:** Build. Expected: FAIL, headers not found.
 - [ ] **Step 4:** Port `career.ts` (in the split above), `teampack.ts` and `sanitize`. `Name` trims what JavaScript's `trim()` trims (Unicode spaces, line ends and U+FEFF) and counts UTF-16 units over UTF-8 text, as the test shows.
 - [ ] **Step 5:** Run `tools/check.sh`. Expected: 0 failed, and the runner reports 113 ported tests plus the golden and harness tests.
-- [ ] **Step 6:** Commit the new repo as "Rules module: career, transfers, team files and save repair", and the soccer repo's generator change as "Golden files: career repair cases"; push both.
+- [ ] **Step 6:** Commit "Rules module: career, transfers, team files and save repair", push.
 
 ---
 
 ### Task 9: Hand-off to the PC
 
-**Files:** Create: `docs/unreal-rebuild.md` (copied from the soccer repo), `docs/start-on-your-pc.md`; Modify: `README.md`; soccer repo: `docs/unreal-rebuild.md` (tick M1, point to the new repo)
+**Files:** Create: `docs/start-on-your-pc.md`; Modify: `README.md`; outside `unreal/`: `docs/unreal-rebuild.md` (tick M1), the top-level `README.md` (say what `unreal/` is)
 
 - [ ] **Step 1:** Write `docs/start-on-your-pc.md` in two parts, plain language, under about 90 lines:
-  - **For the owner:** install Git with Git LFS, clone the repo with GitHub Desktop or `git clone`, open the folder in the Claude desktop app's Code tab, and send the prompt it gives ("Read docs/start-on-your-pc.md and start M0"). Unreal's version check: Edit → Plugins, search "Model Context Protocol"; if it isn't there, tell Claude the version shown in the Epic launcher.
-  - **For the PC session:** what is done (M1, with the test counts); M0 as listed in the design; the `SwerveCore.Build.cs` settings to use (`PCHUsage = PCHUsageMode.NoPCHs`, `CppStandard = CppStandardVersion.Cpp20`, exceptions and RTTI left off) and that both source folders are already laid out for UBT; one automation test, `SwerveFC.Core`, that calls `SetFixtureDir(FPaths::ProjectDir() / "Tests/Golden")` and reports each entry of `AllTests()`; `ToUnreal`/`FromUnreal` go in the `SwerveFC` module; the app ID, the version code (8 or higher) and that the upload key stays off the repo; then a plan of its own for M2.
+  - **For the owner:** install Git with Git LFS, clone the repo with GitHub Desktop or `git clone`, open its `unreal` folder in the Claude desktop app's Code tab, and send the prompt it gives ("Read docs/start-on-your-pc.md and start M0"). Unreal's version check: Edit → Plugins, search "Model Context Protocol"; if it isn't there, tell Claude the version shown in the Epic launcher.
+  - **For the PC session:** what is done (M1, with the test counts); M0 as listed in the design; the `SwerveCore.Build.cs` settings to use (`PCHUsage = PCHUsageMode.NoPCHs`, `CppStandard = CppStandardVersion.Cpp20`, exceptions and RTTI left off) and that both source folders are already laid out for UBT; one automation test, `SwerveFC.Core`, that calls `SetFixtureDir(FPaths::ProjectDir() / "Tests/Golden")` and reports each entry of `AllTests()`; `ToUnreal`/`FromUnreal` go in the `SwerveFC` module; the app ID, the version code (8 or higher) and that the upload key stays off the repo; third-party assets go in `Content/ThirdParty/`, never committed, because the repo is public; then a plan of its own for M2.
 - [ ] **Step 2:** Follow the owner's part literally from a fresh clone as far as this machine can: clone, `git lfs install`, `tools/check.sh`. Expected: 0 failed from a clean clone.
-- [ ] **Step 3:** Commit both repos ("Hand-off notes for the editor work" / "Rebuild plan: rules done, link to the Unreal repository") and push.
+- [ ] **Step 3:** Commit "Hand-off notes for the editor work", push.
 
 ---
 

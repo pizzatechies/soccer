@@ -16,7 +16,7 @@ The current game is the specification. Its rules live in `src/core/` (pure TypeS
 
 | Question | Recommendation | Why |
 |---|---|---|
-| Where the Unreal project lives | A new private repository (for example `pizzatechies/swervefc-unreal`) with Git LFS for `.uasset` and `.umap` files | Unreal projects are large and mostly binary. Keeping them out of this repository keeps the web version's history light. |
+| Where the Unreal project lives | The `unreal/` folder of this repository, with Git LFS for `.uasset` and `.umap` files (decided) | One place for both versions, and the golden files come straight from the TypeScript code beside them. The repository is public, so third-party assets we can't redistribute stay on the PC in `unreal/Content/ThirdParty/`, which git ignores. |
 | App identity | Keep `com.pizzatechies.topcorner` and the same upload keystore | The Unreal build then ships as an update to the existing app instead of a new listing. Saves can't carry over, because the current game keeps them in the WebView's storage. |
 | Engine version | The newest 5.x that has the Model Context Protocol plugin, and stay on it until launch | An engine upgrade mid-project costs days. |
 | Look | Stylised realism: real proportions, real animation and lighting, with clean, bright colours. Not photoreal. | It runs on mid-range phones, stays readable on a small screen, and fits the existing brand. |
