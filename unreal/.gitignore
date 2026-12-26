@@ -19,3 +19,6 @@
 *.jks
 *.p12
 keystore.properties
+
+# Python caches
+__pycache__/
