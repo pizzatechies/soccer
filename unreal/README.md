@@ -10,8 +10,10 @@ The plan is in [`docs/unreal-rebuild.md`](../docs/unreal-rebuild.md).
 | `Source/SwerveCore/` | The game rules in plain C++, ported from `src/core/`: ball flight, keeper, matches, career. No Unreal types. |
 | `Source/SwerveCoreTests/` | The tests, ported from `src/core/**/test/`, and the golden-file checks. |
 | `Tests/Golden/` | Results saved from the web version. The C++ rules have to reproduce them. Written by `npm run golden` in the top folder; never edited by hand. |
-| `tools/` | The command-line test runner. |
-| `docs/` | How to start the editor work. |
+| `Art/` | The look: every model and texture, the scripts that make them, and [how to import them](Art/README.md). |
+| `Audio/` | What the commentator and players say, and when. [Not recorded yet](Audio/README.md). |
+| `tools/` | The command-line test runners: `check.sh` for the rules, `art.sh` for the art. |
+| `docs/` | How to start the editor work, the concept picture and two previews. |
 
 ## Checking the rules without Unreal
 

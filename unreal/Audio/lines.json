@@ -1,0 +1,1027 @@
+{
+ "about": "What the commentator, the players and the keepers say. Words in square brackets tell the voice how to say a line and are not spoken or shown. Each line becomes <group>_<number>.wav, counting from 01.",
+ "voices": {
+  "commentator": "Adult, warm, British, a live football commentator who can roar",
+  "player_a": "Young adult, bright, slightly hoarse from shouting",
+  "player_b": "Adult, deeper, a captain",
+  "keeper": "Adult, loud and rough"
+ },
+ "moments": {
+  "freeKick.ready": "The ball is placed and the camera has settled",
+  "freeKick.wall": "The kick is on its way",
+  "freeKick.goal": "A free kick goes in, with no bonus",
+  "freeKick.streak": "The third goal in a row, and every second one after it",
+  "freeKick.lastLife": "Before a kick, with one life left",
+  "freeKick.lifeBack": "A goal gives back a life",
+  "freeKick.end": "The run is over",
+  "freeKick.best": "The run is over, with a new best score",
+  "match.attack": "A team has had the ball in the last third for two seconds",
+  "match.goalLevel": "A goal makes the scores level",
+  "match.goalLate": "A goal in the last five minutes that changes who is winning",
+  "match.goalByClub": "After a goal, if that club still has its built-in name",
+  "match.won": "Full time: you won",
+  "match.drawn": "Full time: level",
+  "match.lost": "Full time: you lost",
+  "player.shootingChance": "You have the ball within 22 m of goal, with nobody in the way",
+  "career.champions": "You win Division One",
+  "career.promoted": "You go up",
+  "career.relegated": "You go down"
+ },
+ "quiet": {
+  "match.whistle": "The whistle is enough.",
+  "match.pass": "Too often.",
+  "match.header": "Too often.",
+  "match.bounce": "Too often.",
+  "match.net": "The goal line follows.",
+  "match.throwIn": "Dead air is welcome.",
+  "match.goalKick": "Dead air is welcome.",
+  "match.possession": "Used to notice an attack, see match.attack.",
+  "match.fullTime": "Said as won, drawn or lost.",
+  "miss.none": "Not a miss."
+ },
+ "groups": [
+  {
+   "id": "fk_ready",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "freeKick.ready"
+   ],
+   "lines": [
+    "This one is within range.",
+    "Everyone in the stadium knows what is coming.",
+    "A deep breath. Just the wall and the keeper to beat.",
+    "Right on the edge of things now.",
+    "The keeper is still sorting out the wall.",
+    "You can feel the crowd leaning in."
+   ]
+  },
+  {
+   "id": "fk_goal",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "freeKick.goal"
+   ],
+   "lines": [
+    "[excited] It is in! What a free kick!",
+    "[excited] Beautifully struck, and the net is bulging!",
+    "[excited] No stopping that one!",
+    "[excited] Over the wall, past the keeper, goal!",
+    "[excited] Oh, that is lovely!",
+    "[excited] That is how you take a free kick!",
+    "[excited] The keeper never got near it!",
+    "[excited] Pure class from the dead ball!"
+   ]
+  },
+  {
+   "id": "fk_top_corner",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "bonus.topCorner"
+   ],
+   "lines": [
+    "[shouting] Top corner! Absolutely perfect!",
+    "[shouting] Oh my word! Right in the top corner!",
+    "[excited] You could not place it better by hand!",
+    "[excited] Where the spiders live! What a finish!"
+   ]
+  },
+  {
+   "id": "fk_curler",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "bonus.curl"
+   ],
+   "lines": [
+    "[excited] Look at the bend on that!",
+    "[excited] It started outside the post and came all the way back!",
+    "[excited] What a curler! The wall just watched it go round!"
+   ]
+  },
+  {
+   "id": "fk_post_in",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "bonus.postIn"
+   ],
+   "lines": [
+    "[excited] In off the post!",
+    "[excited] It kissed the post on the way in!",
+    "[excited] Off the woodwork, and in! By inches!"
+   ]
+  },
+  {
+   "id": "fk_target",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "bonus.target"
+   ],
+   "lines": [
+    "[excited] Straight through the target!",
+    "[excited] Called it, and hit it!",
+    "[excited] Bullseye!"
+   ]
+  },
+  {
+   "id": "fk_rocket",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "bonus.rocket"
+   ],
+   "lines": [
+    "[shouting] What a rocket!",
+    "[shouting] That nearly took the net with it!"
+   ]
+  },
+  {
+   "id": "fk_saved",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "miss.saved"
+   ],
+   "lines": [
+    "Saved! Strong hands from the keeper.",
+    "Oh, what a stop!",
+    "Good height for the keeper, that.",
+    "The keeper read it all the way.",
+    "Fingertips! That was heading in.",
+    "Beaten away. So close."
+   ]
+  },
+  {
+   "id": "fk_wall",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "miss.blocked"
+   ],
+   "lines": [
+    "Straight into the wall.",
+    "The wall does its job.",
+    "That needed a little more height.",
+    "Charged down!"
+   ]
+  },
+  {
+   "id": "fk_post",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "miss.post"
+   ],
+   "lines": [
+    "[surprised] Off the post! How has that stayed out?",
+    "[surprised] The woodwork saves them!",
+    "[surprised] It hit the frame! Unbelievable!",
+    "[surprised] The whole goal is shaking!"
+   ]
+  },
+  {
+   "id": "fk_wide",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "miss.wide"
+   ],
+   "lines": [
+    "Wide. Not by much.",
+    "It just would not come back in.",
+    "Dragged past the post.",
+    "The keeper had that covered. Wide.",
+    "A little too much on that one."
+   ]
+  },
+  {
+   "id": "fk_over",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "miss.over"
+   ],
+   "lines": [
+    "Over the bar!",
+    "Up, up, and into the crowd.",
+    "Too much power. Someone in row ten has a souvenir.",
+    "It cleared the wall. And the goal.",
+    "Leaning back, and over it goes."
+   ]
+  },
+  {
+   "id": "fk_short",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "miss.short"
+   ],
+   "lines": [
+    "Not enough on it. Easy for the keeper.",
+    "That never really got going."
+   ]
+  },
+  {
+   "id": "fk_streak",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "freeKick.streak"
+   ],
+   "lines": [
+    "Another one! This is becoming a habit!",
+    "[excited] They cannot miss tonight!",
+    "[excited] Again! The keeper must be sick of this!",
+    "That is some run of form."
+   ]
+  },
+  {
+   "id": "fk_last_life",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "freeKick.lastLife"
+   ],
+   "lines": [
+    "Everything rests on this one.",
+    "One more miss and that is that.",
+    "No room for error now."
+   ]
+  },
+  {
+   "id": "fk_life_back",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "freeKick.lifeBack"
+   ],
+   "lines": [
+    "That earns another chance!",
+    "A lifeline! Well deserved."
+   ]
+  },
+  {
+   "id": "fk_over_run",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "freeKick.end"
+   ],
+   "lines": [
+    "And that is the end of the run. Well played.",
+    "All done. Plenty to be proud of there.",
+    "The run is over, but what a run."
+   ]
+  },
+  {
+   "id": "fk_best",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "freeKick.best"
+   ],
+   "lines": [
+    "[excited] A new best score! Remember this night!",
+    "[excited] Never been done better here! A new record!"
+   ]
+  },
+  {
+   "id": "m_kick_off",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.kickOff"
+   ],
+   "lines": [
+    "We are under way!",
+    "The whistle goes, and off we go.",
+    "Here we go, then, under the lights.",
+    "The ball is rolling. Enjoy this one."
+   ]
+  },
+  {
+   "id": "m_attack",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "match.attack"
+   ],
+   "lines": [
+    "Here they come now.",
+    "Space opening up here.",
+    "This looks promising.",
+    "Numbers forward. This could be the moment.",
+    "Good movement up front.",
+    "Driving at the defence now.",
+    "They are queuing up in the middle."
+   ]
+  },
+  {
+   "id": "m_shot",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "match.shot"
+   ],
+   "lines": [
+    "Has a go!",
+    "Shoots!",
+    "Here is the shot!",
+    "Lets fly!",
+    "Goes for goal!"
+   ]
+  },
+  {
+   "id": "m_save",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "match.save"
+   ],
+   "lines": [
+    "What a save!",
+    "Kept out! Brilliant goalkeeping.",
+    "Denied!",
+    "Big hands, big moment.",
+    "The keeper stands tall!"
+   ]
+  },
+  {
+   "id": "m_catch",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.catch"
+   ],
+   "lines": [
+    "Safe in the arms of the keeper.",
+    "Comfortable take.",
+    "Gathered."
+   ]
+  },
+  {
+   "id": "m_post",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.post"
+   ],
+   "lines": [
+    "[surprised] Off the woodwork!",
+    "[surprised] The frame of the goal! So close!",
+    "[surprised] The post says no!"
+   ]
+  },
+  {
+   "id": "m_goal",
+   "voice": "commentator",
+   "how": "often",
+   "when": [
+    "match.goal"
+   ],
+   "lines": [
+    "[shouting] Goal! What a moment!",
+    "[shouting] It is in! They have scored!",
+    "[shouting] Goal! The place has gone wild!",
+    "[excited] Finished! Calm as you like!",
+    "[excited] Tucked away! Lovely football!",
+    "[excited] Clinical! Absolutely clinical!",
+    "[shouting] They had to score, and they did!"
+   ]
+  },
+  {
+   "id": "m_goal_level",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.goalLevel"
+   ],
+   "lines": [
+    "[excited] And we are all square!",
+    "[excited] Level! Game on!",
+    "[excited] Right back in it!"
+   ]
+  },
+  {
+   "id": "m_goal_late",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.goalLate"
+   ],
+   "lines": [
+    "[shouting] Late, late drama!",
+    "[shouting] Right at the end! Can you believe it?",
+    "[shouting] They have left it late, but what a time to score!"
+   ]
+  },
+  {
+   "id": "m_tackle",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.tackle"
+   ],
+   "lines": [
+    "Well won.",
+    "Great challenge.",
+    "Clean as a whistle.",
+    "Took the ball, and nothing else."
+   ]
+  },
+  {
+   "id": "m_clear",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.clearance"
+   ],
+   "lines": [
+    "Cleared.",
+    "Anywhere will do.",
+    "Away, for now."
+   ]
+  },
+  {
+   "id": "m_foul",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.foul"
+   ],
+   "lines": [
+    "That is a foul.",
+    "A little late, that one.",
+    "No complaints. Clear foul.",
+    "The referee has seen enough."
+   ]
+  },
+  {
+   "id": "m_free_kick",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.setPieceSwipe",
+    "match.freeKick"
+   ],
+   "lines": [
+    "Free kick, in a very interesting position.",
+    "This is a real chance from here.",
+    "Who fancies this one?"
+   ]
+  },
+  {
+   "id": "m_penalty",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.penalty"
+   ],
+   "lines": [
+    "[excited] Penalty! The referee points to the spot!",
+    "[excited] It is a penalty! Huge moment!",
+    "[excited] No doubt about it. Penalty!"
+   ]
+  },
+  {
+   "id": "m_corner",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.corner"
+   ],
+   "lines": [
+    "Corner. The big players are coming up.",
+    "They will be happy with a corner.",
+    "Out for a corner.",
+    "Crowded in the box for this one."
+   ]
+  },
+  {
+   "id": "m_half",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.halfTime"
+   ],
+   "lines": [
+    "That is half time. Catch your breath.",
+    "Half time. Plenty to talk about.",
+    "The whistle goes for the break."
+   ]
+  },
+  {
+   "id": "m_win",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.won"
+   ],
+   "lines": [
+    "[excited] It is all over, and it is a win!",
+    "[excited] There is the whistle! Three points!",
+    "[excited] What a night for the home fans!",
+    "Job done. A very good win."
+   ]
+  },
+  {
+   "id": "m_draw",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.drawn"
+   ],
+   "lines": [
+    "All over, and nothing between them.",
+    "It ends level. Fair enough, I think.",
+    "A point each. Both will take that."
+   ]
+  },
+  {
+   "id": "m_loss",
+   "voice": "commentator",
+   "how": "sometimes",
+   "when": [
+    "match.lost"
+   ],
+   "lines": [
+    "Full time. Not to be tonight.",
+    "That is that. A long walk back to the dressing room.",
+    "Beaten, but not disgraced."
+   ]
+  },
+  {
+   "id": "c_champions",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "career.champions"
+   ],
+   "lines": [
+    "[shouting] Champions! They have done it!",
+    "[shouting] The title is theirs! What a season!"
+   ]
+  },
+  {
+   "id": "c_promoted",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "career.promoted"
+   ],
+   "lines": [
+    "[excited] Promoted! Next season, the top division!",
+    "[excited] They are going up!"
+   ]
+  },
+  {
+   "id": "c_relegated",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "career.relegated"
+   ],
+   "lines": [
+    "[sad] Relegated. A hard night for everyone here.",
+    "[sad] They are going down. They will be back."
+   ]
+  },
+  {
+   "id": "p_call_a",
+   "voice": "player_a",
+   "how": "sometimes",
+   "when": [
+    "match.attack"
+   ],
+   "lines": [
+    "[shouting] Here! Here!",
+    "[shouting] Man on!",
+    "[shouting] Through ball!",
+    "[shouting] Time! Turn!"
+   ]
+  },
+  {
+   "id": "p_call_b",
+   "voice": "player_b",
+   "how": "sometimes",
+   "when": [
+    "match.attack"
+   ],
+   "lines": [
+    "[shouting] Pass it!",
+    "[shouting] Switch it!",
+    "[shouting] I am free!",
+    "[shouting] Go on, run!"
+   ]
+  },
+  {
+   "id": "p_shoot_a",
+   "voice": "player_a",
+   "how": "rare",
+   "when": [
+    "player.shootingChance"
+   ],
+   "lines": [
+    "[shouting] Shoot!",
+    "[shouting] Hit it!"
+   ]
+  },
+  {
+   "id": "p_shoot_b",
+   "voice": "player_b",
+   "how": "rare",
+   "when": [
+    "player.shootingChance"
+   ],
+   "lines": [
+    "[shouting] Have a go!",
+    "[shouting] Go for it!"
+   ]
+  },
+  {
+   "id": "p_goal_a",
+   "voice": "player_a",
+   "how": "sometimes",
+   "when": [
+    "match.goal",
+    "freeKick.goal"
+   ],
+   "lines": [
+    "[shouting] Yes! Get in!",
+    "[shouting] What a goal!",
+    "[shouting] Come on!"
+   ]
+  },
+  {
+   "id": "p_goal_b",
+   "voice": "player_b",
+   "how": "sometimes",
+   "when": [
+    "match.goal",
+    "freeKick.goal"
+   ],
+   "lines": [
+    "[shouting] Yes! Yes! Yes!",
+    "[shouting] Beauty!",
+    "[shouting] That is the one!"
+   ]
+  },
+  {
+   "id": "p_miss_a",
+   "voice": "player_a",
+   "how": "sometimes",
+   "when": [
+    "miss.wide",
+    "miss.over",
+    "miss.post"
+   ],
+   "lines": [
+    "Unlucky! Keep going!",
+    "Next one!",
+    "Ah, so close!"
+   ]
+  },
+  {
+   "id": "p_miss_b",
+   "voice": "player_b",
+   "how": "sometimes",
+   "when": [
+    "miss.wide",
+    "miss.over",
+    "miss.post"
+   ],
+   "lines": [
+    "Heads up! Go again!",
+    "Good try!",
+    "Argh! Nearly!"
+   ]
+  },
+  {
+   "id": "p_defend_a",
+   "voice": "player_a",
+   "how": "sometimes",
+   "when": [
+    "match.tackle",
+    "match.clearance"
+   ],
+   "lines": [
+    "[shouting] Get back!",
+    "[shouting] Push up!",
+    "[shouting] Well played!"
+   ]
+  },
+  {
+   "id": "p_defend_b",
+   "voice": "player_b",
+   "how": "sometimes",
+   "when": [
+    "match.tackle",
+    "match.clearance"
+   ],
+   "lines": [
+    "[shouting] Stay on your feet!",
+    "[shouting] Mark up!",
+    "[shouting] Great tackle!"
+   ]
+  },
+  {
+   "id": "p_foul_a",
+   "voice": "player_a",
+   "how": "rare",
+   "when": [
+    "match.foul"
+   ],
+   "lines": [
+    "[angry] Ref! Come on!",
+    "[angry] I got the ball!"
+   ]
+  },
+  {
+   "id": "p_foul_b",
+   "voice": "player_b",
+   "how": "rare",
+   "when": [
+    "match.foul"
+   ],
+   "lines": [
+    "[angry] That is a foul!",
+    "Sorry! My fault!"
+   ]
+  },
+  {
+   "id": "p_wall_a",
+   "voice": "player_a",
+   "how": "rare",
+   "when": [
+    "freeKick.wall"
+   ],
+   "lines": [
+    "[shouting] Jump!",
+    "[shouting] Hold the line!"
+   ]
+  },
+  {
+   "id": "p_wall_b",
+   "voice": "player_b",
+   "how": "rare",
+   "when": [
+    "freeKick.wall"
+   ],
+   "lines": [
+    "[shouting] Stay together!",
+    "[shouting] Do not turn!"
+   ]
+  },
+  {
+   "id": "k_wall",
+   "voice": "keeper",
+   "how": "sometimes",
+   "when": [
+    "freeKick.ready"
+   ],
+   "lines": [
+    "[shouting] Left! Left a bit! Stop!",
+    "[shouting] Hold that! Stay there!",
+    "[shouting] One more step right!",
+    "[shouting] Watch the far post!"
+   ]
+  },
+  {
+   "id": "k_mine",
+   "voice": "keeper",
+   "how": "sometimes",
+   "when": [
+    "match.catch",
+    "match.corner"
+   ],
+   "lines": [
+    "[shouting] Mine!",
+    "[shouting] Keeper!",
+    "[shouting] I have got it!",
+    "[shouting] Away! Away!"
+   ]
+  },
+  {
+   "id": "k_saved",
+   "voice": "keeper",
+   "how": "sometimes",
+   "when": [
+    "miss.saved",
+    "match.save"
+   ],
+   "lines": [
+    "[shouting] Not today!",
+    "[shouting] Come on! Wake up!",
+    "[shouting] Who left that one free?"
+   ]
+  },
+  {
+   "id": "k_beaten",
+   "voice": "keeper",
+   "how": "rare",
+   "when": [
+    "bonus.topCorner"
+   ],
+   "lines": [
+    "[frustrated sigh] No chance.",
+    "[frustrated] Oh, come on!"
+   ]
+  },
+  {
+   "id": "club_harbour_city",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Harbour City",
+   "lines": [
+    "[shouting] Harbour City score!"
+   ]
+  },
+  {
+   "id": "club_redcliffe_rovers",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Redcliffe Rovers",
+   "lines": [
+    "[shouting] Redcliffe Rovers score!"
+   ]
+  },
+  {
+   "id": "club_northgate_athletic",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Northgate Athletic",
+   "lines": [
+    "[shouting] Northgate Athletic score!"
+   ]
+  },
+  {
+   "id": "club_obsidian_fc",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Obsidian FC",
+   "lines": [
+    "[shouting] Obsidian FC score!"
+   ]
+  },
+  {
+   "id": "club_kingsmere_united",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Kingsmere United",
+   "lines": [
+    "[shouting] Kingsmere United score!"
+   ]
+  },
+  {
+   "id": "club_ironvale_city",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Ironvale City",
+   "lines": [
+    "[shouting] Ironvale City score!"
+   ]
+  },
+  {
+   "id": "club_highmoor_rangers",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Highmoor Rangers",
+   "lines": [
+    "[shouting] Highmoor Rangers score!"
+   ]
+  },
+  {
+   "id": "club_saltmarsh_albion",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Saltmarsh Albion",
+   "lines": [
+    "[shouting] Saltmarsh Albion score!"
+   ]
+  },
+  {
+   "id": "club_westholme_wanderers",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Westholme Wanderers",
+   "lines": [
+    "[shouting] Westholme Wanderers score!"
+   ]
+  },
+  {
+   "id": "club_copperfield_town",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Copperfield Town",
+   "lines": [
+    "[shouting] Copperfield Town score!"
+   ]
+  },
+  {
+   "id": "club_ashcombe_rangers",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Ashcombe Rangers",
+   "lines": [
+    "[shouting] Ashcombe Rangers score!"
+   ]
+  },
+  {
+   "id": "club_thornwick_town",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Thornwick Town",
+   "lines": [
+    "[shouting] Thornwick Town score!"
+   ]
+  },
+  {
+   "id": "club_greywater_fc",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Greywater FC",
+   "lines": [
+    "[shouting] Greywater FC score!"
+   ]
+  },
+  {
+   "id": "club_port_ellery",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Port Ellery",
+   "lines": [
+    "[shouting] Port Ellery score!"
+   ]
+  },
+  {
+   "id": "club_lanternhill",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Lanternhill",
+   "lines": [
+    "[shouting] Lanternhill score!"
+   ]
+  },
+  {
+   "id": "club_fernhollow_fc",
+   "voice": "commentator",
+   "how": "rare",
+   "when": [
+    "match.goalByClub"
+   ],
+   "club": "Fernhollow FC",
+   "lines": [
+    "[shouting] Fernhollow FC score!"
+   ]
+  }
+ ]
+}

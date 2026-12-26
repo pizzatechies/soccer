@@ -19,7 +19,7 @@ The current game is the specification. Its rules live in `src/core/` (pure TypeS
 | Where the Unreal project lives | The `unreal/` folder of this repository, with Git LFS for `.uasset` and `.umap` files (decided) | One place for both versions, and the golden files come straight from the TypeScript code beside them. The repository is public, so third-party assets we can't redistribute stay on the PC in `unreal/Content/ThirdParty/`, which git ignores. |
 | App identity | Keep `com.pizzatechies.topcorner` and the same upload keystore | The Unreal build then ships as an update to the existing app instead of a new listing. Saves can't carry over, because the current game keeps them in the WebView's storage. |
 | Engine version | The newest 5.x that has the Model Context Protocol plugin, and stay on it until launch | An engine upgrade mid-project costs days. |
-| Look | Stylised realism: real proportions, real animation and lighting, with clean, bright colours. Not photoreal. | It runs on mid-range phones, stays readable on a small screen, and fits the existing brand. |
+| Look | A realistic floodlit night, as in the concept picture `unreal/docs/concept-free-kick.png`, with players as close to real as a phone allows (decided). The pieces are made: `unreal/Art/`. | It is what the owner chose. Lighter versions of everything keep mid-range phones at 60 fps. |
 | Web version | Keep the three.js version live as the web and demo build | Unreal no longer builds games that run in a browser. |
 
 ## How the Unreal project is organised
@@ -35,7 +35,7 @@ unreal/
     Stadium/         Pitch, stands, crowd, floodlights, goals and nets
     Ball/            Ball mesh and the eight skins
     UI/              UMG widgets, fonts (Barlow, Barlow Condensed), icons
-    Audio/           Sound cues and the music bed
+    Audio/           Sound cues, commentary, players' voices and the music bed
 ```
 
 **Rule: all game rules live in SwerveCore.** Actors only read state from the simulations and draw it. That keeps the rules testable without starting the editor, and keeps the two versions in step.
@@ -98,10 +98,11 @@ In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`
 - **Done when:** a full run can be played on a phone, and seeded kicks give the same results as the web version.
 
 ### M3. Look and feel (about 6 to 8 days)
-- **Players:** one rigged, athletic mesh with kit material slots (shirt, shorts, socks, trim, number) coloured from the club table, and a few head and hair variants. The source must be licensed for shipping in a mobile game. Epic's mannequins and the Game Animation Sample are licensed for Unreal projects; check the licence on anything else.
+- **The models and textures are done:** `unreal/Art/`, with the import steps and material recipes in its `README.md`. What is left in M3 is the materials, the light, the movement and the effects.
+- **Players:** one body, one keeper and eight heads on a skeleton with the mannequin's bone names; one kit material coloured from the club table. For the animations, Epic's mannequins and the Game Animation Sample are licensed for Unreal projects; check the licence on anything else.
 - **Animation:** an Animation Blueprint with idle, jog, sprint, run-up and strike (curled and driven), wall jump, keeper set, dive left and right, catch, parry, celebration, dejection, tackle and header. Time the strike so the foot meets the ball at 0.45 s into the run-up, when the core launches it.
-- **Stadium:** a night stadium with four floodlight towers, a lit roof edge, and LED advertising boards ("SWERVE FC", "PIZZA TECHNOLOGIES", "HARBOUR CITY").
-- **Crowd:** instanced crowd cards or low-poly spectators, which stand, jump and set off camera flashes on goals.
+- **Stadium:** an open night stadium, two tiers and no roof, with floodlight towers and LED advertising boards ("SWERVE FC", "PIZZA TECHNOLOGIES", "HARBOUR CITY").
+- **Crowd:** a card per person (about 23,000), which stand, cheer in waves and set off camera flashes on goals.
 - **Pitch and ball:** grass with mowing stripes, wear in the goalmouths and lines in paint. The ball's eight skins (pattern and colours below) with a trail on hard shots.
 - **Nets:** that ripple where the ball hits.
 - **Effects:** a light bloom and vignette (both cheap on mobile), turf kicked up on strikes, and confetti on a new best score.
@@ -125,7 +126,8 @@ In `unreal/Source/SwerveCore`, with its tests in `unreal/Source/SwerveCoreTests`
 - A splash screen: "Powered by Pizza Technologies".
 - Saving with `USaveGame`, using the same fields and repair rules as `sanitize` in `src/core/save.ts`.
 - **Sound:** ball strike, post, net, save, whistle, crowd murmur and roar, coins and clicks, plus a music bed for the menus. The trailer's synthesized sounds can be the starting point.
-- **Done when:** progress survives closing the app, and a hand-damaged save file loads without crashing.
+- **Commentary and players' voices** (asked for by the owner): the lines, the moments and the rules for who speaks when are in `unreal/Audio/`. Record them on a paid voice plan, move the players' mouths with the sound, and give commentary, voices and subtitles a switch each.
+- **Done when:** progress survives closing the app, a hand-damaged save file loads without crashing, and a whole match has commentary without a repeated line or two lines at once.
 
 ### M7. Phones and release (about 4 to 5 days)
 - **Scalability presets:**
