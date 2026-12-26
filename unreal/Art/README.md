@@ -95,6 +95,12 @@ The free kick is a real one: `npx tsx tools/film.ts` in the top folder plays it 
 
 Expect 10 to 20 seconds a frame without a graphics card. Frames that are already there are skipped.
 
+## Making the app's icon again
+
+`Source/icon.py` is the icon's scene: this stadium and goal, a ball modelled for the close-up, and its trail of light.
+`../tools/art.sh icon` renders it (about ten minutes without a graphics card) and writes every size for Android, iPhone, the web
+and the stores. Android's picture is half as wide again, because launchers cut it to their own shape and move it.
+
 ## How near is "near"
 
 A close-up body and head have about 45,000 triangles: one or two at a time, for replays and celebrations. In play use level 1

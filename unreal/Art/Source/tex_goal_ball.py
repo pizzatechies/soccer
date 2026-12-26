@@ -2,7 +2,7 @@
 import math
 import numpy as np
 import cv2
-from ball_atlas import FACES, HEIGHT, WIDTH, pixels
+from ball_atlas import FACES, HEIGHT, WIDTH, panels, pixels
 from tex_common import fractal, normal_from_height, save, smooth
 
 def net():
@@ -24,19 +24,6 @@ def net():
     # Shade is spread past the cord, so that smaller mips don't pick up a dark edge.
     c = small(cover)
     save('T_Net_M', np.dstack([c, np.where(c > 0.02, small(v), 0.85), np.zeros((n, n))]))
-
-PHI = (1 + 5 ** 0.5) / 2
-def panels():
-    """The 12 pentagons and 20 hexagons: unit normals, and each one's distance from the middle."""
-    pent = np.array([p for a in (-1, 1) for b in (-PHI, PHI) for p in ((0, a, b), (a, b, 0), (b, 0, a))], float)
-    pent /= np.linalg.norm(pent, axis=1, keepdims=True)
-    near = pent @ pent.T > 0.4
-    hexa = np.array([pent[i] + pent[j] + pent[k] for i in range(12) for j in range(i) for k in range(j) if near[i, j] and near[j, k] and near[i, k]])
-    hexa /= np.linalg.norm(hexa, axis=1, keepdims=True)
-    # A tilt, so that no pole or cube corner sits in the middle of a panel.
-    a, b = 0.35, 0.6
-    R = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]) @ np.array([[math.cos(b), -math.sin(b), 0], [math.sin(b), math.cos(b), 0], [0, 0, 1]])
-    return np.concatenate([pent, hexa]) @ R.T, np.array([2.3274] * 12 + [2.2673] * 20)
 
 def ball():
     N, dist = panels()

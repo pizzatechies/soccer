@@ -2,6 +2,7 @@
 # The art pack: tools/art.sh check          runs its tests (needs Python with numpy, opencv and Pillow)
 #               tools/art.sh build [parts]  makes everything again: textures, pitch, goal, stadium, crowd, people, manifest
 #               tools/art.sh preview <shot> <picture.png> [width height samples]   (also needs OpenEXR and pyoidn)
+#               tools/art.sh icon           renders the app's icon again and puts it in the Android, iPhone, web and store files (also needs OpenEXR and pyoidn)
 # Needs Blender 4.0 as "blender" (or BLENDER=path). Building the people fetches MakeHuman's CC0 pack (281 MB) once.
 # If PYTHON is set, it is used in place of python3.
 cd "$(dirname "$0")/../Art/Source" || exit 1
@@ -35,5 +36,6 @@ case ${1:-check} in
   preview)
     shot=$2 out=$(realpath -m "$OLDPWD/$3"); script=preview.py; grep -q "^def shot_$shot()" preview_player.py && script=preview_player.py
     model $script "$shot" "$log/$shot.exr" "${4:-1280}" "${5:-720}" "${6:-24}" > "$log/preview.log" 2>&1 && "$py" preview_post.py "$log/$shot.exr" "$out" 1.0 0.4 && echo "$3" ;;
-  *) sed -n 2,6p "../../tools/art.sh"; exit 2 ;;
+  icon) step icon model icon.py icon "$log/icon.exr" 2304 2304 44 && "$py" icon_post.py "$log/icon.exr" "$log/icon.png" && "$py" icon_post.py "$log/icon.png" --install ;;
+  *) sed -n 2,7p "../../tools/art.sh"; exit 2 ;;
 esac

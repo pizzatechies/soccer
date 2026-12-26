@@ -1,4 +1,4 @@
-"""How the ball's six sheets lie in its textures: 512-pixel cells, three across and two down, each with a margin."""
+"""The ball's panels, and how its six sheets lie in its textures: 512-pixel cells, three across and two down, each with a margin."""
 import math
 import numpy as np
 
@@ -28,3 +28,16 @@ def pixels(face):
     p = (np.arange(SIZE) + 0.5 - SIZE / 2) / (SIZE / 2 - MARGIN)
     a, b = np.meshgrid(p, -p)
     return slice(row * SIZE, (row + 1) * SIZE), slice(col * SIZE, (col + 1) * SIZE), direction(face, a, b)
+
+PHI = (1 + 5 ** 0.5) / 2
+def panels():
+    """The 12 pentagons and 20 hexagons: unit normals, and each one's distance from the middle."""
+    pent = np.array([p for a in (-1, 1) for b in (-PHI, PHI) for p in ((0, a, b), (a, b, 0), (b, 0, a))], float)
+    pent /= np.linalg.norm(pent, axis=1, keepdims=True)
+    near = pent @ pent.T > 0.4
+    hexa = np.array([pent[i] + pent[j] + pent[k] for i in range(12) for j in range(i) for k in range(j) if near[i, j] and near[j, k] and near[i, k]])
+    hexa /= np.linalg.norm(hexa, axis=1, keepdims=True)
+    # A tilt, so that no pole or cube corner sits in the middle of a panel.
+    a, b = 0.35, 0.6
+    R = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]) @ np.array([[math.cos(b), -math.sin(b), 0], [math.sin(b), math.cos(b), 0], [0, 0, 1]])
+    return np.concatenate([pent, hexa]) @ R.T, np.array([2.3274] * 12 + [2.2673] * 20)
