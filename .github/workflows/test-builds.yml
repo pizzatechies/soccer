@@ -23,7 +23,10 @@ jobs:
           cache: npm
       - run: npm ci
       # The tests run on every push (ci.yml); the slower Macs would only run them again.
+      # TEST_ADS: LevelPlay's demo keys show test ads. Only here, never in release.yml (docs/ads.md).
       - run: npm run build && npx cap sync ios
+        env:
+          TEST_ADS: 1
       - name: Build for iPhone (unsigned)
         working-directory: ios/App
         run: |

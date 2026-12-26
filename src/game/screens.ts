@@ -13,6 +13,8 @@ import { mainMenu, screens } from './menu';
 import { save, persist, storePack, loadPack } from './store';
 import { h, show, fmt, shirt, toast, confirmBox } from './ui';
 import { sfx } from './audio';
+import { ads } from './adkit';
+import { doubleCoins, leave } from './offers';
 
 function usePack(p: TeamPack | null) {
   storePack(p);
@@ -56,6 +58,8 @@ function playQuick(opp: Club) {
 
 function fullTime(r: MatchResult, coins: number, again: (() => void) | null, back: () => void, backLabel = 'Menu') {
   const s = r.sim;
+  ads.gameOver();
+  const won = h('div', { class: 'stat coin' }, `+${coins}`);
   setMode(new Backdrop());
   const verdict = r.abandoned ? 'Match abandoned' : r.goalsFor > r.goalsAgainst ? 'You win!' : r.goalsFor === r.goalsAgainst ? 'Draw' : 'You lose';
   if (coins > 0) sfx.coin();
@@ -65,10 +69,11 @@ function fullTime(r: MatchResult, coins: number, again: (() => void) | null, bac
     h('div', { class: 'big', style: 'font-size:52px;font-weight:800' }, `${s.clubOf(0).short} ${s.score[0]} - ${s.score[1]} ${s.clubOf(1).short}`),
     h('div', { class: 'dim', style: 'font-size:14px' }, `${s.clubOf(0).short}: ${scorers(0)} · ${s.clubOf(1).short}: ${scorers(1)}`),
     statsPanel(s),
-    coins > 0 && h('div', { class: 'stat coin' }, `+${coins}`),
+    coins > 0 && won,
     h('div', { class: 'row' },
-      again && h('button', { onclick: again }, 'Rematch'),
-      h('button', { class: again ? 'alt' : '', onclick: back }, backLabel))));
+      doubleCoins(coins, won),
+      again && h('button', { onclick: leave(again) }, 'Rematch'),
+      h('button', { class: again ? 'alt' : '', onclick: leave(back) }, backLabel))));
 }
 
 function statsPanel(s: MatchSim) {

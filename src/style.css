@@ -14,6 +14,7 @@ h1,h2,h3,.big,button{font-family:"Barlow Condensed",Impact,sans-serif}
 button{border:0;border-radius:14px;font-weight:800;font-size:22px;letter-spacing:.02em;color:#10142a;background:var(--gold);min-height:50px;padding:10px 22px;cursor:pointer}
 button.alt{background:#243063;color:var(--ink)}
 button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line)}
+button.reward{background:#1fae5c;color:#04160b}
 button.small{font-size:17px;min-height:40px;padding:6px 14px;border-radius:11px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}

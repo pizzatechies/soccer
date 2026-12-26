@@ -4,6 +4,8 @@ import { sfx } from './game/audio';
 import { mainMenu } from './game/menu';
 import './game/screens';
 import './game/app';
+import { ads } from './game/adkit';
+import { adChoice } from './game/offers';
 
 sfx.setMuted(save.muted);
 sfx.setVoices(voices);
@@ -38,7 +40,10 @@ void (async () => {
   await splashShown;
   await SplashScreen.hide({ fadeOutDuration: 250 });
 })().catch(() => {});
-mainMenu();
+// Before the first ad can be fetched, the player chooses what kind.
+if (ads.mustAsk) adChoice(mainMenu);
+else mainMenu();
+void ads.start();
 if (splash) {
   void splashShown.then(() => setTimeout(() => {
     splash.classList.add('out');

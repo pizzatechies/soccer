@@ -259,3 +259,17 @@ describe('CameraFit', () => {
     expect(CameraFit.aimFov(0.5625, 6.26, 18.7, 23.1)).toBeCloseTo(CameraFit.verticalFov(0.5625, 6.26, 18.7), 2);
   });
 });
+
+describe('a second chance', () => {
+  it('gives one life back, once, and only when the run is over', () => {
+    const r = new RunState();
+    expect(r.secondChance()).toBe(false);
+    for (let i = 0; i < 3; i++) r.registerMiss();
+    expect(r.secondChance()).toBe(true);
+    expect([r.lives, r.isOver, r.streak]).toEqual([1, false, 0]);
+    r.registerMiss();
+    expect(r.canHaveSecondChance).toBe(false);
+    expect(r.secondChance()).toBe(false);
+    expect(r.isOver).toBe(true);
+  });
+});
