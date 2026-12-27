@@ -18,11 +18,14 @@ Before the first ad, the player chooses personal or general ads; on an iPhone, A
 
 App keys and ad unit IDs aren't secrets: every copy of the app carries them.
 
-1. Sign in to [LevelPlay](https://platform.ironsrc.com/) and add the app twice, once for Android and once for iOS (`com.pizzatechies.topcorner`). Copy each **app key**.
-2. On the **Ad units** page, make one **Rewarded** and one **Interstitial** ad unit for each app. Copy the four **ad unit IDs**.
-3. Set up **Unity Ads** as a network for both apps ([guide](https://docs.unity.com/en-us/grow/levelplay/sdk/android/networks/guides/unity-ads)).
-4. Put the keys in `src/game/adkeys.ts` and set `demo` to `false`.
-5. Add your own phones as test devices in LevelPlay before you try it. Tapping real ads in your own app can get the account closed.
+1. [Sign up for LevelPlay](https://platform.ironsrc.com/partners/signup). Accounts are approved automatically.
+2. Add the app twice with **New App**, once for Android and once for iOS (`com.pizzatechies.topcorner`). While it isn't in the stores yet, give it a temporary name. It is **not** directed to children: the game is for 13 and over. Copy each **app key** from the **Apps** page.
+3. Choose **Rewarded** and **Interstitial** for each app. Copy the four **ad unit IDs** from the **Ad units** page.
+4. Put the keys in `src/game/adkeys.ts` and set `demo` to `false`. A phone whose keys are empty has no ads.
+5. Set up **Unity Ads** as a network for both apps, under **Mediation → Setup → SDK Networks** ([guide](https://docs.unity.com/en-us/grow/levelplay/sdk/android/networks/guides/unity-ads)). It needs a Unity account. The API key and secret key it asks for go into LevelPlay only, never into this repository.
+6. Add your own phones under **Settings → Test devices** before you open a build with your keys ([guide](https://docs.unity.com/en-us/grow/levelplay/platform/get-started/integration-testing)). The test setting resets within 24 hours. Tapping real ads in your own app can get the account closed.
+
+**Do steps 1 to 3 soon.** Unity moves LevelPlay to the Unity Dashboard in the first quarter of 2027. Apps added before that keep their app key. Apps added after it get a Game ID instead ([details](https://docs.unity.com/en-us/grow/levelplay/migration-to-unity-dashboard)), and this game hasn't been tried with one.
 
 ## Before the version with ads goes to a store
 
