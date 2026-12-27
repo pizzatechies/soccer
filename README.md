@@ -9,7 +9,7 @@ A 3D football game for Android, iPhone and the web, by Pizza Techies. Powered by
 
 A commentator and the players react to what happens, over real crowd recordings. The voices are computer-made (switch them off with **Voices** in the menu).
 
-It plays offline. Progress is saved on the device. The phone apps can show ads: see [docs/ads.md](docs/ads.md).
+It plays fully offline. Progress is saved on the device.
 
 Built with TypeScript, [three.js](https://threejs.org) and [Vite](https://vite.dev), and packaged as an app with [Capacitor](https://capacitorjs.com).
 
@@ -41,8 +41,7 @@ runs the unit tests for the game rules (ball physics, the keeper, free-kick diff
 | `src/game` | What you see and hear: the three.js stadium and players (`stage.ts`), free kicks, the match view and controls, menus and screens, sound. The crowd, ball and whistle are real public-domain recordings in `public/sounds` ([sources](unreal/Audio/sources.json)). |
 | `android`, `ios` | The Capacitor app projects. |
 | `art` | Source art: app icon, Pizza Technologies logo and splash. |
-| `plugins/levelplay` | Ads in the phone apps, through Unity LevelPlay. |
-| `docs` | Publishing guide, ads guide, store listing text, team file format. |
+| `docs` | Publishing guide, store listing text, team file format. |
 | `web` | The privacy policy page. |
 | `unreal` | The Unreal Engine 5 version, in progress: the game rules in C++ so far. See [unreal/README.md](unreal/README.md). |
 

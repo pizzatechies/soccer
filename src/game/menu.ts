@@ -9,8 +9,6 @@ import { save, persist, voices, setVoices } from './store';
 import { h, show, fmt, toast } from './ui';
 import { sfx } from './audio';
 import { skinBall } from './stage';
-import { ads } from './adkit';
-import { adChoice } from './offers';
 
 /** Other screens register here so the menu does not import them all directly. */
 export const screens: { quickMatch?: () => void; career?: () => void; teams?: () => void } = {};
@@ -77,9 +75,7 @@ function about() {
   show(h('div', { class: 'screen' },
     h('h2', null, 'Swerve FC'),
     h('p', { class: 'sub' }, 'A football game by Pizza Techies. Every club and player in it is made up; use the Teams screen to change them.'),
-    h('p', { class: 'sub' }, 'Powered by Pizza Technologies. Plays offline; your progress stays on this device.'),
+    h('p', { class: 'sub' }, 'Powered by Pizza Technologies. Plays fully offline; your progress stays on this device.'),
     h('p', { class: 'dim' }, `Version ${__APP_VERSION__}`),
-    h('div', { class: 'row' },
-      ads.on && h('button', { class: 'ghost', onclick: () => { sfx.click(); adChoice(about); } }, 'Ad choices'),
-      h('button', { class: 'alt', onclick: mainMenu }, 'Back'))));
+    h('button', { class: 'alt', onclick: mainMenu }, 'Back')));
 }

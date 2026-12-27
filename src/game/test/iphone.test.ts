@@ -67,15 +67,13 @@ describe('sound on an iPhone', () => {
     sfx.click();
     expect(FakeContext.last.state).toBe('running');
   });
-  it('is silent while the app is away or an ad is showing, and comes back only when both are over', () => {
+  it('is silent while the app is in the background, and comes back after', () => {
     answer(true, 200);
     sfx.unlock();
-    sfx.hush(true, 'ad');
-    sfx.hush(true, 'away');
-    sfx.hush(false, 'away');
+    sfx.hush(true);
     sfx.click();
     expect(FakeContext.last.state).toBe('suspended');
-    sfx.hush(false, 'ad');
+    sfx.hush(false);
     expect(FakeContext.last.state).toBe('running');
   });
 });

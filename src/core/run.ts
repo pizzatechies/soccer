@@ -33,9 +33,6 @@ export class RunState {
   get multiplier() { return RunState.multiplierFor(this.streak); }
   get onFire() { return this.multiplier >= 3; }
   get isOver() { return this.lives <= 0; }
-  /** A finished run can go on once with one more life (the reward for watching an ad). */
-  get canHaveSecondChance() { return this.isOver && !this.hadSecondChance; }
-  private hadSecondChance = false;
 
   static multiplierFor(streak: number) {
     if (streak >= 8) return 5;
@@ -93,12 +90,5 @@ export class RunState {
     this.kicks++;
     this.streak = 0;
     this.lives--;
-  }
-
-  secondChance() {
-    if (!this.canHaveSecondChance) return false;
-    this.hadSecondChance = true;
-    this.lives = 1;
-    return true;
   }
 }

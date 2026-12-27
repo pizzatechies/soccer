@@ -1,8 +1,0 @@
-{
-  "name": "swervefc-levelplay",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Unity LevelPlay (rewarded and interstitial ads) for Swerve FC, on Android and iPhone.",
-  "files": ["android/src/main/", "android/build.gradle", "ios/Sources", "Package.swift"],
-  "capacitor": { "android": { "src": "android" }, "ios": { "src": "ios" } }
-}

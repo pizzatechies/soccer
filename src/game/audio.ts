@@ -10,8 +10,8 @@ let master: GainNode | null = null;
 /** The crowd on its own, so that it can make room for the commentator. */
 let stands: GainNode | null = null;
 let muted = false;
-/** Why the game must be silent right now, if it must: an ad is showing, or the app is in the background. */
-const hushed = new Set<'ad' | 'away'>();
+/** The app is in the background, so the game must be silent. */
+let hushed = false;
 
 /** iPhones mute a web page's sound with the silent switch unless it says that sound is what it is for (iOS 17 and later). */
 function session() {
@@ -42,7 +42,7 @@ function ac() {
     void load(ctx);
   }
   // Not only 'suspended': after a phone call an iPhone says 'interrupted'.
-  if (!hushed.size && ctx.state !== 'running') void ctx.resume().catch(() => {});
+  if (!hushed && ctx.state !== 'running') void ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -197,10 +197,10 @@ function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'si
 
 export const sfx = {
   unlock() { ac(); },
-  /** Silences everything while an ad is showing or the app is away, and brings it back once neither is true. */
-  hush(on: boolean, why: 'ad' | 'away') {
-    if (on) hushed.add(why); else hushed.delete(why);
-    if (ctx) void (hushed.size ? ctx.suspend() : ctx.resume()).catch(() => {});
+  /** Silences everything while the app is in the background, and brings it back after. */
+  hush(on: boolean) {
+    hushed = on;
+    if (ctx) void (hushed ? ctx.suspend() : ctx.resume()).catch(() => {});
   },
   setMuted(m: boolean) {
     muted = m;

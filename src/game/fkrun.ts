@@ -13,8 +13,6 @@ import { save, persist } from './store';
 import { h, show, banner, hint, fmt } from './ui';
 import { sfx } from './audio';
 import { kickMoments } from './speech';
-import { ads } from './adkit';
-import { doubleCoins, leave, offerLife } from './offers';
 
 const missText: Record<string, string> = {
   saved: 'SAVED', blocked: 'BLOCKED', post: 'OFF THE POST', wide: 'WIDE', over: 'OVER THE BAR', short: 'TOO SOFT', none: 'MISS',
@@ -28,7 +26,6 @@ export class FreeKickRun implements Mode {
   private hud = h('div', { id: 'hud' });
   private kits: Kits;
   private wait = 0;
-  private gone = false;
 
   constructor(private onExit: () => void) {
     const home = Clubs.home;
@@ -96,12 +93,8 @@ export class FreeKickRun implements Mode {
     if (this.wait > 0) {
       this.wait -= dt;
       if (this.wait <= 0) {
-        if (!this.run.isOver) this.next();
-        else if (this.run.canHaveSecondChance && ads.canReward) {
-          hint('');
-          offerLife(this.run.score, (goOn) => this.goOn(goOn));
-        }
-        else this.finish();
+        if (this.run.isOver) this.finish();
+        else this.next();
       }
     }
   }
@@ -116,13 +109,6 @@ export class FreeKickRun implements Mode {
         h('button', { class: 'alt', onclick: () => { setPaused(false); this.finish(); } }, 'End run'))));
   }
 
-  private goOn(yes: boolean) {
-    // The back button may have left the run while the offer or the ad was there.
-    if (this.gone) return;
-    if (yes && this.run.secondChance()) this.next();
-    else this.finish();
-  }
-
   private finish() {
     this.scene?.dispose();
     this.scene = null;
@@ -130,25 +116,21 @@ export class FreeKickRun implements Mode {
     const day = DailyChallenge.today();
     const rewards = Progression.apply(save, this.run, DailyChallenge.forDay(day), day);
     persist();
-    ads.gameOver();
     sfx.whistle('end');
     sfx.say([rewards.newBest ? 'freeKick.best' : 'freeKick.end']);
     sfx.crowd(0.25);
     setMode(new Backdrop());
-    show(results(this.run, rewards, leave(() => setMode(new FreeKickRun(this.onExit))), leave(this.onExit)));
+    show(results(this.run, rewards, () => setMode(new FreeKickRun(this.onExit)), this.onExit));
   }
 
   dispose() {
-    this.gone = true;
     this.scene?.dispose();
     hint('');
   }
 }
 
 function results(run: RunState, r: RunRewards, again: () => void, menu: () => void) {
-  const coins = r.coins + r.levelCoins + r.challengeCoins;
-  const won = h('div', { class: 'stat coin' }, `+${fmt(coins)}`);
-  if (coins > 0) sfx.coin();
+  if (r.coins + r.levelCoins + r.challengeCoins > 0) sfx.coin();
   return h('div', { class: 'screen' },
     h('h2', null, r.newBest ? 'New best!' : 'Run over'),
     h('div', { class: 'big', style: 'font-size:64px;font-weight:800;color:var(--gold)' }, fmt(run.score)),
@@ -157,11 +139,10 @@ function results(run: RunState, r: RunRewards, again: () => void, menu: () => vo
       h('div', { class: 'stat' }, h('small', null, 'BEST STREAK'), run.bestStreak),
       h('div', { class: 'stat' }, h('small', null, 'TOP CORNERS'), run.topCorners),
       h('div', { class: 'stat' }, h('small', null, 'XP'), `+${r.xp}`)),
-    won,
+    h('div', { class: 'stat coin' }, `+${fmt(r.coins + r.levelCoins + r.challengeCoins)}`),
     r.levelsGained > 0 && h('p', { class: 'gold' }, `Level up! You're now level ${save.level}.`),
     r.challengeCompleted && h('p', { class: 'good' }, `Daily challenge done: +${r.challengeCoins} coins`),
     h('div', { class: 'row' },
-      doubleCoins(coins, won),
       h('button', { onclick: again }, 'Play again'),
       h('button', { class: 'alt', onclick: menu }, 'Menu')));
 }

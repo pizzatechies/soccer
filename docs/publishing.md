@@ -80,12 +80,12 @@ GitHub Pages: in **Settings → Pages**, set **Source** to **GitHub Actions** on
 
 1. In [Play Console](https://play.google.com/console), create the app: name Swerve FC, game, free.
 2. Turn on **Play App Signing** (the default). Your keystore becomes the upload key; Google keeps the app signing key, so a lost upload key can be reset.
-3. Fill in the store listing, content rating, ads and data safety forms from `docs/store/listing.md`. To earn from ads, put your own LevelPlay keys in first: [ads.md](ads.md).
+3. Fill in the store listing, content rating and data safety form from `docs/store/listing.md`.
 4. Upload the AAB to **Testing → Internal testing** first, try it on a phone, then promote it to **Production**.
 
 ## App Store (iPhone IPA)
 
-An IPA must be built and signed on a Mac with Xcode 26 or newer (the ad kit needs it) and a paid Apple Developer account.
+An IPA must be built and signed on a Mac with Xcode 26 or newer (the App Store requires it) and a paid Apple Developer account.
 
 ```bash
 npm install && npm run build && npx cap sync ios
